@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gitIn, isMaster, originOf } from './checkout-role.mjs'
+import { gitIn, isMaster, originOf, withoutRepoEnv } from './checkout-role.mjs'
 
 /** The remote the publishing checkout publishes to. */
 export const PUBLIC_REMOTE = 'github'
@@ -103,7 +103,7 @@ export function pushedRange(ref, known) {
 export function pushedMerges(root, ref) {
   const range = pushedRange(ref, (sha) => hasCommit(root, sha))
   if (range === undefined) return []
-  const out = execFileSync('git', ['log', '--merges', '--format=%h %s', ...range], { cwd: root, encoding: 'utf8' })
+  const out = execFileSync('git', ['log', '--merges', '--format=%h %s', ...range], { cwd: root, encoding: 'utf8', env: withoutRepoEnv(process.env) })
   return out.split('\n').filter(Boolean)
 }
 
