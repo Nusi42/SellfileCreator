@@ -6,6 +6,7 @@ import {
   EXTERNAL_WS_EVENT_GEAR_DB_FILE_BINARY,
   EXTERNAL_WS_METHOD_REQUEST_SFC_SYNC,
   EXTERNAL_WS_METHOD_UPLOAD_SELLFILE,
+  EXTERNAL_WS_METHOD_UPLOAD_SFC_FILE,
   isRecord,
   parseExternalWsMessage,
   resolveProtocolFromSubprotocol,
@@ -354,8 +355,9 @@ export function useExternalCommands({
 
     // Encode the request according to the negotiated protocol.
     const envelope = buildExternalWsRequest(protocolRef.current, id, method, payload)
-    // Use a longer timeout for large sellfile payloads.
-    const timeoutMs = method === EXTERNAL_WS_METHOD_UPLOAD_SELLFILE
+    // Use a longer timeout for uploads: large payloads, and a client may read the game
+    // before answering an `.sfc` document upload (a live gear read can take ~10 s).
+    const timeoutMs = method === EXTERNAL_WS_METHOD_UPLOAD_SELLFILE || method === EXTERNAL_WS_METHOD_UPLOAD_SFC_FILE
       ? UPLOAD_REQUEST_TIMEOUT_MS
       : DEFAULT_REQUEST_TIMEOUT_MS
 
