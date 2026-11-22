@@ -1,12 +1,12 @@
 # Publishing and Git History
 
-Decision record (2026-10-31): which checkout publishes to the public repository, what each push checks, and how branches are combined. Placeholders: `<master>` is the publishing checkout, `<branch>` a work folder's branch; their concrete paths live in the untracked `CLAUDE.local.md`.
+Decision record: which checkout publishes to the public repository, what each push checks, and how branches are combined. Placeholders: `<master>` is the publishing checkout, `<branch>` a work folder's branch.
 
 ## Context
 
-The maintainer keeps one checkout as the **master** (branch `main`; release builds and release commits happen there) and does the day-to-day work in **work folders**: clones whose `origin` is the master's local path, each on its own branch. A plain clone (a contributor's, or a checkout on another machine) has no master. There is no hosted CI, so the git hooks are the gate.
+The project distinguishes three kinds of checkout. The **master** (branch `main`) is the one checkout that publishes; release builds and release commits happen there. **Work folders** are clones whose `origin` is the master's local path, each on its own branch. A **plain clone** (for example a contributor's) has no master. There is no hosted CI, so the git hooks are the gate.
 
-Before this decision every pre-push ran the full local check (`npm run check`) for every remote, any checkout could push anywhere, and branches reached `main` through merge commits as well as fast-forwards.
+Without these rules every pre-push would run the full local check (`npm run check`) for every remote, any checkout could push anywhere, and branches could reach `main` through merge commits as well as fast-forwards.
 
 ## Decision
 
@@ -56,7 +56,7 @@ Set by hand on GitHub, never by a script: private vulnerability reporting on (th
 
 ## Alternatives
 
-- **Publish from the lead work folder** (the remote `github` there, full check on that push): rejected. The published `main` would come from a checkout that also holds unfinished work, and the master's `main` could lag behind or diverge from the public one.
+- **Publish from a work folder** (the remote `github` there, full check on that push): rejected. The published `main` would come from a checkout that also holds unfinished work, and the master's `main` could lag behind or diverge from the public one.
 - **Run the full check on the master's publishing push too**: rejected. It would rebuild what already passed on the way in, and it would block publishing on machine state (WASM toolchain, a dirty build tree) unrelated to what is pushed.
 - **Allow merge commits and squash on GitHub**: not applicable; the master pushes `main` directly, so only a linear local history keeps the public `main` linear.
 - **Role marker in `.env.local`**: rejected in favour of local git config, which needs no parser, cannot be committed by accident and stays with the repository's `.git`.

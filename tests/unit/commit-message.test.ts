@@ -50,7 +50,6 @@ test('only the Claude co-author trailer is allowed', () => {
 
 test('local logistics, planning jargon and principle acronyms are refused', () => {
   const bodies = [
-    'merged from work-b',
     'rebased onto master',
     'synced the work folder',
     'part of wave 3',

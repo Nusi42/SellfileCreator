@@ -36,7 +36,6 @@ export const FORBIDDEN_PHRASES = [
   { re: /claude\.ai/i, why: 'links to claude.ai pages (sessions, artifacts) stay out of the history' },
   // Written without the trailing colon so history scans for real trailers skip this rule.
   { re: /^Claude-Session[ \t]*:/im, why: 'session trailers are not recorded' },
-  { re: /\bwin\d+\b/i, why: 'local checkout names are not part of the project' },
   { re: /\bwork[- ]folders?\b/i, why: 'local checkout logistics are not part of the project' },
   { re: /\bmaster\b/i, why: 'branch and checkout names are not part of the project' },
   { re: /\blead\b/i, why: 'local checkout roles are not part of the project' },

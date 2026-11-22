@@ -92,7 +92,7 @@ Numbers that drive layout, sizing, timing, etc. must live in a single shared con
 
 ### Junction/Symlink Checkouts (`vite-realpath.mjs`)
 
-A checkout may be reached through a Windows junction, so every file has two equally valid spellings. Node keeps whichever spelling you launched from in `process.cwd()`, while `fs.realpathSync()` (and esbuild/Rollup, which resolve junctions the same way) report the junction's target.
+A checkout may be reached through a directory junction or symlink, so every file has two equally valid spellings. Node keeps whichever spelling you launched from in `process.cwd()`, while `fs.realpathSync()` (and esbuild/Rollup, which resolve junctions the same way) report the junction's target.
 
 Vite mixes the two conventions internally, so launching from the junction side breaks it in two different ways:
 

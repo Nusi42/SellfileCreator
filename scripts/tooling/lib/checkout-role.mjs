@@ -1,7 +1,7 @@
 /**
  * checkout-role — which kind of checkout a repository is (docs/technical/publishing.md).
  *
- * A maintainer may keep one checkout as the publishing checkout (role `master`, recorded in
+ * One checkout may be marked as the publishing checkout (role `master`, recorded in
  * its local git config as `sfc.checkoutRole = master`) and do the work in clones (work folders) whose
  * `origin` is that checkout's path. scripts/tooling/lib/push-plan.mjs decides from the role
  * what a push runs; scripts/tooling/mark-master.mjs records the role.
