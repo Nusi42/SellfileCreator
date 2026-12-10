@@ -6,6 +6,7 @@ import process from 'node:process'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { resolveProfile, targetDirNameFor, writeProfileStamp } from './wasm-build-profile.mjs'
+import { cargoBuildEnv } from './lib/build-paths.mjs'
 
 // Resolve absolute paths once so every command can run from any cwd.
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
@@ -112,7 +113,8 @@ const wasmBindgenBin = ensureWasmBindgen()
 run(process.execPath, [path.join(REPO_ROOT, 'scripts', 'tooling', 'generate-domain-constants.mjs')])
 // Build crate for wasm32 using selected profile and deterministic strip default.
 // Run from workspace root so the shared Cargo.toml profile overrides take effect.
-const cargoEnv = { ...process.env }
+// The wasm is inlined into the shipped page: remap this machine's folders out of it.
+const cargoEnv = cargoBuildEnv(REQUIRED_TARGET)
 if (PROFILE === 'release' && !cargoEnv.CARGO_PROFILE_RELEASE_STRIP) {
   cargoEnv.CARGO_PROFILE_RELEASE_STRIP = 'none'
 }

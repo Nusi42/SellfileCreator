@@ -40,6 +40,7 @@ Numbers that drive layout, sizing, timing, etc. must live in a single shared con
 - `npm run release:win` — Windows: runs `npm ci` to sync `node_modules` to the committed lockfile (so the release is built from exactly what is in version control), then builds and creates a versioned zip archive in `releases/` (gitignored). Refuses a dirty working tree; on success commits the release and the next `-dev` version and writes a release manifest next to the zip, without tagging (see [Release commits and tags](#release-commits-and-tags))
 - `npm run release:publish` — Windows: after the zip from `release:win` has been checked, tags and pushes the release and creates its GitHub release in the public repository (`repository.url` in `package.json`) with the HISTORY entry as text and the zip attached (see [Release commits and tags](#release-commits-and-tags))
 - `npm run release:win-dev` — Windows: dev build/package; leaves package.json version unchanged, skips `npm ci` (uses whatever is installed locally), and creates a `-dev` suffixed archive
+- `npm run check:release-privacy -- <file-or-folder>...` — scan shipped files (zips unpacked, inlined data URIs decoded) for build-machine folders, the user name and the private patterns; every release script runs it and stops on a finding (see [Release Privacy](release-privacy.md))
 - `npm run release-notes:catchup` — back-fill `userDocs/HISTORY.md` for past releases and refresh the in-progress version's entry (`-- --all` replays the whole backlog). Large releases use a map-reduce flow — see the [Release Notes Workflow](#release-notes-workflow) section for the pass/worker line thresholds and model overrides.
 - `npm run release-notes:catchup:win` — PowerShell equivalent of the above for Windows, with named parameters (`-All`, `-Note`, `-Branch`, `-Date`). `-Note "<text>"` injects a maintainer instruction into every prompt of the run.
 
@@ -48,10 +49,12 @@ Numbers that drive layout, sizing, timing, etc. must live in a single shared con
 - Committed (source) scripts live under `scripts/` and are grouped by purpose:
 - `scripts/vite/assetsPlugin.ts` — injects the favicon data URL into `index.html` from a fixed allowlist ahead of dev/build runs.
 - `scripts/vite/wasmInlinePlugin.ts` — resolves `sql.js/dist/sql-wasm.wasm`, encodes it once as a data URI, and injects a `__SQL_JS_WASM_INLINE__` define so static (`file://`) builds can still load gear DBs without a network fetch.
-- `scripts/tooling/build-rule-engine-wasm.mjs` — builds the `wasm/rule_engine_wasm` cdylib crate for `wasm32-unknown-unknown` and regenerates `src/lib/wasm/generated/*` via `wasm-bindgen` (defaults to release profile for optimized perf validation; set `WASM_RULE_ENGINE_PROFILE=debug` for faster local iteration — any value other than `release` selects the debug profile; release builds default `CARGO_PROFILE_RELEASE_STRIP=none` unless explicitly overridden). After a successful build it writes a profile stamp next to the generated outputs so the ensure scripts can tell a debug artifact from a release one.
+- `scripts/tooling/build-rule-engine-wasm.mjs` — builds the `wasm/rule_engine_wasm` cdylib crate for `wasm32-unknown-unknown` and regenerates `src/lib/wasm/generated/*` via `wasm-bindgen` (defaults to release profile for optimized perf validation; set `WASM_RULE_ENGINE_PROFILE=debug` for faster local iteration — any value other than `release` selects the debug profile; release builds default `CARGO_PROFILE_RELEASE_STRIP=none` unless explicitly overridden; cargo runs with the build-machine folders remapped via `cargoBuildEnv`, see [Release Privacy](release-privacy.md)). After a successful build it writes a profile stamp next to the generated outputs so the ensure scripts can tell a debug artifact from a release one.
 - `scripts/tooling/ensure-rule-engine-wasm.mjs` — compares mtimes for relevant wasm sources (`wasm/rule_engine_core/src/**`, `wasm/rule_engine_wasm/src/**`, `Cargo.toml`, `Cargo.lock`, shared domain-constant inputs, and the wasm build scripts) against generated outputs and invokes `build-rule-engine-wasm.mjs` only when outputs are missing/stale. It also rebuilds when the recorded build profile differs from the requested one: both profiles emit into the same `src/lib/wasm/generated/` directory, so without that check a debug artifact left behind by `WASM_RULE_ENGINE_PROFILE=debug npm run dev` would look "fresh" to a later release build and ship unoptimized wasm.
 - `scripts/tooling/run-dev-with-wasm-watch.mjs` — dev orchestrator used by `npm run dev`; runs an initial ensure, starts `npm run dev:vite`, and polls Rust/domain source inputs (`wasm/rule_engine_core/src/**`, `wasm/rule_engine_wasm/src/**`, `Cargo.toml`, `Cargo.lock`, `shared/domain-constants.json`) to trigger incremental ensure checks during active development.
 - `scripts/tooling/vite-realpath.mjs` — thin launcher that re-spawns the Vite CLI with the working directory normalized to its filesystem realpath. `dev:vite`, `build`, and `build:web` all go through it. See "Junction/symlink checkouts" below for why.
+- `scripts/tooling/build-sfc-engine.mjs` — `npm run sfc-engine:build`: builds the shipped decision DLL (`x86_64-pc-windows-msvc`, release) with the build-machine folders remapped and the PDB path reduced to its file name (`cargoBuildEnv`, [Release Privacy](release-privacy.md)).
+- `scripts/tooling/check-release-privacy.mjs` + `scripts/tooling/lib/release-privacy.mjs` — the release privacy scanner; `scripts/tooling/lib/build-paths.mjs` is the one definition of the build-machine folders it searches for and the remapping shipped builds use ([Release Privacy](release-privacy.md)).
 - `scripts/tooling/check-rust-wasm-toolchain.mjs` — verifies required Rust/WASM binaries and target installation for the current platform; with `--fix`, it auto-installs missing `wasm-bindgen-cli` and wasm target when possible.
 - `postinstall` runs `npm run ensure:wasm-toolchain` before Playwright browser installation.
 - `dev` now runs an initial `npm run wasm:ensure:rule-engine` pass and then keeps polling Rust/domain inputs so follow-up edits trigger fresh ensure checks while Vite stays running.
@@ -401,7 +404,8 @@ split below.
 **Build commands**
 
 ```sh
-# Windows release .dll — the shipped artifact.
+# Windows release .dll — the shipped artifact (built with the build-machine paths
+# remapped, see release-privacy.md).
 npm run sfc-engine:build
 
 # Linux / WSL — debug .so (for the C++ smoke test).
@@ -873,6 +877,7 @@ Coding patterns adopted during the refactor (required for PRs):
 
 ## Release Packaging (Windows)
 
+- **Nothing shipped may reveal the build machine** ([Release Privacy](release-privacy.md)): shipped cargo builds remap the machine's folders at build time (`cargoBuildEnv` in `scripts/tooling/lib/build-paths.mjs`), and the script scans the staged files and then the finished zip with `check-release-privacy`, stopping on any finding.
 - Uses native Windows `Compress-Archive` to create ZIP files with predictable metadata (no PowerShell community modules). The archive is written to `releases/SellfileCreator_v<version>.zip` (folder created on demand, gitignored); the bare built HTML is additionally copied to `old_releases/` for auditing.
 - Build via `npm run build`, export localization catalogs (`npm run export:l10n`), and stage README translations so the ZIP ships with ready-to-edit templates under `i18n/`.
 - **All user-facing documents are sourced from `userDocs/`** (READMEs, `HISTORY.md`, the generated `THIRD_PARTY_NOTICES.txt`, `websocket-jsonrpc.md`) — see [User-facing docs](../TECHNICAL.md#user-facing-docs-userdocs). The script fails fast when the folder or the English README is missing.

@@ -15,6 +15,7 @@ import process from 'node:process'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { resolveProfile, targetDirNameFor, writeProfileStamp } from './wasm-build-profile.mjs'
+import { cargoBuildEnv } from './lib/build-paths.mjs'
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..')
@@ -72,7 +73,8 @@ if (!wasmBindgenBin) {
 run(process.execPath, [path.join(REPO_ROOT, 'scripts', 'tooling', 'generate-domain-constants.mjs')])
 
 // Build the dsim cdylib for wasm32 with the selected profile.
-const cargoEnv = { ...process.env }
+// The wasm is inlined into the shipped page: remap this machine's folders out of it.
+const cargoEnv = cargoBuildEnv(REQUIRED_TARGET)
 if (PROFILE === 'release' && !cargoEnv.CARGO_PROFILE_RELEASE_STRIP) {
   cargoEnv.CARGO_PROFILE_RELEASE_STRIP = 'none'
 }

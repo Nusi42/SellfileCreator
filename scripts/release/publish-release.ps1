@@ -134,6 +134,8 @@ try {
   if (-not $section.Success) { throw "userDocs/HISTORY.md at the release commit has no '## $tag' entry." }
   $notesPath = Join-Path $work 'notes.md'
   Write-TextUtf8NoBom -Path $notesPath -Text $section.Value.Trim()
+  # Last gate before anything leaves the machine: the zip and the release text.
+  Assert-ReleasePrivacy -RepoRoot $RepoRoot -Paths @($zipPath, $notesPath)
 
   # --- Confirm ----------------------------------------------------------------------
   Write-Host ''

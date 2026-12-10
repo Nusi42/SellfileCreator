@@ -1,5 +1,6 @@
 <#
-  Helpers shared by release-win.ps1 (build) and publish-release.ps1 (publish).
+  Helpers shared by release-win.ps1 (build), release-web.ps1 (web build) and
+  publish-release.ps1 (publish).
   Dot-source it: `. (Join-Path $PSScriptRoot 'release-common.ps1')`.
 
   The two scripts hand over through a small manifest written next to the zip in
@@ -38,6 +39,15 @@ function Get-TagCommit([string]$Dir, [string]$Tag) {
 # not move a published tag).
 function Assert-TagFree([string]$Dir, [string]$Tag, [string]$What) {
   if (Get-TagCommit -Dir $Dir -Tag $Tag) { throw "$What already has a $Tag tag." }
+}
+
+# Helper: refuse shipped files that reveal the build machine (its folders, user name,
+# private patterns). Every release script runs it on what it ships, so no release can go
+# out without the scan; the scanner prints place, offset and kind, never the value.
+function Assert-ReleasePrivacy([string]$RepoRoot, [string[]]$Paths) {
+  Write-Host 'Checking shipped files for build-machine details (check-release-privacy)...'
+  & node (Join-Path $RepoRoot 'scripts\tooling\check-release-privacy.mjs') @Paths
+  if ($LASTEXITCODE -ne 0) { throw "Release privacy check failed (exit code $LASTEXITCODE): shipped files reveal the build machine" }
 }
 
 # The build output folder (gitignored) holding the zips and their manifests.

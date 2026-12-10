@@ -579,6 +579,9 @@ exit /b
 
   # Generate CRC.txt — one line per staged file: relative-path<TAB>CRC32 (hex, 8 uppercase digits).
   # Uses an inline C# CRC32 helper (standard IEEE 802.3 polynomial) — no external dependencies.
+  # Nothing that reveals the build machine may ship: scan the staged files before packing.
+  Assert-ReleasePrivacy -RepoRoot $RepoRoot -Paths @($staging)
+
   Write-Host 'Generating CRC.txt...'
   Add-Type -TypeDefinition @'
 using System;
@@ -622,6 +625,8 @@ public static class Crc32Helper {
   } finally {
     Pop-Location
   }
+  # And the archive itself, exactly as it will be uploaded.
+  Assert-ReleasePrivacy -RepoRoot $RepoRoot -Paths @($archivePath)
 
     $modeLabel = if ($DevBuild) { 'Dev package created:' } else { 'Release package created:' }
     Write-Host "$modeLabel $archivePath" -ForegroundColor Green

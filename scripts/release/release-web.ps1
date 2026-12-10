@@ -13,6 +13,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 # Resolve repo root (this script lives in ./scripts/release).
+# Shared release helpers (the privacy check).
+. (Join-Path $PSScriptRoot 'release-common.ps1')
+
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Resolve-Path (Join-Path -Path $ScriptDir -ChildPath '..\..')
 Push-Location $RepoRoot
@@ -57,6 +60,8 @@ exit;
 '@ -Encoding UTF8
 
   $distWeb = Join-Path $RepoRoot 'dist.web'
+  # The deployed tree must not reveal the build machine.
+  Assert-ReleasePrivacy -RepoRoot $RepoRoot -Paths @($distWeb)
   Write-Host "Web build complete. Deploy the contents of:" -ForegroundColor Green
   Write-Host "  $distWeb" -ForegroundColor Green
 } finally {

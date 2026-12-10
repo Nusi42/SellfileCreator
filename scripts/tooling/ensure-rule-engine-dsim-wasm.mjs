@@ -29,6 +29,8 @@ const DIRECT_RELEVANT_SOURCES = [
   path.join(REPO_ROOT, 'shared', 'domain-constants.json'),
   path.join(REPO_ROOT, 'scripts', 'tooling', 'generate-domain-constants.mjs'),
   path.join(REPO_ROOT, 'scripts', 'tooling', 'build-rule-engine-dsim-wasm.mjs'),
+  // The build-machine remapping is part of how the shipped wasm is built.
+  path.join(REPO_ROOT, 'scripts', 'tooling', 'lib', 'build-paths.mjs'),
 ]
 
 const readMtimeMs = async (filePath) => {
