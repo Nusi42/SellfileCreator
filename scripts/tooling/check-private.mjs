@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * check-private — the private-data guard. Fails when a pattern of the private list
- * (see scripts/tooling/lib/private-patterns.mjs) matches, case-insensitively, or the
- * base64 form of a literal pattern matches. Without the list it passes ("no private
- * patterns configured"), so CI and other machines work unchanged. Findings name the
- * place; the matched text is always masked.
+ * check-private — the private-data guard. Fails when a pattern of the private lists (the
+ * shared one and this repository's, see scripts/tooling/lib/private-patterns.mjs) matches,
+ * case-insensitively, or the base64 form of a literal pattern matches. Without either
+ * list it passes ("no private patterns configured"), so CI and other machines work
+ * unchanged. Findings name the place and the pattern's file and line; the matched text is
+ * always masked.
  *
  * Independently of the private list it refuses originSessionId lines (session ids that agent
  * memory notes carry in their front matter, at the top level or indented under `metadata`)
@@ -22,7 +23,7 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, loadMatchers, maskAll, patternsPath, PUSH_LOG_FORMAT, pushSections, scanText } from './lib/private-patterns.mjs'
+import { describe, loadMatchers, maskAll, patternsPaths, PUSH_LOG_FORMAT, pushSections, scanText } from './lib/private-patterns.mjs'
 import { messageText } from './lib/commit-message.mjs'
 import { hasCommit, parsePushLines, pushedRange } from './lib/push-plan.mjs'
 
@@ -33,7 +34,8 @@ const SESSION_ID_LINE = /^[ \t]*originSessionId[ \t]*:/m
 
 const git = (args, input = '') => execFileSync('git', args, { cwd: root, input, maxBuffer: 1 << 30 })
 
-const matchers = loadMatchers(patternsPath()) ?? []
+// Both lists: the shared one and this repository's (missing files are skipped).
+const matchers = loadMatchers(patternsPaths()) ?? []
 const [mode = '--tree', modeArg] = process.argv.slice(2)
 const problems = []
 
@@ -111,7 +113,7 @@ switch (mode) {
 if (problems.length > 0) {
   for (const problem of problems) console.error(problem)
   console.error(`\nprivate: ${problems.length} problem(s) in ${scanned}. Replace them with neutral placeholders `
-    + '(see CLAUDE.md); never commit with --no-verify, never copy the private patterns file into the repository.')
+    + '(see CLAUDE.md); never commit with --no-verify, never copy a private patterns file into the repository.')
   process.exitCode = 1
 } else {
   const configured = matchers.length > 0 ? `${matchers.length} private matchers` : 'no private patterns configured'

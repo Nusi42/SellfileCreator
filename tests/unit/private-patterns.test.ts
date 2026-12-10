@@ -2,6 +2,9 @@
 // Private-data guard core (scripts/tooling/lib/private-patterns.mjs). Synthetic patterns
 // only — the real list lives outside the repository and must never appear in tests.
 import { strict as assert } from 'node:assert'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { delimiter, join } from 'node:path'
 import test from 'node:test'
 import {
   base64Forms,
@@ -10,7 +13,9 @@ import {
   mask,
   maskAll,
   matchersFrom,
-  patternsPath,
+  loadMatchers,
+  patternsPaths,
+  sourceName,
   pushSections,
   scanText,
 } from '../../scripts/tooling/lib/private-patterns.mjs'
@@ -33,7 +38,7 @@ test('matchers come from non-comment lines, case-insensitively, with their file 
 })
 
 test('an invalid pattern fails without echoing the private text', () => {
-  assert.throws(() => matchersFrom('ok\n(unclosed'), (error: Error) => error.message.includes('line 2') && !error.message.includes('unclosed'))
+  assert.throws(() => matchersFrom('ok\n(unclosed'), (error: Error) => error.message.includes('private-patterns.txt:2') && !error.message.includes('unclosed'))
 })
 
 test('lookbehind exceptions let allowed forms through', () => {
@@ -65,12 +70,47 @@ test('findings and names are reported masked, never verbatim', () => {
   assert.equal(maskAll('docs/jexample-notes.md', matchers), 'docs/j*******-notes.md')
   const [finding] = scanText('x\njexample', matchers)
   assert.ok(finding)
-  assert.equal(describe('file.txt', finding), 'file.txt:2:1: private pattern 3 matched "j*******"')
+  assert.equal(describe('file.txt', finding), 'file.txt:2:1: private pattern private-patterns.txt:3 matched "j*******"')
 })
 
-test('the patterns path honors the override variable', () => {
-  assert.equal(patternsPath({ SFC_PRIVATE_PATTERNS: '/tmp/list.txt' }), '/tmp/list.txt')
-  assert.match(patternsPath({}), /\.config[\\/]sellfilecreator[\\/]private-patterns\.txt$/)
+test('both lists are read by default: the shared one, then this repository\'s', () => {
+  const home = join('/', 'home', 'dev')
+  assert.deepEqual(patternsPaths({}, home), [
+    join(home, '.config', 'common', 'private-patterns.txt'),
+    join(home, '.config', 'sellfilecreator', 'private-patterns.txt'),
+  ])
+})
+
+test('the override variable is a path-delimited list', () => {
+  const list = ['/tmp/a.txt', '/tmp/b.txt'].join(delimiter)
+  assert.deepEqual(patternsPaths({ SFC_PRIVATE_PATTERNS: list }), ['/tmp/a.txt', '/tmp/b.txt'])
+  assert.deepEqual(patternsPaths({ SFC_PRIVATE_PATTERNS: '' }), [])
+})
+
+test('patterns files are named below the home folder as ~/..., never by their real path', () => {
+  const home = join('/', 'home', 'dev')
+  assert.equal(sourceName(join(home, '.config', 'common', 'private-patterns.txt'), home), '~/.config/common/private-patterns.txt')
+  assert.equal(sourceName(join('/', 'elsewhere', 'list.txt'), home), 'list.txt')
+})
+
+test('every existing list is loaded, missing ones are skipped, findings name file and line', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sfc-patterns-'))
+  try {
+    const shared = join(dir, 'shared.txt')
+    const own = join(dir, 'own.txt')
+    writeFileSync(shared, '# shared\nJane Example\n')
+    writeFileSync(own, '\n\nprojectcodename\n')
+    assert.equal(loadMatchers([join(dir, 'missing-a.txt'), join(dir, 'missing-b.txt')]), undefined)
+    const matchers = loadMatchers([shared, join(dir, 'missing.txt'), own]) ?? []
+    const findings = scanText('jane example and projectcodename', matchers).filter((f) => f.matcher.kind === 'pattern')
+    // The temp folder may sit below the home folder (then named ~/...); either way the file name and line lead.
+    const lines = findings.map((f) => describe('x', f))
+    assert.equal(lines.length, 2)
+    assert.match(lines[0] ?? '', /^x:1:1: private pattern (~\/\S*\/)?shared\.txt:2 matched "j\*{11}"$/)
+    assert.match(lines[1] ?? '', /^x:1:18: private pattern (~\/\S*\/)?own\.txt:3 matched "p\*{14}"$/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('push sections cover identities, message, file names and only added lines', () => {
@@ -95,4 +135,18 @@ test('push sections cover identities, message, file names and only added lines',
   const added = byWhere.get('commit 0123456789ab new.txt (added lines; line = line of the diff)') ?? ''
   assert.ok(added.includes('added line'))
   assert.ok(!added.includes('removed private line'), 'removed lines are a fix, not a finding')
+})
+
+test('an allow line (!) cancels the findings wholly inside its matches, also encoded', () => {
+  const matchers = matchersFrom('\\bjexample\n!jexample the public\n')
+  assert.deepEqual(scanText('by jexample the public', matchers), [])
+  const [finding] = scanText('by jexample alone', matchers)
+  assert.equal(finding?.matcher.line, 1)
+  // A match only partly inside the allowed text is still reported.
+  assert.equal(scanText('jexample the publi', matchers).length, 1)
+  // The base64 form of the allowed text covers the encoded finding inside it.
+  const encoded = Buffer.from('by jexample the public').toString('base64')
+  assert.deepEqual(scanText(encoded, matchersFrom('jexample\n!jexample the public\n')), [])
+  // Allowed text is not masked in places.
+  assert.equal(maskAll('jexample the public', matchers), 'jexample the public')
 })
