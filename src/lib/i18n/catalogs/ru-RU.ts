@@ -820,7 +820,7 @@ const overrides: Catalog = {
   setDesc_setMercurial_by_6: "Grants the wearer 2 {buff:Total Guard} stacks at the start of the Round. Each stack blocks all incoming damage and any associated effects.",
   setDesc_setMercurial_by_7: "+20 [[stat:statRES]]",
   setDesc_setMercurial_by_8: "+12% [[stat:statSPD]]",
-  setDesc_setMercurial_by_9: "Grants the wearer 3 {buff:Total Guard} stacks at the start of the Round. Each stack blocks all incoming damage and any associated effects.\nAlso places a {buff:Total Guard} stack at the start of this Champion's turn, if they have no {buff:Total Guard} stacks.",
+  setDesc_setMercurial_by_9: "Grants the wearer 3 {buff:Total Guard} stacks at the start of the Round. Each stack blocks all incoming damage and any associated effects.",
 
   // Pinpoint
   setDesc_setPinpoint_by_1: "+20 [[stat:statACC]]",

@@ -820,7 +820,7 @@ const overrides: Catalog = {
   setDesc_setMercurial_by_6: "gewährt dem Träger zu Rundenbeginn 2 Stapel {buff:Total Guard}. Jeder Stapel blockiert sämtlichen eingehenden Schaden und alle damit verbundenen Effekte.",
   setDesc_setMercurial_by_7: "+20 [[stat:statRES]]",
   setDesc_setMercurial_by_8: "+12% [[stat:statSPD]]",
-  setDesc_setMercurial_by_9: "gewährt dem Träger zu Rundenbeginn 3 Stapel {buff:Total Guard}. Jeder Stapel blockiert sämtlichen eingehenden Schaden und alle damit verbundenen Effekte.\nVerleiht außerdem 1 Stapel {buff:Total Guard} zu Beginn des Zugs dieses Champions, wenn er keine {buff:Total Guard}-Stapel hat.",
+  setDesc_setMercurial_by_9: "gewährt dem Träger zu Rundenbeginn 3 Stapel {buff:Total Guard}. Jeder Stapel blockiert sämtlichen eingehenden Schaden und alle damit verbundenen Effekte.",
 
   // Pinpoint
   setDesc_setPinpoint_by_1: "+20 [[stat:statACC]]",
