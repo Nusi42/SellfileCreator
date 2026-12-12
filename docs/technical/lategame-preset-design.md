@@ -116,7 +116,8 @@ and substats — names only add role + tier.
 - Never introduce an `acc*` tag (too close to "accuracy") — use `accessory*`. Option ids
   like `acc_rolls_22` are ids, not tags, and keep their spelling for answer
   compatibility.
-- **The preset's groups are the two utility damage fan-outs and the six `% Ring` stat groups;
+- **The preset's groups are the two utility damage fan-outs and the six `% Ring` and six
+  `% Banner` stat groups;
   everything else is flat.** Each utility group joins two `Protect: Utility Damage` rules that
   share filters, slots and `countMode` and differ only in one swapped %-stat weight (ATK% vs
   DEF%) — the shape point 1 below calls out as worth grouping, since the group caps the union at
@@ -166,6 +167,24 @@ and substats — names only add role + tier.
   few points of each other.
   Known limit: a ring with none of the ranked substats scores 0 and is never protected by the
   group, even though its main alone can be worth ≈ 2.5 units.
+- **Why the stat-first `% Banner` rules are grouped the same way.** Banners repeat the ring shape
+  with two differences in scale, so the numbers differ while the three rules above hold:
+  - **Only the stat-first rules are grouped** (own % 2, SPD 1.5). The SPD-first siblings (SPD 2,
+    own % 0.6) stay ungrouped: a group ranks every piece by its own member's score, and the two
+    weightings cannot share one pool. The former no-main fallbacks (`Protect: % Banner` /
+    `- Across Sets` ranking HP%/ATK%/DEF% per substat) became the `(HP%)` / `(ATK%)` / `(DEF%)`
+    members, whose mains are every other banner main, ACC and RES included.
+  - **Weights double with the main %-weight of 2**: flat twins ATK 0.6, HP 0.7, DEF 0.6 and the
+    other %-stats as tie-breakers at **0.04**.
+  - **The main stat is worth more on a banner**: a 6★ banner's 398 ATK / 6,120 HP / 398 DEF is
+    ATK 3.71, HP 3.84, DEF 3.82 units of the 7% max roll of the same reference base; at the
+    %-weight of 2 that is a 7.6-point lead, carried by `mainStatRankWeightFactor` **9.0** on the
+    main-stat member and **1.4** on the fallback.
+  - **SPD 1.5** (was 0.6) was picked by replaying a real account at 0.6 / 1.0 / 1.5: a heavier SPD
+    weight sold more banners in total and fewer with a high SPD roll, because SPD-rich banners
+    the `Protect: Speed Banner` rules already keep then take the group's places instead of being
+    joined by another rescue. At 2 it would equal the %-stat and turn these rules into the
+    SPD-first ones.
 - **Why the multi-yardstick fan-outs stay ungrouped too** (e.g. entries 37–40, `Protect: Damage -
   Across Sets`: identical filters, one swapped substat weight each). They look like the textbook
   group — four weight tables over one pool — and grouping them was tried and **measured inert**

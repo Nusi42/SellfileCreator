@@ -17375,63 +17375,151 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "HP"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "HP%"
-      ],
-      "substatWeights": {
-        "HP%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP",
+            "HP%",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP": 0.7,
+            "HP%": 2,
+            "ATK%": 0.04,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner (HP%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "ATK",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP",
+            "HP%",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP": 0.7,
+            "HP%": 2,
+            "ATK%": 0.04,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
@@ -17492,62 +17580,149 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "HP"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "HP%"
-      ],
-      "substatWeights": {
-        "HP%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP",
+            "HP%",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP": 0.7,
+            "HP%": 2,
+            "ATK%": 0.04,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets (HP%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "ATK",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP",
+            "HP%",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP": 0.7,
+            "HP%": 2,
+            "ATK%": 0.04,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
@@ -17609,63 +17784,151 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "ATK"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "ATK%"
-      ],
-      "substatWeights": {
-        "ATK%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK": 0.6,
+            "ATK%": 2,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner (ATK%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "HP",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK": 0.6,
+            "ATK%": 2,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
@@ -17726,62 +17989,149 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "ATK"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "ATK%"
-      ],
-      "substatWeights": {
-        "ATK%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK": 0.6,
+            "ATK%": 2,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets (ATK%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "HP",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK",
+            "ATK%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK": 0.6,
+            "ATK%": 2,
+            "DEF%": 0.04
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
@@ -17843,63 +18193,151 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "DEF"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "DEF%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK%": 0.04,
+            "DEF": 0.6,
+            "DEF%": 2
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner (DEF%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "HP",
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK%": 0.04,
+            "DEF": 0.6,
+            "DEF%": 2
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
@@ -17960,167 +18398,149 @@
       "mainStatRankWeightFactor": 4.5
     },
     {
-      "appearance": {
-        "name": "Protect: % Banner - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "DEF"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "SPD",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "DEF%": 2,
-        "SPD": 0.6
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
-    },
-    {
-      "appearance": {
-        "name": "Protect: % Banner"
-      },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%",
-        "DEF%"
-      ],
-      "substatMatch": "perSubstat"
-    },
-    {
-      "appearance": {
-        "name": "Protect: % Banner - Across Sets"
-      },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Banner"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%",
-        "DEF%"
-      ],
-      "substatMatch": "perSubstat"
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK%": 0.04,
+            "DEF": 0.6,
+            "DEF%": 2
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 9.0
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Banner - Across Sets (DEF%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Banner"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ACC",
+              "RES",
+              "HP",
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "SPD",
+            "HP%",
+            "ATK%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "SPD": 1.5,
+            "HP%": 0.04,
+            "ATK%": 0.04,
+            "DEF": 0.6,
+            "DEF%": 2
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 1.4
+        }
+      ]
     },
     {
       "appearance": {
