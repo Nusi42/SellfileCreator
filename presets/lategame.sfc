@@ -15842,7 +15842,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring (HP%)"
+            "name": "Protect: % Ring (HP% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -15976,7 +15976,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring - Across Sets (HP%)"
+            "name": "Protect: % Ring - Across Sets (HP% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",
@@ -16110,7 +16110,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring (ATK%)"
+            "name": "Protect: % Ring (ATK% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -16244,7 +16244,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring - Across Sets (ATK%)"
+            "name": "Protect: % Ring - Across Sets (ATK% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",
@@ -16378,7 +16378,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring (DEF%)"
+            "name": "Protect: % Ring (DEF% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -16512,7 +16512,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Ring - Across Sets (DEF%)"
+            "name": "Protect: % Ring - Across Sets (DEF% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",
@@ -17453,7 +17453,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner (HP%)"
+            "name": "Protect: % Banner (HP% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -17657,7 +17657,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner - Across Sets (HP%)"
+            "name": "Protect: % Banner - Across Sets (HP% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",
@@ -17862,7 +17862,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner (ATK%)"
+            "name": "Protect: % Banner (ATK% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -18066,7 +18066,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner - Across Sets (ATK%)"
+            "name": "Protect: % Banner - Across Sets (ATK% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",
@@ -18271,7 +18271,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner (DEF%)"
+            "name": "Protect: % Banner (DEF% - Fallback)"
           },
           "requiredCount": 1,
           "activation": "anticipateGaps",
@@ -18475,7 +18475,7 @@
         },
         {
           "appearance": {
-            "name": "Protect: % Banner - Across Sets (DEF%)"
+            "name": "Protect: % Banner - Across Sets (DEF% - Fallback)"
           },
           "requiredCount": 3,
           "activation": "anticipateGaps",

@@ -67,7 +67,9 @@ and substats — names only add role + tier.
 - Parens = a short set/stat variant only: `(Merciless)`, `(RES)`,
   `(HP%/ATK%/DEF%)` — never scope words, never doubled, and only where the stat deviates
   from the slot's norm (%-main GAUNTLETS deviate from the CDMG% norm; chest/boots cannot
-  roll CDMG% mains, so their siblings stay plain).
+  roll CDMG% mains, so their siblings stay plain). One exception: a group's fallback member
+  names the stat it ranks plus ` - Fallback` (`Protect: % Ring (ATK% - Fallback)`), because it
+  keeps gear whose main is NOT that stat and a bare `(ATK%)` reads as an ATK ring without ATK.
 - **No artifact slot/row words** and **no ranking words** (`Best`): the piece shows its
   slot, and every safeguard keeps the best N by definition. Same-role variants share one
   name (e.g. `Protect: Damage` ×6) — first-match display makes that the right caption.
@@ -139,7 +141,7 @@ and substats — names only add role + tier.
 - **Why the `% Ring` rules are grouped per stat.** A ring's main stat is always flat HP, ATK or
   DEF, and a %-substat of the same stat on a ring with a DIFFERENT main is just as useful (ATK% on
   an HP ring feeds an attacker). So each stat has one group per scope: the main-stat rule
-  (`Protect: % Ring`, main ATK) plus a fallback member (`Protect: % Ring (ATK%)`, mains HP/DEF)
+  (`Protect: % Ring`, main ATK) plus a fallback member (`Protect: % Ring (ATK% - Fallback)`, mains HP/DEF)
   that ranks the same stat. They compete for the group's count, so an HP ring with strong ATK%
   can displace an ATK ring with weak subs, and the off-main rings no longer get extra places of
   their own. Three rules make the cross-member comparison fair:
@@ -172,8 +174,8 @@ and substats — names only add role + tier.
   - **Only the stat-first rules are grouped** (own % 2, SPD 1.5). The SPD-first siblings (SPD 2,
     own % 0.6) stay ungrouped: a group ranks every piece by its own member's score, and the two
     weightings cannot share one pool. The former no-main fallbacks (`Protect: % Banner` /
-    `- Across Sets` ranking HP%/ATK%/DEF% per substat) became the `(HP%)` / `(ATK%)` / `(DEF%)`
-    members, whose mains are every other banner main, ACC and RES included.
+    `- Across Sets` ranking HP%/ATK%/DEF% per substat) became the `(HP% - Fallback)` / `(ATK% - Fallback)` /
+    `(DEF% - Fallback)` members, whose mains are every other banner main, ACC and RES included.
   - **Weights double with the main %-weight of 2**: flat twins ATK 0.6, HP 0.7, DEF 0.6 and the
     other %-stats as tie-breakers at **0.04**.
   - **The main stat is worth more on a banner**: a 6★ banner's 398 ATK / 6,120 HP / 398 DEF is

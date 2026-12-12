@@ -43,8 +43,9 @@ for (const slot of ['Ring', 'Banner'] as const) {
     for (const { members } of groups) {
       assert.equal(members.length, 2)
       const [head, fallback] = members as [StoredRule, StoredRule]
-      // The fallback is named after the stat it ranks, as a variant of its main-stat rule.
-      assert.match(fallback.appearance.name, new RegExp(`^${head.appearance.name.replace(/[%()]/g, '\\$&')} \\((HP|ATK|DEF)%\\)$`))
+      // The fallback names the stat it ranks and says it is a fallback: it keeps gear whose
+      // main is a different stat, which a bare `(ATK%)` would not explain.
+      assert.match(fallback.appearance.name, new RegExp(`^${head.appearance.name.replace(/[%()]/g, '\\$&')} \\((HP|ATK|DEF)% - Fallback\\)$`))
       // One yardstick for both, or scores from the two members cannot share a pool.
       assert.deepEqual(fallback.substats, head.substats)
       assert.deepEqual(fallback.substatWeights, head.substatWeights)
