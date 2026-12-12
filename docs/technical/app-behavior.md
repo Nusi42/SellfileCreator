@@ -226,12 +226,17 @@ filters, substats, weights, mode, count mode and ranking are all untouched — b
 keep gear itself. It **feeds** the group:
 
 1. Each member selects its top-N exactly as before, where N is **its own required count**. That
-   selection is the gear it hands over; nothing else about the member changes.
+   selection is the gear it hands over — pieces the current rules already keep included; nothing
+   else about the member changes.
 2. The group pools every member's contribution and **merges** it into buckets keyed by the
    **group's own** `countMode` (its scope chips are the "bucket-defining properties").
 3. Within each merged bucket the pool is ranked by the **score each piece got from its own
    member**, and the group keeps **its own required count** — a plain editable number. Everything
-   else that was fed is sold.
+   else that was fed is sold. An already-kept piece stays kept whatever the group decides, so it
+   takes its place in that ranking like any other (ahead of a sold piece with the same score) and
+   only a sold piece that makes the cut is rescued. Without that, a member whose best piece was
+   already kept would hand the bucket's slot to a sibling's weaker sold piece, and the group would
+   keep one more than its count.
 
 So two rules feeding 3 and 2 SPD boots keep 5 boots when ungrouped, and however many the group
 asks for when grouped. A new group's count is seeded with the MINIMUM of its members' counts (the

@@ -321,6 +321,56 @@ fn the_pool_is_ranked_by_each_members_own_score() {
     );
 }
 
+// A candidate the current rules already keep: the same SPD roll as `sold`, but not at risk.
+fn kept(id: i64, slot: i64, set: i64, faction: i64) -> SafeguardWasmCandidateIn {
+    SafeguardWasmCandidateIn {
+        is_sold: false,
+        ..sold(id, slot, set, faction)
+    }
+}
+
+// The rings rule ranks only rings, the amulets rule only amulets; both feed one group keeping 1.
+fn ring_and_amulet_group_of_one() -> Vec<SafeguardWasmRuleIn> {
+    vec![
+        rule_in(
+            "rings",
+            vec![ARTIFACT_TYPE_RING],
+            1,
+            group("g", 1, per_rule_mode()),
+            per_rule_mode(),
+        ),
+        rule_in(
+            "amulets",
+            vec![ARTIFACT_TYPE_AMULET],
+            1,
+            group("g", 1, per_rule_mode()),
+            per_rule_mode(),
+        ),
+    ]
+}
+
+#[test]
+fn an_already_kept_piece_holds_its_place_in_the_group() {
+    // The rings rule's best piece is one the current rules keep anyway, so it rescues nothing.
+    // It still fills the group's single slot: rescuing the sibling's weaker sold amulet on top
+    // would leave two pieces kept where the group promised one.
+    let entries = scan(
+        vec![kept(9, ARTIFACT_TYPE_RING, 10, 1), sold(1, ARTIFACT_TYPE_AMULET, 10, 1)],
+        ring_and_amulet_group_of_one(),
+    );
+    assert!(
+        protected_across(&entries, &[0, 1]).is_empty(),
+        "the kept ring outscores the sold amulet and already fills the slot"
+    );
+    // A sold piece that outscores the kept one still takes the slot; the kept one stays kept
+    // regardless, exactly as an ungrouped rule's top-N would treat the two.
+    let entries = scan(
+        vec![kept(1, ARTIFACT_TYPE_RING, 10, 1), sold(9, ARTIFACT_TYPE_AMULET, 10, 1)],
+        ring_and_amulet_group_of_one(),
+    );
+    assert_eq!(protected_across(&entries, &[0, 1]), vec![9]);
+}
+
 #[test]
 fn a_members_own_count_sizes_the_feed_it_contributes() {
     // The ring rule holds three strong rolls but only offers its best one, because its own count

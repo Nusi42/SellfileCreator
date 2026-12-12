@@ -3068,7 +3068,11 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
     let group_mode = safeguard_resolve_count_mode(settings.count_mode);
     // Pool every member's feed into one list before deciding anything. Members do not keep
     // gear of their own inside a group — each one's required count sized what it fed, and
-    // the group now picks the survivors across all of it.
+    // the group now picks the survivors across all of it. A member's feed is its whole top-N,
+    // already-kept pieces included: those stay kept whatever the group decides, so they hold
+    // room in their bucket exactly like a rescue would. Left out, a member whose best piece was
+    // already kept would let a sibling's weaker sold piece fill the slot that piece already
+    // fills — the group would keep one more than its count promises.
     let mut pooled = Vec::<PooledGroupCandidate>::new();
     // One PIECE is one entry in the pool, whoever fed it. Two members whose filters overlap
     // both list the same item_key — every member ranks the run's FULL pre-group pool, its
@@ -3095,8 +3099,17 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
             .iter()
             .map(|candidate| (candidate.item_key, (candidate.score, candidate.candidate_rank)))
             .collect::<BTreeMap<i64, (f64, u32)>>();
-        for item_key in entry.item_keys.iter().copied() {
-            // Already fed by an earlier member of this run — one piece, one pool slot.
+        // The sold picks (`item_keys`, the only pieces a group can rescue), then the member's
+        // other within-quota pieces, which are the ones it found already kept.
+        let sold_feed = entry.item_keys.iter().map(|item_key| (*item_key, true));
+        let kept_feed = entry
+            .candidates
+            .iter()
+            .filter(|candidate| candidate.is_within_quota)
+            .map(|candidate| (candidate.item_key, false));
+        for (item_key, sold) in sold_feed.chain(kept_feed) {
+            // Already fed by an earlier member of this run — one piece, one pool slot. This also
+            // drops the kept-feed copy of a sold pick, which is within quota as well.
             if !pooled_item_keys.insert(item_key) {
                 continue;
             }
@@ -3110,17 +3123,21 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
                 member_order,
                 score,
                 own_rank,
+                sold,
             });
         }
     }
     // Best score first. Every tie-break is deterministic so two runs over the same account
-    // cannot disagree about which piece got the last slot: a member's own rank, then its
-    // position in the list (the user's stated priority), then the item key.
+    // cannot disagree about which piece got the last slot: an already-kept piece before a sold
+    // one (it is kept either way, so letting a sold piece of the same score take the room would
+    // keep both), a member's own rank, then its position in the list (the user's stated
+    // priority), then the item key.
     pooled.sort_by(|left, right| {
         right
             .score
             .partial_cmp(&left.score)
             .unwrap_or(core::cmp::Ordering::Equal)
+            .then(left.sold.cmp(&right.sold))
             .then(left.own_rank.cmp(&right.own_rank))
             .then(left.member_order.cmp(&right.member_order))
             .then(left.item_key.cmp(&right.item_key))
@@ -3147,11 +3164,14 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
         let left = room.entry(key).or_insert(demand);
         if *left > 0 {
             *left -= 1;
-            survivors
-                .entry(candidate.member_index)
-                .or_default()
-                .push(candidate.item_key);
             kept_item_keys.insert(candidate.item_key);
+            // An already-kept piece only holds its room; nothing needs a keep row for it.
+            if candidate.sold {
+                survivors
+                    .entry(candidate.member_index)
+                    .or_default()
+                    .push(candidate.item_key);
+            }
         }
     }
     for member_index in members {
@@ -3199,9 +3219,12 @@ struct PooledGroupCandidate {
     // Score from the member's OWN substats/weights. Pieces from different members are compared
     // on this number directly, which is the ranking the user chose for groups.
     score: f64,
-    // The member's own 1-based rank for this piece; first tie-break so a member's internal
-    // ordering survives when two pieces score identically.
+    // The member's own 1-based rank for this piece; tie-break so a member's internal ordering
+    // survives when two pieces score identically.
     own_rank: u32,
+    // True for a pick the current rules would sell (one of the member's `item_keys`); false for
+    // a within-quota piece already kept, which holds room but is never published as a rescue.
+    sold: bool,
 }
 
 fn safeguard_artifact_matches_rule(artifact: &SafeguardWasmArtifactIn, rule: &SafeguardWasmPreparedRule) -> bool {
