@@ -2,7 +2,20 @@
 // During build, __APP_VERSION__ is replaced with the package.json version.
 declare const __APP_VERSION__: string;
 
+declare const __HOST_VERSION__: string;
+
 export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev';
+
+// The host application's version, when one built this creator to embed it (SFC_HOST_VERSION).
+const HOST_VERSION: string = typeof __HOST_VERSION__ !== 'undefined' ? __HOST_VERSION__ : '';
+
+/** The version as people read it (footer, help, watermarks), without the leading "v".
+ *  An embedded build reads `1.0.50/v0.4.1`: the host's release pins this creator's commit,
+ *  so our own `-dev` adds nothing, and a host dev build keeps its own `-dev`.
+ *  Files and the update check use APP_VERSION. */
+export const APP_VERSION_LABEL: string = HOST_VERSION
+  ? `${APP_VERSION.replace(/-dev$/, '')}/v${HOST_VERSION}`
+  : APP_VERSION;
 /**
  * version.ts
  *

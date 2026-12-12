@@ -54,7 +54,7 @@ import type { ArtifactSetSelectionEntry } from '../../lib/gearSets/selection'
 import { isAccessorySlot } from '../../lib/gearInspectorDomain'
 import { useGearSetCatalogVersion } from '../../hooks/useGearSetCatalogVersion'
 import { useAppState } from '../../state/appState'
-import { APP_VERSION } from '../../version'
+import { APP_VERSION_LABEL } from '../../version'
 import { reserveScrollbarGutterSpace } from '../../lib/scrollbar'
 import { GearAnalyticsCrossFilterChips } from '../gear-analytics/GearAnalyticsCrossFilterChips'
 import { GearAnalyticsKpiCards } from '../gear-analytics/GearAnalyticsKpiCards'
@@ -200,7 +200,7 @@ export function GearAnalyticsTabContent({ rows, improvementChanceByArtifactId, o
         subtitle.style.fontSize = '0.78em'
         subtitle.style.opacity = '0.85'
         subtitle.textContent = ` ${t('appTitleSubtitle')}`
-        wm.append(subtitle, ` v${APP_VERSION}`)
+        wm.append(subtitle, ` v${APP_VERSION_LABEL}`)
         wm.style.display = 'block'
       }
       // Hide snapshot-excluded elements *before* measuring scrollHeight so they don't inflate

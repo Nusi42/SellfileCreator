@@ -11,7 +11,7 @@ import { scopeColorsText } from './lib/colorScope'
 import { ANCHORED_LOAD_PROVENANCE, loadProvenanceFromAutosave, provenanceIsClean, readAutosaveDivergedAt, restoreProvenance, type SfcLoadProvenance, type SfcProvenance } from './lib/sfcProvenance'
 import { dirtyStampIsClean } from './lib/stalenessRamp'
 import React, { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, startTransition, type ReactNode } from 'react'
-import { APP_VERSION } from './version'
+import { APP_VERSION, APP_VERSION_LABEL } from './version'
 import { readHsfFile, buildHsfFileFromMerged, hsfToBlob, HSF_EXPORT_CONTENT_TYPE } from './lib/hsfIO'
 import { getSimpleMode, getPushEndpoint } from './lib/runtimeConfig'
 import { accountDisplayLabel, buildAccountRpcParams, classifyInboundAccountStamp, getActiveAccount, getUnstampedDefaultAccount, takeAccountMergeCarry } from './lib/accounts'
@@ -10079,7 +10079,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: 1, flex: 1, flexWrap: 'nowrap' }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.25, minWidth: 0 }}>
               <Typography variant="caption" data-allow-select={1 as const} data-allow-context={1 as const} sx={{ color: 'text.disabled', fontSize: `${FONT_SIZE_HEADER_META_PX}px`, lineHeight: 1.15, textAlign: 'right' }}>
-                v{APP_VERSION} — © Nusi㊷ - 2026 — {t('appFooterBlurb')} Made by [STBL] Nusi㊷
+                v{APP_VERSION_LABEL} — © Nusi㊷ - 2026 — {t('appFooterBlurb')} Made by [STBL] Nusi㊷
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mt: 0, fontSize: `${FONT_SIZE_HEADER_META_PX}px`, lineHeight: 1.15, textAlign: 'right' }}>
                 {t('appFooterDisclaimer')}

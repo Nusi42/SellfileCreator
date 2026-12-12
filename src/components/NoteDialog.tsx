@@ -18,7 +18,7 @@ import WorkloadProgressIndicator from './WorkloadProgressIndicator'
 import RslHelperConnectButton from './RslHelperConnectButton'
 import { AppTitle } from './AppTitle'
 import { GOLD_SECTION_TITLE_SX, GOLD_TITLE_COMPOSITE_OPT_OUT_SX } from '../lib/goldSkin'
-import { APP_VERSION } from '../version'
+import { APP_VERSION_LABEL } from '../version'
 import { DEFAULT_LANGUAGE, type Language } from '../lib/i18n/types'
 import { useDialogMinimizeAnimation } from '../hooks/useDialogMinimizeAnimation'
 import { useI18n, useLanguageOptions } from '../lib/i18n'
@@ -5542,7 +5542,7 @@ export default function NoteDialog({
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
                 <AppTitle compact />
                 <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1 }}>
-                  v{APP_VERSION} · Nusi㊷
+                  v{APP_VERSION_LABEL} · Nusi㊷
                 </Typography>
               </Box>
             </Fade>

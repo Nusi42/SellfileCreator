@@ -164,6 +164,9 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as { version?: string; repository?: { url?: string } };
       return {
         __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0'),
+        // SFC_HOST_VERSION: the host application's version when it builds the creator to
+        // embed it; shown next to ours (src/version.ts), never stamped into files.
+        __HOST_VERSION__: JSON.stringify(sfcEnv.SFC_HOST_VERSION ?? ''),
         // The public repository: its GitHub releases are what the update check reads.
         __RELEASE_REPO_URL__: JSON.stringify(pkg.repository?.url ?? ''),
         __ALLOW_TEST_HOOKS__: JSON.stringify(allowTestHooks),
@@ -171,6 +174,7 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     } catch {
       return {
         __APP_VERSION__: JSON.stringify('0.0.0'),
+        __HOST_VERSION__: JSON.stringify(''),
         __RELEASE_REPO_URL__: JSON.stringify(''),
         __ALLOW_TEST_HOOKS__: JSON.stringify(allowTestHooks),
       };
