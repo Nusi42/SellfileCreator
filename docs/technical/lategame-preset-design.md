@@ -80,8 +80,9 @@ and substats — names only add role + tier.
 
 - Every rule carries one **family tag** (`spd`, `speed_set`, `debuffer`, `slowdebuffer`,
   `bomber`, `damage`, `crit_shield`, `survivability`, `utility`,
-  `catchrest`, `accessory`, `fw_coverage`); accessory members of an artifact-named
-  family add the **`accessory` axis tag** (`spd`+`accessory` = SPD banners). There are deliberately NO sub-family
+  `catchrest`, `accessory`, `unique`, `fw_coverage`); accessory members of an artifact-named
+  family add the **`accessory` axis tag** (`spd`+`accessory` = SPD banners, `unique`+`accessory` = the `Unique:`
+  accessory floors). There are deliberately NO sub-family
   tags — selectors combine tags: `q_bk3r8j` targets `speed_set or tag=spd and not
   tag=accessory`, `q_ta25kl` `spd and tag=accessory`. Selector chains are flat
   and LEFT-ASSOCIATIVE (`a or b and not c` ≡ `(a OR b) AND NOT c`). **The trap: every
@@ -89,8 +90,8 @@ and substats — names only add role + tier.
   silently reaches into the other domain.
 - **Count scaling is a generic factor-tag scheme**: a rule scales against its family's
   slider iff it carries a factor tag — `divN` (`count=$value/N`, `div1` = full value) or
-  the additive `plusN` (`count=$value+N`, for ladders that aren't proportional; no rule
-  uses it at the moment). Slider blocks select
+  the additive `plusN` (`count=$value+N`, for ladders that aren't proportional, e.g. the
+  `Unique:` floors' rings/amulets/banners at value / +1 / +2 on `min_unique_pieces`). Slider blocks select
   `@tag=<family> and tag=<factor>`, one block per factor present. A rule opts OUT of its
   family slider simply by not carrying a factor tag — e.g. the any-set Bomber Amulet is
   fixed count 1, untouched by `min_acc_pieces`. Don't "fix" such a missing tag.
@@ -107,10 +108,18 @@ and substats — names only add role + tier.
   slider was moved last — another reason not to group across factors. When adding
   a factor block, add the mirror; pinned across every slider by
   `tests/unit/safeguard-overrides-groups.test.ts` and the golden digest.
-- Factor-tag collision: the SPD-banner fallback shares `accessory`+`div1` with the plain
-  accessory floors, so the accessory question's slider selects `@tag=accessory and not
-  tag=spd and tag=div1` — without the exclusion, `min_acc_pieces` would clobber its count
-  via last-block-wins.
+- Factor-tag collision: the SPD-banner fallback and the `Unique: Rings` floor share
+  `accessory`+`div1` with the plain accessory floors, so the accessory question's slider
+  selects `@tag=accessory and not tag=spd and not tag=unique and tag=div1` — without the
+  exclusions, `min_acc_pieces` would clobber their counts via last-block-wins.
+- **The `Unique:` accessory floors follow the account tier** through one toggle slider,
+  `min_unique_pieces` (`q_unique`, after the accessory card). Rings keep its value, amulets one
+  more, banners two more; `Unique: Accessories (1 per Main & Slot)` carries no factor tag and
+  stays at 1. Switching the slider off writes `activation=off` to all four through its `else`
+  block, which sits after `q_acc_guard` in note order and so wins over that card's activation.
+  Midgame and Lategame set 4 (4/5/6, the counts before the card existed), Endgame 3 (3/4/5),
+  and Endgame+ switches the slider off (`-min_unique_pieces`): a deep account does not need a
+  weak piece of every set and faction kept.
 - **Artifact vs accessory is a hard boundary**: every rule is slot-pure (artifact slots
   or Ring/Amulet/Banner, never both), and the `keep_safeguards` `else` block clamps
   every artifact family to 6★ (incl. `spd and not tag=accessory`). Accessory rules are deliberately exempt: 5★ accessories stay reserved

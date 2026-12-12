@@ -18871,6 +18871,7 @@
         "factions": []
       },
       "tags": [
+        "unique",
         "accessory"
       ],
       "weightMainStatByRank": true,
@@ -18915,7 +18916,9 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "unique",
+        "accessory",
+        "div1"
       ],
       "weightMainStatByRank": true,
       "mainStatRankWeightFactor": 4.5
@@ -18959,7 +18962,9 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "unique",
+        "accessory",
+        "plus1"
       ],
       "weightMainStatByRank": true,
       "mainStatRankWeightFactor": 4.5
@@ -19003,7 +19008,9 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "unique",
+        "accessory",
+        "plus2"
       ],
       "weightMainStatByRank": true,
       "mainStatRankWeightFactor": 4.5
@@ -19414,16 +19421,16 @@
     "     \"[[de]]Welches Account-Level hast du ungefähr?\" id=q_2tq5i",
     "  cb \"`Midgame`\"",
     "     \"I can clear most **Normal** game modes and dungeons up to level 25.\\nI aim for **5★ Rare** gear and higher.\"",
-    "     \"[[de]]Ich schaffe die meisten **Normal**-Modi und Dungeons bis Level 25.\\nIch ziele auf **5★ Seltene** Ausrüstung und besser.\" id=midgame ^midgame +keep_general +keep_limited +keep_acc +keep_spd +keep_safeguards +rolls_22 +acc_rolls_22 +marius_open +fwh_no +la_no +eg_no +acc_early_no +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap +ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical +ore6_lvlcap +ore6_nbr -ore6as_epic +ore6as_legendary +ore6as_mythical +ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=8 min_spd_pieces=8 min_debuffer_pieces=16 min_dmgsurv_pieces=16 impr_art=25 impr_acc=50 +catchsets_all +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono +ore5set_speed +ore5set_savage +ore5set_perception +ore5set_divspeed +ore5set_cruel +ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
+    "     \"[[de]]Ich schaffe die meisten **Normal**-Modi und Dungeons bis Level 25.\\nIch ziele auf **5★ Seltene** Ausrüstung und besser.\" id=midgame ^midgame +keep_general +keep_limited +keep_acc +keep_spd +keep_safeguards +rolls_22 +acc_rolls_22 +marius_open +fwh_no +la_no +eg_no +acc_early_no +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap +ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical +ore6_lvlcap +ore6_nbr -ore6as_epic +ore6as_legendary +ore6as_mythical +ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=8 min_spd_pieces=8 min_debuffer_pieces=16 min_dmgsurv_pieces=16 impr_art=25 impr_acc=50 min_unique_pieces=4 +catchsets_all +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono +ore5set_speed +ore5set_savage +ore5set_perception +ore5set_divspeed +ore5set_cruel +ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
     "  cb \"`Lategame`\"",
     "     \"I can clear all **Normal** game modes and most stages in any **Hard** mode.\\nI aim for **6★ Epic** and higher artifacts, but still keep hard-to-replace **5★** pieces: SPD rolls, scarce limited sets, the safety net’s best picks, and very good **5★** accessories.\"",
-    "     \"[[de]]Ich schaffe alle **Normal**-Modi und die meisten Stages in jedem **Hart**-Modus.\\nIch ziele auf **6★ Epic**-Artefakte und besser, behalte aber schwer ersetzbare **5★**-Teile: SPD-Rolls, seltene Limited-Sets, die besten Funde des Sicherheitsnetzes und sehr gute **5★**-Schmuckstücke.\" * id=lategame ^lategame -keep_general +keep_limited +keep_acc +keep_spd +keep_safeguards +rolls_33 +acc_rolls_32 +marius_finished +fwh_no +la_no +eg_no +acc_early_no +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap +ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical -ore6_lvlcap +ore6_nbr -ore6as_epic +ore6as_legendary +ore6as_mythical -ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=12 min_spd_pieces=12 min_debuffer_pieces=24 min_dmgsurv_pieces=24 impr_art=33 impr_acc=50 +catchsets_useful +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed +ore5set_cruel +ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
+    "     \"[[de]]Ich schaffe alle **Normal**-Modi und die meisten Stages in jedem **Hart**-Modus.\\nIch ziele auf **6★ Epic**-Artefakte und besser, behalte aber schwer ersetzbare **5★**-Teile: SPD-Rolls, seltene Limited-Sets, die besten Funde des Sicherheitsnetzes und sehr gute **5★**-Schmuckstücke.\" * id=lategame ^lategame -keep_general +keep_limited +keep_acc +keep_spd +keep_safeguards +rolls_33 +acc_rolls_32 +marius_finished +fwh_no +la_no +eg_no +acc_early_no +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap +ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical -ore6_lvlcap +ore6_nbr -ore6as_epic +ore6as_legendary +ore6as_mythical -ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=12 min_spd_pieces=12 min_debuffer_pieces=24 min_dmgsurv_pieces=24 impr_art=33 impr_acc=50 min_unique_pieces=4 +catchsets_useful +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed +ore5set_cruel +ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
     "  cb \"`Endgame`\"",
     "     \"I can finish all **Hard** game modes including **Cursed City** / **Soulcross** and **Faction Wars.**\\nI aim for **6★ Epic** and higher artifacts; the safety net reserves **6★ only** — **5★** keeps shrink to scarce sets and very good **5★** accessories.\"",
-    "     \"[[de]]Ich schaffe alle **Hart**-Modi inklusive **Verfluchte Stadt** / **Soulcross** und **Fraktionskriege.**\\nIch ziele auf **6★ Epic**-Artefakte und besser; das Sicherheitsnetz reserviert nur noch **6★** – an **5★** bleiben seltene Sets und sehr gute **5★**-Schmuckstücke.\" id=endgame ^endgame -keep_general +keep_limited +keep_acc +keep_spd -keep_safeguards +rolls_43 +acc_rolls_33 +marius_finished +fwh_yes16 +la_yes16 +eg_early +acc_early_yesspider +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap -ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical +ore6_lvlcap +ore6_nbr -ore6as_epic -ore6as_legendary +ore6as_mythical +ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=16 min_spd_pieces=16 min_debuffer_pieces=32 min_dmgsurv_pieces=32 impr_art=50 impr_acc=50 +catchsets_useful +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed -ore5set_cruel -ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
+    "     \"[[de]]Ich schaffe alle **Hart**-Modi inklusive **Verfluchte Stadt** / **Soulcross** und **Fraktionskriege.**\\nIch ziele auf **6★ Epic**-Artefakte und besser; das Sicherheitsnetz reserviert nur noch **6★** – an **5★** bleiben seltene Sets und sehr gute **5★**-Schmuckstücke.\" id=endgame ^endgame -keep_general +keep_limited +keep_acc +keep_spd -keep_safeguards +rolls_43 +acc_rolls_33 +marius_finished +fwh_yes16 +la_yes16 +eg_early +acc_early_yesspider +ore5_epic +ore5_legendary +ore5_mythical +ore5_lvlcap -ore5_nbr +ore6_epic +ore6_legendary +ore6_mythical +ore6_lvlcap +ore6_nbr -ore6as_epic -ore6as_legendary +ore6as_mythical +ore6as_lvlcap +ore6as_nbr setval min_spdbanner_pieces=16 min_spd_pieces=16 min_debuffer_pieces=32 min_dmgsurv_pieces=32 impr_art=50 impr_acc=50 min_unique_pieces=3 +catchsets_useful +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed -ore5set_cruel -ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
     "  cb \"`Endgame+`\"",
     "     \"If you really want to get rid of more.\"",
-    "     \"[[de]]Wenn du wirklich noch mehr loswerden willst.\" id=endgameplus ^endgameplus -keep_safeguards -keep_general -keep_limited -keep_acc -keep_spd +marius_finished +rolls_43 +acc_rolls_43 +fwh_yes +la_yes +eg_yes +acc_early_yes -ore5_epic -ore5_legendary -ore5_mythical -ore5_lvlcap -ore5_nbr -ore6_epic -ore6_legendary -ore6_mythical -ore6_lvlcap -ore6_nbr -ore6as_epic -ore6as_legendary -ore6as_mythical -ore6as_lvlcap -ore6as_nbr setval min_spdbanner_pieces=4 min_spd_pieces=4 min_debuffer_pieces=4 min_dmgsurv_pieces=4 impr_art=60 impr_acc=60 +catchsets_limited +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed -ore5set_cruel -ore5set_lethal +ore5set_pinpoint +ore5set_chrono {}",
+    "     \"[[de]]Wenn du wirklich noch mehr loswerden willst.\" id=endgameplus ^endgameplus -keep_safeguards -keep_general -keep_limited -keep_acc -keep_spd +marius_finished +rolls_43 +acc_rolls_43 +fwh_yes +la_yes +eg_yes +acc_early_yes -ore5_epic -ore5_legendary -ore5_mythical -ore5_lvlcap -ore5_nbr -ore6_epic -ore6_legendary -ore6_mythical -ore6_lvlcap -ore6_nbr -ore6as_epic -ore6as_legendary -ore6as_mythical -ore6as_lvlcap -ore6as_nbr setval min_spdbanner_pieces=4 min_spd_pieces=4 min_debuffer_pieces=4 min_dmgsurv_pieces=4 impr_art=60 impr_acc=60 +catchsets_limited +ore6set_speed +ore6set_savage +ore6set_perception +ore6set_divspeed +ore6set_cruel +ore6set_lethal +ore6set_pinpoint +ore6set_chrono -ore5set_speed -ore5set_savage -ore5set_perception -ore5set_divspeed -ore5set_cruel -ore5set_lethal +ore5set_pinpoint +ore5set_chrono -min_unique_pieces {}",
     "-->",
     "<!-- recipe-overrides [columns=1]",
     "",
@@ -19771,8 +19778,15 @@
     "  rb \"Plus likely upgrades\"",
     "     \"[[de]]Plus mögliche Upgrades\" { @tag=accessory and not tag=spd or tag=fw_coverage { activation=anticipate_improvements } }",
     "  slider \"\" id=min_acc_pieces min=1 max=9 step=1 default=3 unit=\" pieces\"",
-    "     \"[[de]] Teile\" { @tag=accessory and not tag=spd and tag=div1 { count=$value group.count=$value } }",
+    "     \"[[de]] Teile\" { @tag=accessory and not tag=spd and not tag=unique and tag=div1 { count=$value group.count=$value } }",
     "--><br>",
+    "<!-- safeguard-overrides [columns=2 optcols=4]",
+    "  q \"Keep a minimum of accessories **per set and faction**, even weaker ones?\\nRings keep the chosen number, amulets one more, banners two more. One piece per slot and main stat is kept as well.\"",
+    "     \"[[de]]Eine Mindestanzahl an Schmuckstücken **pro Set und Fraktion** behalten, auch schwächere?\\nRinge behalten die gewählte Anzahl, Amulette eine mehr, Banner zwei mehr. Dazu wird ein Teil pro Art und Hauptwert behalten.\" id=q_unique",
+    "  slider \"\" id=min_unique_pieces min=1 max=9 step=1 default=4 toggle=\"Yes\"",
+    "     \"[[de]]Ja\" toggleside=left unit=\" pieces\"",
+    "     \"[[de]] Teile\" { @tag=unique and tag=div1 { count=$value group.count=$value } @tag=unique and tag=plus1 { count=$value+1 group.count=$value+1 } @tag=unique and tag=plus2 { count=$value+2 group.count=$value+2 } else { @tag=unique { activation=off } } }",
+    "-->",
     "<!-- safeguard-overrides [columns=2 optcols=4]",
     "  q \"Do you want to protect **accessories** (rings, amulets, banners) by their **improvement chance**?\\nSame idea as the artifact question; accessories score a little higher, so the same setting keeps more of them.\"",
     "     \"[[de]]Möchtest du **Schmuckstücke** (Ringe, Amulette, Banner) nach ihrer **Verbesserungschance** schützen?\\nGleiche Idee wie bei den Artefakten; Schmuckstücke bekommen etwas höhere Werte, also behält dieselbe Einstellung mehr davon.\" id=q_nfb217",
@@ -19782,8 +19796,7 @@
     "     \"[[de]]Ausgewogen\",33:\"Moderate\"",
     "     \"[[de]]Moderat\",50:\"Strict\"",
     "     \"[[de]]Streng\" unit=\"%\" { @tag=accessory { improvchance=$value } else { @tag=accessory { improvchance=disabled } } }",
-    "-->",
-    "<!-- safeguard-overrides [columns=2 optcols=4] --><br>",
+    "--><br>",
     "<!-- /collapse -->",
     "<!-- collapse -->",
     "<!-- lang -->Optional 5 — Gear-set scope",

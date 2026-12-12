@@ -110,13 +110,18 @@ test('the improvement-chance sliders carry the setval target ids', () => {
 
 test('each account mode forces the same set of keep-piece + improvement-chance sliders', () => {
   // The mode radios live in the account-tier question (acctQ); read each option's setval.
+  // A tier forces a slider either with a value (`setval`) or by switching it off (`-TOKEN`), as
+  // Endgame+ does for the unique floors; both count, since both seed the slider's answer.
+  const sliderIds = new Set(resolveNoteSafeguardOverridesTags(note).questions
+    .flatMap((q) => q.options.filter((o) => o.groupType === 'slider').map((o) => o.token)))
   const setvalTokens = (token: string): string[] => {
     const opt = acctQ.options.find((o) => o.token === token)!
-    return opt.setValueDirectives.map((d) => d.token).sort()
+    const toggled = [...opt.setTokens, ...opt.unsetTokens].filter((t) => sliderIds.has(t))
+    return [...opt.setValueDirectives.map((d) => d.token), ...toggled].sort()
   }
   // Structural contract (not the exact authored numbers, which are content): every tier forces
   // the full slider set so switching modes / loading a preset always seeds all of them.
-  const expectedTokens = ['impr_acc', 'impr_art', 'min_debuffer_pieces', 'min_dmgsurv_pieces', 'min_spd_pieces', 'min_spdbanner_pieces'].sort()
+  const expectedTokens = ['impr_acc', 'impr_art', 'min_debuffer_pieces', 'min_dmgsurv_pieces', 'min_spd_pieces', 'min_spdbanner_pieces', 'min_unique_pieces'].sort()
   for (const tier of ['midgame', 'lategame', 'endgame', 'endgameplus']) {
     assert.deepEqual(setvalTokens(tier), expectedTokens, `${tier} forces every keep-piece/improv slider`)
   }
@@ -185,12 +190,13 @@ test('"Reset Options to Defaults" re-applies the default-mode forces over a dirt
 // + order only, every pre-existing id untouched.
 // Mercurial lost its 9-piece bonus and is now handled like Stoneskin by the general rules, so its
 // two cards (q_muougk artifacts, q_mercacc accessories) are gone; no remaining id changed.
+// q_unique (the `Unique:` accessory floors, after q_acc_guard) was added later, ids untouched.
 const EXPECTED_QUESTION_IDS = [
   'q_2tq5i', 'q_kkcisb', 'q_evol16', 'q_y3oudu', 'q_ie2b4p', 'q_tfgi84', 'q_903a0o',
   'q_2ye83x', 'q_62mbb3', 'q_wmwi89', 'q_gs7912', 'q_6df61p', 'q_6aowi9',
   'q_ore5sets', 'q_ore6sets',
   'q_bk3r8j', 'q_416mju', 'q_tk0vqr', 'q_utility', 'q_catchrest', 'q_uiw6og',
-  'q_ta25kl', 'q_acc_guard', 'q_nfb217', 'q_catchsets',
+  'q_ta25kl', 'q_acc_guard', 'q_unique', 'q_nfb217', 'q_catchsets',
 ] as const
 
 test('every lategame question carries a v1.0.34-compatible pinned id= (regression: saved-set rescue)', () => {
