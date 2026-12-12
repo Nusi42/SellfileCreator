@@ -4,7 +4,7 @@ Decision record: no file the project ships may reveal the computer it was built 
 
 ## Context
 
-Shipped means everything a user can download: the release zip (the single-file `SellfileCreator.html` with its inlined wasm, the decision DLL `dev/decision-dll/sfc_engine.dll`, docs, presets, generated sellfiles), the GitHub release text, and the `dist.web/` tree of a web deployment.
+Shipped means everything a user can download: the release zip (the single-file `SellfileCreator.html` with its inlined wasm, the decision DLL `dev/decision-dll/sfc_engine.dll`, docs, presets, generated sellfiles), and the GitHub release text.
 
 The builds embed build-machine paths unless told otherwise:
 
@@ -45,7 +45,6 @@ Every cargo build that makes shipped output goes through `cargoBuildEnv`: `scrip
 The release scripts call it through `Assert-ReleasePrivacy` (`scripts/release/release-common.ps1`) and stop on any finding:
 
 - `release:win` / `release:win-dev`: the staged files before packing, then the finished zip.
-- `release:web`: the `dist.web/` tree.
 - `release:publish`: the zip and the release text, before anything is tagged, pushed or uploaded.
 
 ## Alternatives

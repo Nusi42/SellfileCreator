@@ -16,8 +16,8 @@ import { searchForWorkspaceRoot, type Plugin } from 'vite'
  *   <pack>/ico/sets/slots/<Key>.webp    set x slot icons (e.g. Speed_Boots)
  *   <pack>/ico/slots/slot-glyphs.json   slot glyph SVG data: { Weapon: { viewBox, path }, ... }
  *
- * With a pack, the module statically imports every image, so Vite inlines (app build) or
- * emits (web build, `ico/<group>/` → `img/<group>/`) them exactly like regular assets.
+ * With a pack, the module statically imports every image, so Vite inlines them into the
+ * single-file build exactly like regular assets.
  * Without one, it exports empty maps and `configured = false`; the icon maps then fall
  * back to the project's own placeholder art (src/lib/iconMaps/gameIcons.ts).
  *

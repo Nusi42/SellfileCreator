@@ -38,7 +38,7 @@ if (!viteBinRelative) {
 }
 const viteBin = resolve(dirname(vitePkgPath), viteBinRelative)
 
-// Forward every CLI argument verbatim (`build`, `--mode web`, `preview`, …).
+// Forward every CLI argument verbatim (`build`, `preview`, …).
 const child = spawn(process.execPath, [viteBin, ...process.argv.slice(2)], {
   cwd: realCwd,
   stdio: 'inherit',

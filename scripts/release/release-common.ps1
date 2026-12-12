@@ -1,5 +1,5 @@
 <#
-  Helpers shared by release-win.ps1 (build), release-web.ps1 (web build) and
+  Helpers shared by release-win.ps1 (build) and
   publish-release.ps1 (publish).
   Dot-source it: `. (Join-Path $PSScriptRoot 'release-common.ps1')`.
 

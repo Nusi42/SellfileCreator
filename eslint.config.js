@@ -14,7 +14,6 @@ export default [
   {
     ignores: [
       'dist.app/**',
-      'dist.web/**',
       'node_modules/**',
       'tmp/tsc/**',
       'scripts/.tmp/**',

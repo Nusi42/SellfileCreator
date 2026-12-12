@@ -6,7 +6,6 @@ import react from '@vitejs/plugin-react';
 import { assetsPlugin } from './scripts/vite/assetsPlugin.ts';
 import { singleFilePlugin } from './scripts/vite/singleFilePlugin.ts';
 import { wasmInlinePlugin } from './scripts/vite/wasmInlinePlugin.ts';
-import { pruneOrphanedAssetsPlugin } from './scripts/vite/pruneOrphanedAssetsPlugin.ts'
 import { suppressWasmUrlPlugin } from './scripts/vite/suppressWasmUrlPlugin.ts'
 import { sfcMinifyPlugin } from './scripts/vite/sfcMinifyPlugin.ts'
 import { packetCapturePlugin } from './scripts/vite/packetCapturePlugin.ts'
@@ -79,11 +78,6 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   // Keep one mode flag so Babel generator settings stay deterministic.
   const isBuild = command === 'build'
 
-  // `vite build --mode web` produces a standard web-server build (separate JS/CSS assets, ESM
-  // workers) output to dist.web/. The default (app) mode inlines everything into one HTML file
-  // and writes to dist.app/ for direct file:// opening on Windows.
-  const isWebBuild = mode === 'web'
-
   // Asset pack with the game artwork (see scripts/vite/gameIconsPlugin.ts and
   // scripts/vite/gameAssetsDir.ts for where it is looked up). Release builds set SFC_REQUIRE_GAME_ASSETS=1
   // so they can never ship placeholder icons by accident.
@@ -142,12 +136,8 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
           }),
         ]
       : []),
-    // Web builds output normal split assets; app builds inline everything into one HTML file.
-    ...(!isWebBuild ? [singleFilePlugin()] : []),
-    // Vite can emit duplicate copies of static-imported assets (one through Rollup's
-    // assetFileNames hook into img/, another through its own internal pipeline into assets/).
-    // This plugin prunes unreferenced image assets from the bundle at build time.
-    ...(isWebBuild && isBuild ? [pruneOrphanedAssetsPlugin()] : []),
+    // Inline everything into one HTML file that opens straight from disk (file://).
+    singleFilePlugin(),
   ],
   define: (() => {
     // Compile-time flag enabling test-only diagnostic hooks (e.g. the ?logWasmHeap /
@@ -191,13 +181,12 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     entries: ['**/*.html', '!**/old_releases/**', '!**/dist*/**', '!**/target/**', '!**/node_modules/**'],
   },
   build: {
-    // Write to dist.app/ for the single-file app build, dist.web/ for web-server deployment.
-    outDir: isWebBuild ? 'dist.web' : 'dist.app',
-    // App build: force Rollup to keep everything in a single JS chunk and inline all assets.
-    // Web build: allow normal chunking/splitting so browsers can cache assets independently.
-    cssCodeSplit: isWebBuild,
-    assetsInlineLimit: isWebBuild ? 0 : 100000000,
-    modulePreload: isWebBuild ? { polyfill: true } : false,
+    // The single-file app build goes to dist.app/.
+    outDir: 'dist.app',
+    // Force Rollup to keep everything in a single JS chunk and inline all assets.
+    cssCodeSplit: false,
+    assetsInlineLimit: 100000000,
+    modulePreload: false,
     // Smaller output: modern target + Terser minify with aggressive but safe compress
     target: 'es2018',
     minify: 'terser',
@@ -213,46 +202,18 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     },
     sourcemap: false,
     rollupOptions: {
-      output: isWebBuild
-        ? {
-            // Organize web build output into meaningful subfolders with clean names.
-            // JS/CSS entry chunks go into assets/; images keep their source ico/ subfolder.
-            chunkFileNames: 'assets/[name]-[hash].js',
-            entryFileNames: 'assets/[name]-[hash].js',
-            assetFileNames(info) {
-              // Route ico/ assets into clean subfolders matching the source tree.
-              // originalFileNames / originalFileName are Vite extensions not in Rollup's types.
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const src: string | undefined = (info as any).originalFileNames?.[0] ?? (info as any).originalFileName;
-              if (src) {
-                const posix = src.replace(/\\/g, '/');
-                // ico/sets/slots/* → img/sets/slots/[name].webp  (must match before ico/sets/)
-                if (posix.includes('ico/sets/slots/')) return 'img/sets/slots/[name][extname]';
-                // ico/champs/*    → img/champs/[name].webp
-                // ico/faction/*   → img/faction/[name].webp
-                // ico/sets/*      → img/sets/[name].webp
-                const icoMatch = posix.match(/ico\/(champs|faction|sets)\//);
-                if (icoMatch) return `img/${icoMatch[1]}/[name][extname]`;
-              }
-              // CSS, WASM, and other non-image assets → assets/ with a cache-busting hash.
-              return 'assets/[name]-[hash][extname]';
-            },
-          }
-        : { codeSplitting: false },
+      output: { codeSplitting: false },
     }
   },
   worker: {
-    // App build: IIFE workers are required for `file://` compatibility; Chrome rejects ESM
-    // workers under opaque origins. Force single chunk to satisfy IIFE multi-chunk restriction.
-    // Web build: ESM workers work fine on a real web server; allow normal splitting.
-    format: isWebBuild ? 'es' : 'iife',
+    // IIFE workers are required for `file://` compatibility; Chrome rejects ESM workers
+    // under opaque origins. Force single chunk to satisfy IIFE multi-chunk restriction.
+    format: 'iife',
     // stubInlineBytes: true stubs ruleEngineWasmBytes so the worker IIFE does not embed
     // the 1.6 MB WASM binary — the worker receives a compiled WebAssembly.Module via
     // postMessage from the main thread and calls initSync() instead.
     plugins: () => [gameIcons(), suppressWasmUrlPlugin({ stubInlineBytes: true })],
-    rollupOptions: isWebBuild
-      ? {}
-      : { output: { codeSplitting: false } },
+    rollupOptions: { output: { codeSplitting: false } },
   },
   resolve: {
     alias: [

@@ -5,7 +5,6 @@ package-lock.json
 
 # Vite builds
 dist.app/
-dist.web/
 wasm/target/
 # ts-rs default fallback dir if TS_RS_EXPORT_DIR is unset (e.g. when a dev runs
 # `cargo test -p rule_engine_core` directly instead of `npm run wasm:ensure:rule-engine`).

@@ -32,10 +32,8 @@ const langs = PRODUCTION_LANGUAGES.map((code) => {
   return [code, catalog] as const
 })
 
-// Build target controls which output tree receives the catalog files.
-// Set BUILD_TARGET=web when exporting alongside a web-server build.
-const distDir = process.env['BUILD_TARGET'] === 'web' ? 'dist.web' : 'dist.app'
-const outDir = join(process.cwd(), distDir, 'l10n')
+// The catalogs go next to the single-file app build.
+const outDir = join(process.cwd(), 'dist.app', 'l10n')
 mkdirSync(outDir, { recursive: true })
 
 for (const [code, cat] of langs) {
