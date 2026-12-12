@@ -122,8 +122,8 @@ test('flow: content-equal with no recipe/safeguard references → row stays hidd
 // Ground truth (parsed at test time, asserted below so a preset change trips here):
 //  - defaultMetasets() == the beginner preset's 12 metasets (same names/order)
 //  - beginner recipes/safeguards reference NO metasets
-//  - lategame carries 13 metasets (adds "Scarce (Mercurial)", renames Nuker→Damage)
-//    and its 191 recipes + 115 safeguards reference all 13 by name
+//  - lategame carries the same 12 metasets with Nuker renamed to Damage, and its
+//    recipes + safeguards reference them by name
 // ---------------------------------------------------------------------------
 
 // Build a restore draft from a bundled preset's real setup fields.
@@ -151,7 +151,7 @@ test('real: fresh app on defaults, beginner autosave → same defaults, row hidd
 
 test('real: lategame autosave, session on defaults → new defaults differ, row shows', () => {
   // The app shipped/loaded the beginner defaults, but the saved draft is a lategame
-  // setup. Its metaset list differs in content (Damage vs Nuker names, +Scarce),
+  // setup. Its metaset list differs in content (Damage vs Nuker names),
   // so the content check alone surfaces the row.
   assert.equal(restoreDraftMetasetsDiffer(draftFromPreset('lategame'), defaultMetasets()), true)
 })
@@ -166,10 +166,10 @@ test('real: lategame autosave restored against its own metasets → row hidden',
 test('real: app receives NEW defaults that drop a metaset lategame recipes still reference → row shows', () => {
   // Regression scenario with real data: a saved lategame draft whose metaset slice was
   // trimmed to match the session's content exactly, yet its recipes/safeguards still
-  // reference "Scarce (Mercurial)" — a metaset a NEW default set no longer ships.
+  // reference "Damage - Limited Sets" — a metaset a NEW default set no longer ships.
   const lategame = presetDraftFields('lategame')
-  // New defaults = lategame metasets minus "Scarce (Mercurial)".
-  const droppedName = 'Scarce (Mercurial)'
+  // New defaults = lategame metasets minus "Damage - Limited Sets".
+  const droppedName = 'Damage - Limited Sets'
   const newDefaults = lategame.metasets.filter((m) => m.name !== droppedName)
   // Sanity: the drop is real and the preset genuinely references the dropped name.
   assert.equal(newDefaults.length, lategame.metasets.length - 1)
@@ -188,7 +188,7 @@ test('real: app receives NEW defaults that drop a metaset lategame recipes still
 
 test('real: app receives SAME defaults (lategame unchanged) → row hidden despite heavy references', () => {
   // The app ships the identical lategame defaults again. Draft metasets match and all
-  // 13 referenced names resolve — the 191 recipes / 115 safeguards must NOT force the row.
+  // referenced names resolve — the heavy recipe/safeguard references must NOT force the row.
   const lategame = presetDraftFields('lategame')
   const sameDefaults = presetDraftFields('lategame').metasets
   const d: RestoreDraft = {

@@ -59,12 +59,12 @@ and substats — names only add role + tier.
 - Dash suffix = tier/scope: `- No Speed` and `- Across Sets`. The latter covers two
   shapes: artifact fallbacks keep their sibling's set/metaset filter and only pool the
   per-set quota, while accessory tiers (and the truly-any-set artifact copies) have an
-  empty set+metaset filter. Every non-Mercurial accessory rule with an empty filter
+  empty set+metaset filter. Every accessory rule with an empty filter
   carries the suffix, including fixed-count ones. (`- Across Sets` is deliberately NOT
   the recipes' `- Any Set`, which means an empty set filter.)
 - `- No Speed` only on artifact rules: banners rank SPD like any banner, and amulets
   cannot roll SPD, so the suffix would mark nothing on accessories.
-- Parens = a short set/stat variant only: `(Mercurial)`, `(Merciless)`, `(RES)`,
+- Parens = a short set/stat variant only: `(Merciless)`, `(RES)`,
   `(HP%/ATK%/DEF%)` — never scope words, never doubled, and only where the stat deviates
   from the slot's norm (%-main GAUNTLETS deviate from the CDMG% norm; chest/boots cannot
   roll CDMG% mains, so their siblings stay plain).
@@ -77,20 +77,18 @@ and substats — names only add role + tier.
 ## Tag conventions (drive the Note's dynamic overrides)
 
 - Every rule carries one **family tag** (`spd`, `speed_set`, `debuffer`, `slowdebuffer`,
-  `bomber`, `damage`, `crit_shield`, `survivability`, `utility`, `mercurial`,
+  `bomber`, `damage`, `crit_shield`, `survivability`, `utility`,
   `catchrest`, `accessory`, `fw_coverage`); accessory members of an artifact-named
-  family add the **`accessory` axis tag** (`spd`+`accessory` = SPD banners,
-  `mercurial`+`accessory` = Mercurial accessories). There are deliberately NO sub-family
+  family add the **`accessory` axis tag** (`spd`+`accessory` = SPD banners). There are deliberately NO sub-family
   tags — selectors combine tags: `q_bk3r8j` targets `speed_set or tag=spd and not
-  tag=accessory`, `q_ta25kl` `spd and tag=accessory`, `q_muougk` `mercurial and not
-  tag=accessory`, `q_mercacc` `mercurial and tag=accessory`. Selector chains are flat
+  tag=accessory`, `q_ta25kl` `spd and tag=accessory`. Selector chains are flat
   and LEFT-ASSOCIATIVE (`a or b and not c` ≡ `(a OR b) AND NOT c`). **The trap: every
-  new block targeting `spd` or `mercurial` MUST qualify the accessory axis**, or it
+  new block targeting `spd` MUST qualify the accessory axis**, or it
   silently reaches into the other domain.
 - **Count scaling is a generic factor-tag scheme**: a rule scales against its family's
   slider iff it carries a factor tag — `divN` (`count=$value/N`, `div1` = full value) or
-  the additive `plusN` (`count=$value+N`, for ladders that aren't proportional, e.g. the
-  Mercurial accessories' 3/4/5 on `min_mercacc_pieces` default 3). Slider blocks select
+  the additive `plusN` (`count=$value+N`, for ladders that aren't proportional; no rule
+  uses it at the moment). Slider blocks select
   `@tag=<family> and tag=<factor>`, one block per factor present. A rule opts OUT of its
   family slider simply by not carrying a factor tag — e.g. the any-set Bomber Amulet is
   fixed count 1, untouched by `min_acc_pieces`. Don't "fix" such a missing tag.
@@ -107,14 +105,13 @@ and substats — names only add role + tier.
   slider was moved last — another reason not to group across factors. When adding
   a factor block, add the mirror; pinned across every slider by
   `tests/unit/safeguard-overrides-groups.test.ts` and the golden digest.
-- Factor-tag collision: SPD-banner fallback and Mercurial accessories share
-  `accessory`+`div1` with the plain accessory floors, so the accessory question's slider
-  selects `@tag=accessory and not tag=spd and not tag=mercurial and tag=div1` — without
-  the exclusions, `min_acc_pieces` would clobber their counts via last-block-wins.
+- Factor-tag collision: the SPD-banner fallback shares `accessory`+`div1` with the plain
+  accessory floors, so the accessory question's slider selects `@tag=accessory and not
+  tag=spd and tag=div1` — without the exclusion, `min_acc_pieces` would clobber its count
+  via last-block-wins.
 - **Artifact vs accessory is a hard boundary**: every rule is slot-pure (artifact slots
   or Ring/Amulet/Banner, never both), and the `keep_safeguards` `else` block clamps
-  every artifact family to 6★ (incl. `spd and not tag=accessory` and `mercurial and not
-  tag=accessory`). Accessory rules are deliberately exempt: 5★ accessories stay reserved
+  every artifact family to 6★ (incl. `spd and not tag=accessory`). Accessory rules are deliberately exempt: 5★ accessories stay reserved
   even at Endgame.
 - Never introduce an `acc*` tag (too close to "accuracy") — use `accessory*`. Option ids
   like `acc_rolls_22` are ids, not tags, and keep their spelling for answer
@@ -124,8 +121,8 @@ and substats — names only add role + tier.
   share filters, slots and `countMode` and differ only in one swapped %-stat weight (ATK% vs
   DEF%) — the shape point 1 below calls out as worth grouping, since the group caps the union at
   its own count per bucket. Membership is
-  explicit in the file (a nested `Group` + `members` entry) and never inferred: the 18 separators
-  fake a two-level structure — top-level sections (`Speed`, `Accessories`, `Mercurial`, …) plus
+  explicit in the file (a nested `Group` + `members` entry) and never inferred: the 13 separators
+  fake a two-level structure — top-level sections (`Speed`, `Accessories`, `Catch-All Artifacts`, …) plus
   `#`-prefixed sub-sections (`# Rings`, `# Amulets`, `# Banners`) — and `#` prefixes stay a pure
   divider line-style hint the loader will never read as membership. Every slider factor block
   carries the `group.count` mirror described under "Tag conventions" above, so those groups are
@@ -283,10 +280,16 @@ then the catch-all safeguards.
   baseline carries NO Daze entry, so the default `No` keeps Daze protected. A preset
   intent test pins this shape. Question/option ids are pinned via explicit `id=` for
   saved-answer compatibility — never re-derive them.
+- **Mercurial, Stoneskin and Feral are treated alike.** All three are 1–9 piece limited sets,
+  and every recipe and safeguard that names one names the other two; the only deliberate
+  difference is the `Scarce Sets` recipe, which keeps Feral as a Siege-only set. Mercurial
+  had its own safeguard block and two questions while its 9-piece bonus made full sets worth
+  stockpiling; the game removed that bonus, so the block and questions are gone and the general
+  families cover it. Adding a set to one of the three means adding it to the other two as well.
 - Rule order: gear displays the FIRST matching rule's name, so first match should imply
   best match; catch-alls last. Order is otherwise behavior-neutral
   (`ignorePreviousSafeguards` off everywhere). Accessories keep a strict rings →
-  amulets → banners order in both the Accessories section and the Mercurial tail; the
+  amulets → banners order in the Accessories section; the
   slow-debuffer accessory rules live in the Accessories section, not next to their
   artifact siblings.
 - Separator entries (`{ appearance, Separator: true }`) divide both chip lists, with

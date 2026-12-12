@@ -50,15 +50,11 @@ const stripKeys = (value: unknown): unknown => JSON.parse(
 )
 
 test('listOverrideBlocks finds every marker with exact spans', () => {
-  // 14 recipe + 12 safeguard markers ship in the lategame preset (2026-07 rework: the
-  // utility and accessory activation cards were added and the catch-all card replaced
-  // the former empty layout-spacer marker; the Mercurial-accessory card followed, plus
-  // an empty layout spacer that evens out the artifact section's 2-column grid).
-  // "Optional 5 — which gear sets the wide-net rules use" then added two recipe markers
-  // (Chaos Ore any-set scope + its per-set fine-tune boxes) and one safeguard marker
-  // (the catch-all gear-set scope).
+  // 16 recipe + 11 safeguard markers ship in the lategame preset. The safeguard ones are six
+  // artifact cards, three accessory cards plus one empty spacer marker that evens out that
+  // section's 2-column grid, and the catch-all gear-set scope card.
   assert.equal(refs.filter((r) => r.domain === 'recipe').length, 16)
-  assert.equal(refs.filter((r) => r.domain === 'safeguard').length, 13)
+  assert.equal(refs.filter((r) => r.domain === 'safeguard').length, 11)
   for (const ref of refs) {
     assert.equal(note.slice(ref.from, ref.to), ref.raw, 'span must reproduce the raw slice')
   }
