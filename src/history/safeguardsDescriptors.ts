@@ -7,7 +7,7 @@
 // safeguardsDescriptors keeps safeguard history data-only until render.
 import type { HistoryEntryDescriptor, ResolvedHistoryEntryDescriptor } from './historyDescriptorTypes'
 import type { SafeguardRule, SafeguardRuleActivation, SafeguardRuleCountMode, SafeguardImprovementChanceLevelThresholds } from '../lib/safeguards'
-import { SafeguardSubstatMatch, normalizeSafeguardSubstatMatch, resolveImprovementChanceThresholds, detectImprovementChancePresetId, IMPROVEMENT_CHANCE_PRESETS, safeguardActivationLabelKey, parseMainStatRankWeightFactor, safeguardGroupSettingsEqual, safeguardSetCountsEqual, type SafeguardGroupSettings, type SafeguardSetCounts } from '../lib/safeguards'
+import { SafeguardSubstatMatch, normalizeSafeguardSubstatMatch, resolveImprovementChanceThresholds, detectImprovementChancePresetId, IMPROVEMENT_CHANCE_PRESETS, safeguardActivationLabelKey, parseMainStatRankWeightFactor, safeguardGroupSettingsEqual, type SafeguardGroupSettings } from '../lib/safeguards'
 import type { Metaset } from '../lib/metasets'
 import { compareArtifactSets, compareArtifactTypes, compareVariants, factionI18nKey, statVariantI18nKey, StatVariant, STAT_VARIANTS_PRIORITY } from '../lib/types'
 import type { TranslateFn } from './builderUpdateDescriptor'
@@ -29,8 +29,6 @@ type RuleChangeSummary = {
 type SafeguardRuleSignature = {
   appearance: { name: string; fgColor?: string } | undefined
   requiredCount: number
-  // Per-set counts — an override edit must register as a change.
-  requiredCountBySet: SafeguardSetCounts | undefined
   activation: SafeguardRuleActivation
   // Group membership — see the construction site for why it belongs here.
   group: SafeguardGroupSettings | undefined
@@ -276,7 +274,6 @@ function buildSafeguardRuleSignature(rule: SafeguardRule): SafeguardRuleSignatur
   return {
     appearance: rule.appearance,
     requiredCount: rule.requiredCount,
-    requiredCountBySet: rule.requiredCountBySet,
     activation: rule.activation,
     // Group membership. The group strip edits a member's count/chips from the builder form,
     // and joining/leaving changes which run the entry feeds — both change the emitted rule
@@ -313,7 +310,6 @@ function safeguardRuleSignaturesEqual(left: SafeguardRuleSignature, right: Safeg
     left.appearance?.name !== right.appearance?.name
     || left.appearance?.fgColor !== right.appearance?.fgColor
     || left.requiredCount !== right.requiredCount
-    || !safeguardSetCountsEqual(left.requiredCountBySet, right.requiredCountBySet)
     || left.activation !== right.activation
     || left.ignorePreviousSafeguards !== right.ignorePreviousSafeguards
     || left.ignoreEquippedInCollection !== right.ignoreEquippedInCollection

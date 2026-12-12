@@ -84,14 +84,7 @@ and substats — names only add role + tier.
   family add the **`accessory` axis tag** (`spd`+`accessory` = SPD banners, `unique`+`accessory` = the `Unique:`
   accessory floors). There are deliberately NO sub-family
   tags — selectors combine tags: `q_bk3r8j` targets `speed_set or tag=spd and not
-  tag=accessory`, `q_ta25kl` `spd and tag=accessory`. The one exception is the
-  **`accessory_*` column tags** of the per-set table `q_acc_sets` (`accessory_ring_hp`,
-  `accessory_amulet_cdmg`, `accessory_banner_spd_accres`, …): one tag per table column, on the
-  per-set accessory rules that column edits. A column is "this slot and kind of piece" across
-  several rules (the `% Ring` group and its fallback, the Debuffer amulet in both set scopes), which
-  no combination of family tags names. Only per-set rules carry one — an `- Across Sets` rule
-  has no set to count and `Unique:` floors are left to `q_unique`
-  (`tests/unit/lategame-accessory-set-table.test.ts`). Selector chains are flat
+  tag=accessory`, `q_ta25kl` `spd and tag=accessory`. Selector chains are flat
   and LEFT-ASSOCIATIVE (`a or b and not c` ≡ `(a OR b) AND NOT c`). **The trap: every
   new block targeting `spd` MUST qualify the accessory axis**, or it
   silently reaches into the other domain.
@@ -227,9 +220,9 @@ and substats — names only add role + tier.
   family catch-alls — each is the only rule for its slot/main region, so there is no pool to
   share and `div1` (the full slider value) is correct.
 
-## Gear-set scope (Optional 6)
+## Gear-set scope (Optional 5)
 
-"Optional 6 — Gear-set scope" is the one section that edits set/metaset *filters* rather than
+"Optional 5 — Gear-set scope" is the one section that edits set/metaset *filters* rather than
 counts, ranks, or activation. Three cards, in this order: the 5★ Chaos Ore set card, the 6★ one,
 then the catch-all safeguards.
 
@@ -323,16 +316,6 @@ then the catch-all safeguards.
   had its own safeguard block and two questions while its 9-piece bonus made full sets worth
   stockpiling; the game removed that bonus, so the block and questions are gone and the general
   families cover it. Adding a set to one of the three means adding it to the other two as well.
-- **The per-set accessory table (`q_acc_sets`)** has its own section, "Optional 5 — Accessories
-  per set", after the accessory minimums. Column labels read `Group: Name` (`Rings: HP`); the
-  table groups them under one spanning header per group. Its rows
-  are exactly the `Accessory Specific` metaset (a new accessory set goes into both); its 13
-  columns are the per-set accessory rules by slot and kind — rings by main stat, amulets and
-  banners by the role their rules already have (Debuffer, Bomber, CDMG, Survival; HP/ATK/DEF,
-  Debuffer, SPD, SPD on ACC/RES). Every column writes `setcount=$value group.setcount=$value`;
-  `group.setcount` is ignored on an ungrouped rule, so one shape serves both. A cell replaces that
-  set's count per faction (every accessory rule counts per faction), independent of the slider
-  counts — it is a per-set override on top of them, and an empty table changes nothing.
 - Rule order: gear displays the FIRST matching rule's name, so first match should imply
   best match; catch-alls last. Order is otherwise behavior-neutral
   (`ignorePreviousSafeguards` off everywhere). Accessories keep a strict rings →

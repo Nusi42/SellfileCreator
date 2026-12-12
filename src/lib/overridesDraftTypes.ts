@@ -115,7 +115,7 @@ export type DraftOption = {
   needsTokens: string[]     // `needs a` UI enable-gate
   needsDisabledState: 'on' | 'off' | null  // `needs=on|off` forced display state
   setValueDirectives: OverridesSetValueDirective[]  // `setval tok=n` slider forces
-  // Slider header params; non-null iff the group type is slider-like (slider, table column).
+  // Slider header params; non-null iff groupType === 'slider'.
   sliderParams: DraftSliderParams | null
   // Effect body — structured builder model or verbatim raw text.
   body: DraftOptionBody
@@ -144,8 +144,6 @@ export type OverridesBlockDraft =
       explicitId: string | null
       prompt: DraftLocalizedText
       options: DraftOption[]
-      // Row names of a table question (the `rows "…"` line); empty = no line.
-      tableRows: string[]
       fallback: DraftQuestionFallback | null
     }
   | { domain: OverridesDomain; kind: 'spacer'; columns: number }

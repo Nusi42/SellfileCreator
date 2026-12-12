@@ -1,7 +1,7 @@
 /**
  * lategame-gearset-scope.test.ts
  *
- * Pins "Optional 6 — Gear-set scope" in presets/lategame.sfc: the catch-all safeguard
+ * Pins "Optional 5 — Gear-set scope" in presets/lategame.sfc: the catch-all safeguard
  * scope question (q_catchsets) and the two per-rank Chaos Ore set cards (q_ore6sets /
  * q_ore5sets).
  *

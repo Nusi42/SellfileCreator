@@ -197,25 +197,8 @@ export class TokenCursor {
 
 // ── Group types ───────────────────────────────────────────────────────────────
 
-/**
- * All valid group types in the overrides DSL. A `table` option is one COLUMN of a number table:
- * it takes slider params (min/max/step) and holds one value per row of its question's `rows`
- * list, each cell resolving the option's blocks with `$value` = the cell and the row as context.
- */
-export type NoteQuestionGroupType = 'single' | 'multi' | 'slider' | 'table'
-
-/** True for the group types whose options take slider params (`min=`/`max=`/`step=` …). */
-export const isSliderLikeGroupType = (type: NoteQuestionGroupType): boolean => (
-  type === 'slider' || type === 'table'
-)
-
-/** The question-level `rows "A, B, C"` line naming a table question's rows. */
-export const NOTE_OVERRIDES_TABLE_ROWS_KEYWORD = 'rows'
-
-/** Split a `rows` string into its trimmed, non-empty row names. */
-export const parseTableRows = (raw: string): string[] => (
-  raw.split(',').map((row) => row.trim()).filter((row) => row.length > 0)
-)
+/** All valid group types in the overrides DSL. */
+export type NoteQuestionGroupType = 'single' | 'multi' | 'slider'
 
 /** A labeled guide mark on a slider track. `value` is the position; `label` is shown
  *  beneath the mark; optional `subtext` is surfaced as a tooltip on the mark. Marks are
@@ -293,7 +276,6 @@ export const NOTE_OVERRIDES_GROUP_TYPE_MAP: Record<string, NoteQuestionGroupType
   single: 'single', s: 'single', radiobutton: 'single', radio: 'single', rb: 'single',
   multi:  'multi',  m: 'multi',  checkbox:    'multi',  check: 'multi',  cb: 'multi',
   slider: 'slider', range: 'slider',
-  col: 'table', column: 'table',
 }
 
 /** The `setval` keyword: unlike the other constraint keywords it takes `token=number`
@@ -1091,7 +1073,7 @@ export type ParsedOverridesOption<S, O> = {
   // force is computed, never persisted, so dragging the slider releases this option.
   setValueTokens: OverridesSetValueDirective[]
   groupType: NoteQuestionGroupType
-  // Only populated when the group type is slider-like (slider, table column).
+  // Only populated when groupType === 'slider'.
   sliderParams?: SliderParams
   // Absolute character span of the WHOLE option block in the source note text (from the
   // opening label string through the closing `}` of its selector block). Used by the
@@ -1117,8 +1099,6 @@ export type ParsedOverridesQuestion<S, O> = {
   // Kept distinct from `questionId` so the serializer/editor can re-emit only real pins.
   explicitId: string | null
   options: ParsedOverridesOption<S, O>[]
-  // Row names from a `rows "…"` line (a table question); empty when the question has none.
-  tableRows: string[]
   fallback: { blocks: OverridesSelectorBlock<S, O>[]; crossBlocks: unknown[] } | null
 }
 
@@ -1554,8 +1534,8 @@ export function parseOverridesOptionBlock<S, O>(
   // Track header parsing order so constraints stay before the selector block.
   let headerPhase: 'id' | 'default' | 'constraints' = 'id'
 
-  if (isSliderLikeGroupType(groupType)) {
-    // Slider groups (and table columns): parse optional id/default markers, then slider params, then block.
+  if (groupType === 'slider') {
+    // Slider groups: parse optional id/default markers, then slider params, then block.
     // Slider groups have no constraint phase; id/default markers are always accepted.
     while (true) {
       const token = cursor.peek()
@@ -1775,7 +1755,6 @@ export function parseOverridesMarkerBody<S, O>(
     }
   }
   const parsedOptions: ParsedOverridesOption<S, O>[] = []
-  let tableRows: string[] = []
   let fallbackBlocks: OverridesSelectorBlock<S, O>[] | null = null
   let fallbackCrossBlocks: unknown[] = []
   while (true) {
@@ -1783,12 +1762,6 @@ export function parseOverridesMarkerBody<S, O>(
     if (!token) break
     if (token.kind !== 'word') { cursor.next(); continue }
     if (isQuestionKeyword(token)) break
-    // `rows "A, B, C"` names a table question's rows; a later line replaces an earlier one.
-    if (token.value.toLowerCase() === NOTE_OVERRIDES_TABLE_ROWS_KEYWORD && cursor.peek(1)?.kind === 'string') {
-      cursor.next()
-      tableRows = parseTableRows(cursor.consumeString()!.value)
-      continue
-    }
     if (isFallbackKeyword(token)) {
       cursor.next()
       if (!cursor.consumeSymbol('{')) continue
@@ -1823,7 +1796,6 @@ export function parseOverridesMarkerBody<S, O>(
     questionId,
     explicitId,
     options: parsedOptions,
-    tableRows,
     fallback: (fallbackBlocks || fallbackCrossBlocks.length > 0)
       ? { blocks: fallbackBlocks ?? [], crossBlocks: fallbackCrossBlocks }
       : null,

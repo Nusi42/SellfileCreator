@@ -50,11 +50,11 @@ const stripKeys = (value: unknown): unknown => JSON.parse(
 )
 
 test('listOverrideBlocks finds every marker with exact spans', () => {
-  // 16 recipe + 12 safeguard markers ship in the lategame preset. The safeguard ones are six
-  // artifact cards, four accessory cards, the per-set accessory table, and the catch-all
-  // gear-set scope card.
+  // 16 recipe + 11 safeguard markers ship in the lategame preset. The safeguard ones are six
+  // artifact cards, three accessory cards plus one empty spacer marker that evens out that
+  // section's 2-column grid, and the catch-all gear-set scope card.
   assert.equal(refs.filter((r) => r.domain === 'recipe').length, 16)
-  assert.equal(refs.filter((r) => r.domain === 'safeguard').length, 12)
+  assert.equal(refs.filter((r) => r.domain === 'safeguard').length, 11)
   for (const ref of refs) {
     assert.equal(note.slice(ref.from, ref.to), ref.raw, 'span must reproduce the raw slice')
   }

@@ -62,8 +62,6 @@ import {
   normalizeSafeguardGroupSettings,
   cloneSafeguardGroupSettings,
   type SafeguardGroupSettings,
-  clampSafeguardSetCount,
-  type SafeguardSetCounts,
 } from './safeguards'
 // Group repair runs on the whole parsed array — which entries form a run is a property of
 // the sequence, not of any single entry. The writer asks the same authority which entries to nest.
@@ -76,7 +74,6 @@ import {
   LEGACY_RECIPE_TAG_LAST_WRITING_VERSION,
   SFC_RECIPE_FIELD_IGNORED_BY_SAFEGUARDS,
   SFC_RECIPE_FIELD_REWORK_GATE,
-  SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET,
 } from './generated/domainConstants'
 // Type-only: the shared shape of the three rule slices a deciding consumer receives. Taking
 // it from its owner keeps this signature and the producer from drifting into two
@@ -1325,8 +1322,6 @@ export type ReadableSeparatorEntry = {
 // identifies a group by shape, so nothing on disk needs to be unique and ids are minted on load.
 export type ReadableSafeguardGroup = {
   requiredCount: number
-  // Per-set room keyed by set name; omitted when none.
-  requiredCountBySet?: Record<string, number>
   countMode: SafeguardRule['countMode']
 }
 
@@ -1345,9 +1340,6 @@ export type ReadableSafeguardRuleEntry = {
   // Tags for safeguard-overrides DSL targeting; omitted when empty.
   tags?: string[]
   requiredCount: number
-  // Per-set counts keyed by set name (`{"Protection": 2}`); omitted when none, so files without
-  // them stay byte-identical. Read back by parseSafeguardSetCounts (and sfc_reader.rs).
-  requiredCountBySet?: Record<string, number>
   activation: SafeguardRuleActivation
   countMode: SafeguardRule['countMode']
   ignorePreviousSafeguards_v2?: boolean
@@ -1397,23 +1389,11 @@ const buildReadableSafeguardTuple = (combination: SafeguardRule['combination']):
   }
 }
 
-// The persisted form of a per-set count map: keyed by set name, sorted by name so saves are
-// deterministic. `{}` when there is nothing to write, for a spread into the entry literal.
-const readableSetCountsField = (
-  counts: SafeguardSetCounts | undefined,
-): { requiredCountBySet?: Record<string, number> } => {
-  const entries = Object.entries(counts ?? {})
-    .map(([id, count]) => [artifactSetName(Number(id) as ArtifactSetId), clampSafeguardSetCount(Number(count))] as const)
-    .sort(([left], [right]) => left.localeCompare(right))
-  return entries.length > 0 ? { [SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET]: Object.fromEntries(entries) } : {}
-}
-
 // The persisted shape of a group's settings: its count and its chips. No id — see the type.
 const buildReadableSafeguardGroup = (group: SafeguardGroupSettings): ReadableSafeguardGroup => {
   const mode = sanitizeSafeguardCountMode(group.countMode)
   return {
     requiredCount: Math.max(1, Math.floor(group.requiredCount)),
-    ...readableSetCountsField(group.requiredCountBySet),
     countMode: {
       perRule: mode.perRule,
       perSet: mode.perSet,
@@ -1482,7 +1462,6 @@ export const buildReadableSafeguardRuleEntry = (
   const entry: ReadableSafeguardRuleEntry = {
     ...appearancePersistField(rule.appearance),
     requiredCount: Math.max(1, Math.floor(rule.requiredCount)),
-    ...readableSetCountsField(rule.requiredCountBySet),
     activation: rule.activation ?? SafeguardRuleActivation.ProtectExisting,
     countMode: {
       perRule: mode.perRule,

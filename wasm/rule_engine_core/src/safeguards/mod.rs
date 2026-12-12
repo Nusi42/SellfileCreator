@@ -179,37 +179,6 @@ where
     }))
 }
 
-// Decode an optional set-keyed count map (`{"<set id>": n}`) once at deserialize time.
-// Invalid keys are skipped, like the weight map above, so a bad entry never fails the payload.
-fn safeguard_deserialize_optional_i64_count_map<'de, D>(deserializer: D) -> Result<Option<BTreeMap<i64, i64>>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    let raw = Option::<BTreeMap<String, i64>>::deserialize(deserializer)?;
-    Ok(raw.map(|entries| {
-        entries
-            .into_iter()
-            .filter_map(|(key, value)| key.parse::<i64>().ok().map(|set| (set, value)))
-            .collect::<BTreeMap<i64, i64>>()
-    }))
-}
-
-/// The count one bucket keeps. A set listed in `by_set` replaces the rule's count for that
-/// set's buckets (0 keeps none), but only when the rule counts per set and not per rule —
-/// otherwise a bucket spans sets and the override has nothing to address. Everything else
-/// keeps the rule's count, clamped to at least one like every count.
-pub(crate) fn safeguard_required_for_set(
-    base: i64,
-    by_set: &BTreeMap<i64, i64>,
-    mode: SafeguardWasmCountMode,
-    set: i64,
-) -> i64 {
-    match by_set.get(&set) {
-        Some(count) if mode.per_set && !mode.per_rule => (*count).max(0),
-        _ => base.max(1),
-    }
-}
-
 // ts-rs export: per-rule count-mode flags; consumed by detection bucketing.
 #[derive(Debug, Deserialize, Serialize, Clone, Copy, Default, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -353,10 +322,6 @@ pub struct SafeguardWasmRuleIn {
     // are the settings the engine reads (the TypeScript normalizer keeps all members equal).
     #[serde(default)]
     pub group: Option<SafeguardWasmGroupIn>,
-    // Per-set counts keyed by set id: each replaces `required_count` for that set's buckets
-    // (see safeguard_required_for_set). None/absent = every set keeps `required_count`.
-    #[serde(default, deserialize_with = "safeguard_deserialize_optional_i64_count_map")]
-    pub required_count_by_set: Option<BTreeMap<i64, i64>>,
 }
 
 // ts-rs export: the group settings a member carries inline. A group is not an entry of its
@@ -375,10 +340,6 @@ pub struct SafeguardWasmGroupIn {
     // The chips that define the merged buckets. Absent → the default (per-rule) mode.
     #[serde(default)]
     pub count_mode: Option<SafeguardWasmCountMode>,
-    // Per-set room per merged bucket, keyed by set id; replaces `required_count` for that set
-    // when the group counts per set. Absent = every set gets `required_count`.
-    #[serde(default, deserialize_with = "safeguard_deserialize_optional_i64_count_map")]
-    pub required_count_by_set: Option<BTreeMap<i64, i64>>,
 }
 
 // Resolved safeguard rule payload returned after metaset expansion in lib.rs.
@@ -409,8 +370,6 @@ pub struct SafeguardWasmResolvedRuleOut {
     // Group membership echoed back verbatim so metaset-expansion consumers keep the structure
     // intact. Expansion rewrites the combination, never the structure.
     pub group: Option<SafeguardWasmGroupIn>,
-    // Per-set counts echoed back verbatim, like the threshold: expansion never touches them.
-    pub required_count_by_set: Option<BTreeMap<i64, i64>>,
 }
 
 // Canonical metaset-id list is sorted and deduped for deterministic hashes.
@@ -953,35 +912,6 @@ struct SafeguardWasmPreparedRule {
     set_includes: HashSet<i64>,
     set_excludes: HashSet<i64>,
     expected_buckets: Vec<SafeguardWasmExpectedBucketIn>,
-    // Per-set counts by set id (empty = none); read through `required_for_set`.
-    required_count_by_set: BTreeMap<i64, i64>,
-}
-
-impl SafeguardWasmPreparedRule {
-    // The count a bucket of this set keeps (see safeguard_required_for_set).
-    fn required_for_set(&self, set: i64) -> i64 {
-        safeguard_required_for_set(
-            self.required_per_bucket,
-            &self.required_count_by_set,
-            self.count_mode,
-            set,
-        )
-    }
-}
-
-// A rule's total count: every tracked bucket's own count summed. With no bucket at all one
-// bucket of the rule's plain count is assumed, so an empty rule still reports a shortfall.
-fn safeguard_required_total(
-    expected_list: &[SafeguardWasmExpectedBucketResolved],
-    prepared_rule: &SafeguardWasmPreparedRule,
-) -> i64 {
-    if expected_list.is_empty() {
-        return prepared_rule.required_per_bucket.max(1);
-    }
-    expected_list
-        .iter()
-        .map(|expected| prepared_rule.required_for_set(expected.sample.set))
-        .sum()
 }
 
 #[derive(Debug, Clone)]
@@ -3132,7 +3062,6 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
         return;
     };
     let demand = settings.required_count.unwrap_or(1).max(1);
-    let demand_by_set = settings.required_count_by_set.clone().unwrap_or_default();
     // The group's own count mode defines the merged buckets — "merged based on the
     // bucket-defining properties". Members' chips still shape their OWN feed; they just do
     // not decide what counts as the same bucket once that feed arrives here.
@@ -3232,11 +3161,7 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
             artifact.main_stat,
             group_mode,
         );
-        // A bucket's room is the group's count, or its set's own count when the group counts
-        // per set and names that set (0 = no room, so the whole set is sold).
-        let left = room
-            .entry(key)
-            .or_insert_with(|| safeguard_required_for_set(demand, &demand_by_set, group_mode, artifact.set));
+        let left = room.entry(key).or_insert(demand);
         if *left > 0 {
             *left -= 1;
             kept_item_keys.insert(candidate.item_key);
@@ -4064,6 +3989,9 @@ fn safeguard_build_entry_for_substats(
         } else {
             buckets.len() as i64
         };
+        // At least one bucket is assumed for required-count math.
+        let effective_bucket_count = if buckets_tracked > 0 { buckets_tracked } else { 1 };
+        let required_total = required_per_bucket * effective_bucket_count;
         // Aggregate counters feed the final entry payload.
         let mut current_count = 0i64;
         let mut kept_count = 0i64;
@@ -4101,22 +4029,13 @@ fn safeguard_build_entry_for_substats(
                 })
                 .collect::<Vec<_>>()
         };
-        // The total is each bucket's own count summed (a per-set count may differ per bucket);
-        // with no bucket at all, one bucket of the rule's count is assumed.
-        let required_total = safeguard_required_total(&expected_list, prepared_rule);
 
         // Process each expected bucket independently.
         for expected in &expected_list {
             let bucket = buckets.get(&expected.key).cloned().unwrap_or_default();
-            // This bucket's count: the rule's, or its set's own count when one is given.
-            let bucket_required = prepared_rule.required_for_set(expected.sample.set);
             if bucket.is_empty() {
-                // A set counted at 0 asks for nothing, so its empty bucket is no shortfall.
-                if bucket_required == 0 {
-                    continue;
-                }
                 // Missing bucket contributes full per-bucket deficit placeholder.
-                let deficit_bucket = bucket_required;
+                let deficit_bucket = required_per_bucket;
                 placeholders.push(safeguard_build_placeholder(
                     safeguard_build_placeholder_combination(
                         &prepared_rule.combination,
@@ -4132,7 +4051,7 @@ fn safeguard_build_entry_for_substats(
                 continue;
             }
             // Per-bucket rank: 1 + count of strictly-better peers in THIS bucket. Uses the same
-            // tie-only comparator as top-N selection, so bucket_rank <= bucket_required exactly
+            // tie-only comparator as top-N selection, so bucket_rank <= required_per_bucket exactly
             // matches is_within_quota. This is the in-bucket position (vs the global candidate_rank).
             for entry in bucket.iter() {
                 let mut better = 0u32;
@@ -4147,41 +4066,38 @@ fn safeguard_build_entry_for_substats(
                 bucket_rank_by_idx.insert(entry.candidate_idx, better + 1);
             }
             // Always select top-N by current-value score with tie-boundary extension.
-            let top_n = safeguard_select_top_scored_candidates(&bucket, bucket_required, candidates);
+            let top_n = safeguard_select_top_scored_candidates(&bucket, required_per_bucket, candidates);
             // When a threshold is set, additionally keep any items outside the top-N
             // whose improvement_chance meets the bar — the threshold expands the keep-list
-            // rather than replacing the current-value selection. A set counted at 0 keeps
-            // nothing, prospects included.
-            let selected: Vec<SafeguardWasmScoredCandidate> = if let Some(thresholds) = prepared_rule
-                .improvement_chance_threshold
-                .filter(|_| bucket_required > 0)
-            {
-                let top_n_indices: HashSet<usize> = top_n.iter().map(|e| e.candidate_idx).collect();
-                let mut expanded = top_n;
-                for e in bucket.iter() {
-                    if top_n_indices.contains(&e.candidate_idx) {
-                        continue; // already in top-N
+            // rather than replacing the current-value selection.
+            let selected: Vec<SafeguardWasmScoredCandidate> =
+                if let Some(ref thresholds) = prepared_rule.improvement_chance_threshold {
+                    let top_n_indices: HashSet<usize> = top_n.iter().map(|e| e.candidate_idx).collect();
+                    let mut expanded = top_n;
+                    for e in bucket.iter() {
+                        if top_n_indices.contains(&e.candidate_idx) {
+                            continue; // already in top-N
+                        }
+                        let art_id = candidates[e.candidate_idx].artifact.id.unwrap_or(-1);
+                        // Select the threshold slot for this artifact's current upgrade stage
+                        // via the shared band mapping (SSOT with improvement-watch probing).
+                        let art_level = candidates[e.candidate_idx].artifact.level;
+                        let threshold = thresholds[safeguard_threshold_slot_for_level(art_level)];
+                        // Look up the per-rule chance for this specific (artifact, rule_ordinal)
+                        // pair. The chance is "probability this artifact lands in THIS rule's top-N"
+                        // — so raising another rule's required_count cannot inflate this rule's
+                        // expansion set (the bug that motivated this design).
+                        if improvement_chances
+                            .get(&(art_id, rule_ordinal))
+                            .is_some_and(|&ch| ch >= threshold)
+                        {
+                            expanded.push(e.clone());
+                        }
                     }
-                    let art_id = candidates[e.candidate_idx].artifact.id.unwrap_or(-1);
-                    // Select the threshold slot for this artifact's current upgrade stage
-                    // via the shared band mapping (SSOT with improvement-watch probing).
-                    let art_level = candidates[e.candidate_idx].artifact.level;
-                    let threshold = thresholds[safeguard_threshold_slot_for_level(art_level)];
-                    // Look up the per-rule chance for this specific (artifact, rule_ordinal)
-                    // pair. The chance is "probability this artifact lands in THIS rule's top-N"
-                    // — so raising another rule's required_count cannot inflate this rule's
-                    // expansion set (the bug that motivated this design).
-                    if improvement_chances
-                        .get(&(art_id, rule_ordinal))
-                        .is_some_and(|&ch| ch >= threshold)
-                    {
-                        expanded.push(e.clone());
-                    }
-                }
-                expanded
-            } else {
-                top_n
-            };
+                    expanded
+                } else {
+                    top_n
+                };
             // Collect entire bucket for output ranking (all candidates, not just selected).
             raw_candidates_for_output.extend(bucket.iter().cloned());
             // Artifact metadata covers ALL bucket candidates so the UI can look up slot/set
@@ -4216,10 +4132,9 @@ fn safeguard_build_entry_for_substats(
             kept_count += group_kept;
             sold_count += group_sold;
             // Deficit uses bucket size (before tie extension) like TS semantics.
-            let deficit_bucket = (bucket_required - bucket.len() as i64).max(0);
-            // Improvement-watch emits a zero-missing placeholder even when the quota is met,
-            // except for a set counted at 0, which watches for nothing.
-            if deficit_bucket > 0 || (improvement_watch && bucket_required > 0) {
+            let deficit_bucket = (required_per_bucket - bucket.len() as i64).max(0);
+            // Improvement-watch emits a zero-missing placeholder even when the quota is met.
+            if deficit_bucket > 0 || improvement_watch {
                 // Zero-missing watch placeholders carry the bucket sample so corner
                 // synthesis can probe the concrete slot/set/faction/main dimensions.
                 let watch_sample = (deficit_bucket == 0).then(|| expected.sample.clone());
@@ -4440,6 +4355,9 @@ fn safeguard_build_entry_for_substats(
     } else {
         bucket_tallies.len() as i64
     };
+    // At least one bucket is assumed for required-count math.
+    let effective_bucket_count = if buckets_tracked > 0 { buckets_tracked } else { 1 };
+    let required_total = required_per_bucket * effective_bucket_count;
     // Aggregate counters and output buffers for final payload.
     let mut deficit = 0i64;
     let mut kept_total = 0i64;
@@ -4491,20 +4409,12 @@ fn safeguard_build_entry_for_substats(
             })
             .collect::<Vec<_>>()
     };
-    // Same total as the ranked path: each bucket's own count summed.
-    let required_total = safeguard_required_total(&expected_list, prepared_rule);
 
     // Evaluate each expected bucket independently.
     for expected in &expected_list {
-        // This bucket's count: the rule's, or its set's own count when one is given.
-        let bucket_required = prepared_rule.required_for_set(expected.sample.set);
         let Some(bucket) = bucket_tallies.get(&expected.key).cloned() else {
-            // A set counted at 0 asks for nothing, so its empty bucket is no shortfall.
-            if bucket_required == 0 {
-                continue;
-            }
             // Missing expected bucket contributes full bucket deficit.
-            let deficit_bucket = bucket_required;
+            let deficit_bucket = required_per_bucket;
             placeholders.push(safeguard_build_placeholder(
                 safeguard_build_placeholder_combination(
                     &prepared_rule.combination,
@@ -4524,7 +4434,7 @@ fn safeguard_build_entry_for_substats(
         let sold_count = bucket.sold.len() as i64;
         kept_total += kept_count;
         sold_total += sold_count;
-        let needed = (bucket_required - kept_count).max(0);
+        let needed = (required_per_bucket - kept_count).max(0);
         let projected_bucket = kept_count
             + if prepared_rule.rule_active {
                 if has_substat_filter {
@@ -4539,7 +4449,7 @@ fn safeguard_build_entry_for_substats(
             };
         projected_total += projected_bucket;
         let total_count = kept_count + sold_count;
-        let deficit_bucket = (bucket_required - total_count).max(0);
+        let deficit_bucket = (required_per_bucket - total_count).max(0);
         // Without substat filters there is no quality basis to choose among sold items.
         // When the quota is unmet, protect every sold candidate rather than picking arbitrarily.
         // When the quota is already met (needed=0), sold items need no protection.
@@ -4550,7 +4460,7 @@ fn safeguard_build_entry_for_substats(
             safeguard_sort_candidate_indices(&mut sorted_sold, candidates);
             at_risk.extend(sorted_sold.into_iter().take(needed as usize));
         }
-        if deficit_bucket > 0 || (improvement_watch && bucket_required > 0) {
+        if deficit_bucket > 0 || improvement_watch {
             // Gaps mode only emits placeholders when this bucket is truly under-covered
             // (zero-missing placeholders create noisy/empty rows in UI tables);
             // improvement-watch intentionally emits them to keep qualifying drops protected.
@@ -4846,7 +4756,6 @@ fn compute_safeguard_protection_core(
                 .map(|v| v.into_slots_clamped());
             // Required count is clamped to at least one.
             let required_per_bucket = rule.required_count.unwrap_or(1).max(1);
-            let required_count_by_set = rule.required_count_by_set.clone().unwrap_or_default();
             // Normalize match mode token for deterministic branching.
             let normalized_match = safeguard_normalize_substat_match(rule.substat_match.as_deref().unwrap_or(""));
             let selected_substats = rule.substats.unwrap_or_default();
@@ -4897,7 +4806,6 @@ fn compute_safeguard_protection_core(
                 set_includes,
                 set_excludes,
                 expected_buckets,
-                required_count_by_set,
             }
         })
         .collect::<Vec<_>>();
@@ -6554,7 +6462,6 @@ mod no_substat_protect_all_tests {
             set_includes: std::iter::once(set).collect(),
             set_excludes: std::collections::HashSet::new(),
             expected_buckets: vec![],
-            required_count_by_set: BTreeMap::new(),
         }
     }
 
@@ -7411,7 +7318,6 @@ mod no_substat_protect_all_tests {
             tags: None,
             // Test rules are flat, in no group.
             group: None,
-            required_count_by_set: None,
         };
         // Corner-less zero-missing placeholders emit NOTHING in any mode — improvements
         // included: without corners nothing viable clears the bar (or no threshold is set).

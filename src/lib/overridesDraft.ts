@@ -25,7 +25,6 @@ import {
   parseOverridesMarkerSpacerColumns,
   splitDslLocaleSegments,
   stripCommentWrapper,
-  isSliderLikeGroupType,
 } from './noteOverridesParser'
 import {
   type RecipeOverridesOperation,
@@ -331,7 +330,6 @@ export function parseOverridesBlockDraft(rawBlock: string): OverridesBlockParse 
       explicitId: question.explicitId,
       prompt: toLocalizedText(question.prompt),
       options: question.options.map((option) => toDraftOption(domain, rawBlock, option, diagnostics)),
-      tableRows: [...question.tableRows],
       fallback,
     },
     diagnostics,
@@ -357,7 +355,7 @@ export function createDraftOption(groupType: NoteQuestionGroupType): DraftOption
     needsDisabledState: null,
     setValueDirectives: [],
     // Sliders need params up front (the parser would default them anyway).
-    sliderParams: isSliderLikeGroupType(groupType) ? { min: 0, max: 10, step: 1, default: 1, unit: null, toggle: null, marks: [] } : null,
+    sliderParams: groupType === 'slider' ? { min: 0, max: 10, step: 1, default: 1, unit: null, toggle: null, marks: [] } : null,
     body: { kind: 'structured', blocks: [], crossBlocks: [], elseBlocks: [], crossElseBlocks: [] },
   }
 }
@@ -367,7 +365,7 @@ export function createEmptyOverridesBlockDraft(domain: OverridesDomain): Overrid
   const first = createDraftOption('single')
   first.isDefault = true
   // New blocks derive their id from content (explicitId null) until the author pins one.
-  return { domain, kind: 'question', columns: 0, optionColumns: 0, explicitId: null, prompt: { base: '', locales: [] }, options: [first], tableRows: [], fallback: null }
+  return { domain, kind: 'question', columns: 0, optionColumns: 0, explicitId: null, prompt: { base: '', locales: [] }, options: [first], fallback: null }
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────
@@ -464,7 +462,7 @@ export function validateOverridesBlockDraft(draft: OverridesBlockDraft): Diagnos
       if (!Number.isFinite(directive.value)) sink.push(draftDiag(`${name} setval: value must be a number`))
     }
     const params = option.sliderParams
-    if (isSliderLikeGroupType(option.groupType)) {
+    if (option.groupType === 'slider') {
       if (!params) sink.push(draftDiag(`${name}: slider options need slider params`))
       else {
         if (!(params.min <= params.max)) sink.push(draftDiag(`${name}: slider min must be ≤ max`))

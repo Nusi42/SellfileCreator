@@ -96,7 +96,6 @@ import {
   SAFEGUARD_SUBSTAT_PER_SUBSTAT,
   RANK_VALUE_MAX,
   RANK_VALUE_MIN,
-  SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET,
 } from './generated/domainConstants'
 
 // Cache faction IDs for placeholder enumeration (skip the 0 "any" sentinel).
@@ -169,54 +168,6 @@ export const SAFEGUARD_REQUIRED_COUNT_MAX = 9999
 export const clampSafeguardRequiredCount = (raw: number): number => Math.min(
   SAFEGUARD_REQUIRED_COUNT_MAX,
   Math.max(SAFEGUARD_REQUIRED_COUNT_MIN, Math.floor(raw || SAFEGUARD_REQUIRED_COUNT_MIN)),
-)
-
-/**
- * Per-set counts: set id → the count that replaces a rule's (or a group's) count for that set's
- * buckets. 0 is allowed and keeps none of that set. The engine reads them only while the rule
- * counts per set (see `safeguard_required_for_set` in Rust); absent or empty = every set keeps
- * the plain count. Persisted keyed by set name, like every set in the SFC.
- */
-export type SafeguardSetCounts = Partial<Record<ArtifactSetId, number>>
-
-/** Lowest per-set count: unlike a rule's own count, 0 is meaningful ("keep none of this set"). */
-export const SAFEGUARD_SET_COUNT_MIN = 0
-
-/** Clamp an arbitrary number to a valid per-set count (floored, 0..max, NaN → 0). */
-export const clampSafeguardSetCount = (raw: number): number => Math.min(
-  SAFEGUARD_REQUIRED_COUNT_MAX,
-  Math.max(SAFEGUARD_SET_COUNT_MIN, Math.floor(Number.isFinite(raw) ? raw : SAFEGUARD_SET_COUNT_MIN)),
-)
-
-/**
- * Read a per-set count map from any persisted or in-memory form: keys may be set names (the SFC)
- * or numeric ids (the in-memory model). An unknown name or a non-numeric count is skipped, as the
- * Rust reader does; an empty result is `undefined` so the rule stays byte-identical on save.
- */
-export const parseSafeguardSetCounts = (value: unknown): SafeguardSetCounts | undefined => {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
-  const out: SafeguardSetCounts = {}
-  for (const [key, raw] of Object.entries(value as Record<string, unknown>)) {
-    // Numeric keys are ids already; anything else is a set name.
-    const id = /^-?\d+$/.test(key.trim()) ? Number(key) : resolveArtifactSetIdByName(key)
-    const count = typeof raw === 'number' ? raw : Number.NaN
-    if (id === undefined || !Number.isFinite(count)) continue
-    out[id as ArtifactSetId] = clampSafeguardSetCount(count)
-  }
-  return Object.keys(out).length > 0 ? out : undefined
-}
-
-/** Equality of two per-set count maps; absent and empty are the same. */
-export const safeguardSetCountsEqual = (
-  left: SafeguardSetCounts | undefined,
-  right: SafeguardSetCounts | undefined,
-): boolean => stableSerialize(left ?? {}) === stableSerialize(right ?? {})
-
-/** `{ requiredCountBySet }` (a detached copy) when the map has entries, else `{}`. */
-export const safeguardSetCountsField = (
-  counts: SafeguardSetCounts | undefined,
-): { requiredCountBySet?: SafeguardSetCounts } => (
-  counts && Object.keys(counts).length > 0 ? { requiredCountBySet: { ...counts } } : {}
 )
 
 /** Chip-by-chip equality of two count modes — the one comparison every scope consumer shares. */
@@ -470,8 +421,6 @@ export type SafeguardGroupSettings = {
   requiredCount: number
   // The scope chips that define the merged buckets.
   countMode: SafeguardRuleCountMode
-  // Per-set room per merged bucket, replacing `requiredCount` for the sets it names (0 = none).
-  requiredCountBySet?: SafeguardSetCounts
 }
 
 /** True when the entry belongs to a group (carries inline group settings). */
@@ -500,7 +449,6 @@ export const safeguardGroupSettingsEqual = (
   return left.id === right.id
     && left.requiredCount === right.requiredCount
     && areSafeguardCountModesEqual(left.countMode, right.countMode)
-    && safeguardSetCountsEqual(left.requiredCountBySet, right.requiredCountBySet)
 }
 
 /**
@@ -524,7 +472,6 @@ export const cloneSafeguardGroupSettings = (settings: SafeguardGroupSettings): S
   id: settings.id,
   requiredCount: settings.requiredCount,
   countMode: { ...settings.countMode },
-  ...safeguardSetCountsField(settings.requiredCountBySet),
 })
 
 /**
@@ -548,7 +495,6 @@ export const normalizeSafeguardGroupSettings = (value: unknown): SafeguardGroupS
     countMode: Object.prototype.hasOwnProperty.call(record, 'countMode')
       ? normalizeSafeguardCountMode(record.countMode)
       : sanitizeCountMode(SAFEGUARD_DEFAULT_COUNT_MODE),
-    ...safeguardSetCountsField(parseSafeguardSetCounts(record[SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET])),
   }
 }
 
@@ -694,8 +640,6 @@ export const cloneSafeguardRule = (rule: SafeguardRule): SafeguardRule => ({
   ...(rule.appearance ? { appearance: { ...rule.appearance } } : {}),
   // Clone group settings so a member's copy never shares the object with the source.
   ...(rule.group ? { group: cloneSafeguardGroupSettings(rule.group) } : {}),
-  // Detach the per-set counts so an edit to the copy never reaches the source.
-  ...safeguardSetCountsField(rule.requiredCountBySet),
   // Preserve cascade toggle with explicit default for legacy snapshots.
   ignorePreviousSafeguards: rule.ignorePreviousSafeguards !== false,
   // Preserve equipped filters with explicit defaults for legacy snapshots.
@@ -741,9 +685,6 @@ export type SafeguardRule = {
   tags?: string[]
   combination: SafeguardCombination
   requiredCount: number
-  // Per-set counts replacing `requiredCount` for the sets they name (0 = keep none of that set).
-  // Only read while the rule counts per set; absent = every set keeps `requiredCount`.
-  requiredCountBySet?: SafeguardSetCounts
   activation: SafeguardRuleActivation
   countMode: SafeguardRuleCountMode
   // True keeps this rule independent from earlier safeguard safeguards.
@@ -798,8 +739,6 @@ export const safeguardRuleContentFingerprint = (rule: SafeguardRule): string => 
   group: rule.group ?? null,
   combination: rule.combination,
   requiredCount: rule.requiredCount,
-  // Changes what a set keeps, so it changes the protected gear → must bust the cache key.
-  requiredCountBySet: rule.requiredCountBySet ?? null,
   activation: rule.activation,
   countMode: rule.countMode,
   ignorePreviousSafeguards: rule.ignorePreviousSafeguards,
@@ -877,8 +816,6 @@ export const createSafeguardRuleContentSnapshot = (rule: SafeguardRule): Safegua
   // Tags included so equality checks detect tag changes correctly.
   tags: rule.tags ?? [],
   requiredCount: rule.requiredCount,
-  // Per-set counts, absent when none (matches the factory default shape).
-  ...safeguardSetCountsField(rule.requiredCountBySet),
   activation: rule.activation,
   countMode: rule.countMode,
   // Included so equality/dirty checks react to the "Weight by Rank" toggle.
@@ -1524,7 +1461,6 @@ export function normalizeSafeguardRule(value: unknown): SafeguardRule | null {
     tags,
     combination,
     requiredCount,
-    ...safeguardSetCountsField(parseSafeguardSetCounts(record[SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET])),
     activation: normalizeSafeguardActivation(record.activation),
     countMode,
     // v2 is the current field. Old field: ranking path (substats set) was a no-op before

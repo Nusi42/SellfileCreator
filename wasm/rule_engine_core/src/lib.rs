@@ -967,7 +967,6 @@ pub fn resolve_safeguard_rules_with_metasets_core(
             // Group membership survives metaset expansion untouched: expansion rewrites the
             // combination, never the structure.
             group: rule.group.clone(),
-            required_count_by_set: rule.required_count_by_set.clone(),
         });
     }
     resolved
