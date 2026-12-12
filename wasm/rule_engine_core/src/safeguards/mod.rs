@@ -3114,8 +3114,9 @@ fn safeguard_apply_group_cap(context: &GroupCapContext<'_>, head: usize, entries
                 continue;
             }
             // Rules with no substats take the non-ranking path and score 0 across the board;
-            // the tie-break below then falls through to member order, which is exactly the
-            // "first member fills first" behaviour those rules had before.
+            // the tie-break below then puts already-kept pieces first and falls through to
+            // member order among the sold ones, which is exactly the "first member fills first"
+            // behaviour those rules had before.
             let (score, own_rank) = score_by_item_key.get(&item_key).copied().unwrap_or((0.0, 0));
             pooled.push(PooledGroupCandidate {
                 item_key,

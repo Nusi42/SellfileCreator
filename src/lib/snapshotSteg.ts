@@ -9,7 +9,7 @@
  * is perceptually invisible (±1/255 in red) and survives lossless PNG
  * round-trips.  Wire format: 4-byte big-endian message length + UTF-8 payload.
  */
-import { APP_VERSION_LABEL } from '../version'
+import { APP_VERSION_TEXT } from '../version'
 
 // ─── Watermark text ───────────────────────────────────────────────────────────
 
@@ -25,7 +25,7 @@ export function buildWatermarkText(now: Date, pad: (n: number) => string): strin
   const absM      = Math.abs(offsetMin) % 60
   // UTC offset keeps shared screenshots unambiguous across timezones.
   const offsetStr = absM > 0 ? `UTC${sign}${absH}:${pad(absM)}` : `UTC${sign}${absH}`
-  return `${localTs} ${offsetStr} · Sellfile Creator v${APP_VERSION_LABEL}`
+  return `${localTs} ${offsetStr} · Sellfile Creator ${APP_VERSION_TEXT}`
 }
 
 // ─── LSB steganography ────────────────────────────────────────────────────────

@@ -8,7 +8,10 @@
  * decision) — so the view shows exactly what the scan decided, without a second scoring pass.
  *
  * Ordering mirrors `safeguard_apply_group_cap` (wasm `safeguards/mod.rs`): score descending, then
- * the feeder's own rank, then the feeder's position in the run, then the item key. Ranks are
+ * the feeder's own rank, then the feeder's position in the run, then the item key. The engine
+ * also puts an already-kept piece ahead of a sold one OF THE SAME SCORE; the snapshot cannot tell
+ * those apart (a fed piece missing from the post-cap `itemKeys` may be either), so only rows with
+ * identical scores can list in a different order than the engine decided them. Ranks are
  * re-numbered over the pool (`candidateRank`) and within each of the group's buckets
  * (`bucketRank`, keyed by the group's own scope chips through the same focus-key helper the
  * flyout's focus chip uses).

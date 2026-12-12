@@ -44,9 +44,11 @@ function championIconUrl(id?: number | null): string | undefined {
   return CHAMPION_ICON_MAP.get(numeric);
 }
 
+// A fresh lookup function over the current map; a new identity tells React it changed.
+const freshLookup = () => (id?: number | null) => championIconUrl(id);
 // The lookup components read. Replaced by a NEW function when the host's portraits
 // arrive, so every component holding it sees a changed value and redraws.
-let lookup = (id?: number | null) => championIconUrl(id);
+let lookup = freshLookup();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -63,7 +65,7 @@ if (HOST_CHAMPION_ICONS && typeof window !== 'undefined' && window.parent !== wi
     window.removeEventListener('message', onMessage);
     for (const [id, url] of icons) CHAMPION_ICON_MAP.set(id, url);
     applySheepDay();
-    lookup = (id?: number | null) => championIconUrl(id);
+    lookup = freshLookup();
     listeners.forEach((listener) => listener());
   };
   window.addEventListener('message', onMessage);

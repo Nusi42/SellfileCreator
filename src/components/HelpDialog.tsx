@@ -14,7 +14,7 @@ import ThemeEditorMenu from './ThemeEditorMenu'
 // Vite's glob import includes whatever README.*.md files exist there at build time.
 // Values are raw Markdown strings.
 const README_FILES = import.meta.glob('../../userDocs/README*.md', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>
-import { APP_VERSION_LABEL } from '../version'
+import { APP_COPYRIGHT, APP_VERSION_TEXT } from '../version'
 import { useClientNameSeq, useI18n, useLanguageOptions } from '../lib/i18n'
 // Render-time client-name adaptation for the README (the shipped files stay literal).
 import { adaptReadmeForDisplay } from '../lib/readmeClientName'
@@ -250,7 +250,7 @@ export default function HelpDialog({ open, onClose, onStartTutorial, firstRunMod
         <Box>
           <AppTitle />
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: `${FONT_SIZE_HEADER_META_PX}px`, lineHeight: 1.6 }}>
-            v{APP_VERSION_LABEL} — © Nusi㊷ - 2026
+            {APP_VERSION_TEXT} — {APP_COPYRIGHT}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>

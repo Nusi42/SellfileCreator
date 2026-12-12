@@ -157,28 +157,25 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     // bytes (verified: capturePackets/logWasmHeap strings were present in the release bundle).
     // The e2e build opts in via VITE_TEST_HOOKS=1 (see playwright.config webServer command).
     const allowTestHooks = process.env.VITE_TEST_HOOKS === '1';
-    // Read package.json version and repository so we have a single source of truth
+    // Read package.json version and repository so we have a single source of truth;
+    // an unreadable package.json falls back to an empty one (version 0.0.0, no repository).
+    type PackageMeta = { version?: string; repository?: { url?: string } };
+    let pkg: PackageMeta = {};
     try {
       const root = dirname(fileURLToPath(import.meta.url));
-      const pkgPath = resolve(root, 'package.json');
-      const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as { version?: string; repository?: { url?: string } };
-      return {
-        __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0'),
-        // SFC_HOST_VERSION: the host application's version when it builds the creator to
-        // embed it; shown next to ours (src/version.ts), never stamped into files.
-        __HOST_VERSION__: JSON.stringify(sfcEnv.SFC_HOST_VERSION ?? ''),
-        // The public repository: its GitHub releases are what the update check reads.
-        __RELEASE_REPO_URL__: JSON.stringify(pkg.repository?.url ?? ''),
-        __ALLOW_TEST_HOOKS__: JSON.stringify(allowTestHooks),
-      };
+      pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf-8')) as PackageMeta;
     } catch {
-      return {
-        __APP_VERSION__: JSON.stringify('0.0.0'),
-        __HOST_VERSION__: JSON.stringify(''),
-        __RELEASE_REPO_URL__: JSON.stringify(''),
-        __ALLOW_TEST_HOOKS__: JSON.stringify(allowTestHooks),
-      };
+      // Keep the empty fallback; the settings below do not depend on package.json.
     }
+    return {
+      __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0'),
+      // SFC_HOST_VERSION: the host application's version when it builds the creator to
+      // embed it; shown next to ours (src/version.ts), never stamped into files.
+      __HOST_VERSION__: JSON.stringify(sfcEnv.SFC_HOST_VERSION ?? ''),
+      // The public repository: its GitHub releases are what the update check reads.
+      __RELEASE_REPO_URL__: JSON.stringify(pkg.repository?.url ?? ''),
+      __ALLOW_TEST_HOOKS__: JSON.stringify(allowTestHooks),
+    };
   })(),
   optimizeDeps: {
     // Exclusion globs, not a positive entry list.

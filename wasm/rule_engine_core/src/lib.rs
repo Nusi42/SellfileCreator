@@ -911,15 +911,15 @@ pub fn safeguard_metaset_lookup(metasets: &[SafeguardWasmMetasetIn]) -> BTreeMap
 }
 
 pub fn resolve_safeguard_rules_with_metasets_core(
-    mut rules: Vec<SafeguardWasmRuleIn>,
+    rules: Vec<SafeguardWasmRuleIn>,
     metasets: Vec<SafeguardWasmMetasetIn>,
 ) -> Vec<SafeguardWasmResolvedRuleOut> {
     // Parse metaset definitions into a fast lookup table.
     let meta_map = safeguard_metaset_lookup(&metasets);
 
-    // Expand metaset ids for each rule and emit normalized rule payload rows.
+    // Expand metaset ids for each rule and emit normalized rule payload rows (rules are only read).
     let mut resolved = Vec::<SafeguardWasmResolvedRuleOut>::with_capacity(rules.len());
-    for rule in &mut rules {
+    for rule in &rules {
         let mut combination = rule.combination.clone().unwrap_or_default();
         expand_safeguard_combination_metasets(&mut combination, &meta_map);
         let resolved_hash = safeguard_hash_combination(&combination);
