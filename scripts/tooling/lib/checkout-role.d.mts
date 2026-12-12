@@ -10,4 +10,5 @@ export declare function gitIn(dir: string, args: readonly string[]): string | un
 export declare function isMaster(dir: string): boolean
 export declare function originOf(dir: string): string | undefined
 export declare function installHooks(dir: string): boolean
+export declare function checkoutRoot(): string
 export declare function markMaster(dir: string): void

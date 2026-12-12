@@ -158,7 +158,7 @@ export function scanText(text, matchers) {
     for (const match of text.matchAll(matcher.regex)) {
       if (match[0] === '') continue
       const end = match.index + match[0].length
-      if (allowed.some(([from, to]) => from <= match.index && end <= to)) continue
+      if (insideSpans(allowed, match.index, end)) continue
       // Line table built lazily: most scanned texts have no match at all.
       starts ??= lineStarts(text)
       const line = lineOf(starts, match.index)
@@ -182,7 +182,7 @@ export function maskAll(text, matchers) {
     const allowed = allowedSpans(out, matchers)
     out = out.replace(matcher.regex, (m, ...rest) => {
       const at = rest.find((value) => typeof value === 'number')
-      return allowed.some(([from, to]) => from <= at && at + m.length <= to) ? m : mask(m)
+      return insideSpans(allowed, at, at + m.length) ? m : mask(m)
     })
   }
   return out
@@ -191,12 +191,14 @@ export function maskAll(text, matchers) {
 /** A matcher's place: the patterns file and line it comes from. */
 export const patternPlace = (matcher) => `${matcher.source}:${matcher.line}`
 
+/** How a finding names its matcher: the pattern's file and line (base64 forms say so), never its text. */
+export const matcherLabel = (matcher) => (matcher.kind === 'base64'
+  ? `the base64 form of private pattern ${patternPlace(matcher)}`
+  : `private pattern ${patternPlace(matcher)}`)
+
 /** One error line: where, which pattern (file and line), the masked match. */
 export function describe(where, finding) {
-  const what = finding.matcher.kind === 'base64'
-    ? `the base64 form of private pattern ${patternPlace(finding.matcher)}`
-    : `private pattern ${patternPlace(finding.matcher)}`
-  return `${where}:${finding.line}:${finding.column}: ${what} matched "${finding.masked}"`
+  return `${where}:${finding.line}:${finding.column}: ${matcherLabel(finding.matcher)} matched "${finding.masked}"`
 }
 
 /** The `git log` format `pushSections` reads: commit id, author, committer, then the message. */
@@ -243,6 +245,11 @@ function allowedSpans(text, matchers) {
   return spans
 }
 
+// Whether [start, end) lies wholly inside one of the [from, to) `spans`.
+function insideSpans(spans, start, end) {
+  return spans.some(([from, to]) => from <= start && end <= to)
+}
+
 // Offsets at which each line of `text` starts.
 function lineStarts(text) {
   const starts = [0]
@@ -262,5 +269,5 @@ function lineOf(starts, at) {
   return low
 }
 
-// Escape a literal for use inside a RegExp.
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** Escapes a literal for use inside a RegExp. */
+export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

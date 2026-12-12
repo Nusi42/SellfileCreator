@@ -34,11 +34,16 @@ export const commitFile = (dir: string, file: string, content: string, message: 
   return git(dir, ['rev-parse', 'HEAD']).trim()
 }
 
+/** Gives the repository at `dir` the tests' neutral commit identity. */
+export const setTestIdentity = (dir: string): void => {
+  git(dir, ['config', 'user.name', 'Sam Example'])
+  git(dir, ['config', 'user.email', 'sam@example.net'])
+}
+
 /** A new repository on `main` with a neutral identity and one commit (`clean`). */
 export const initRepo = (dir: string): string => {
   git(tmpdir(), ['init', '-q', '-b', 'main', dir])
-  git(dir, ['config', 'user.name', 'Sam Example'])
-  git(dir, ['config', 'user.email', 'sam@example.net'])
+  setTestIdentity(dir)
   commitFile(dir, 'readme.txt', 'hello\n', 'clean')
   return dir
 }

@@ -7,9 +7,8 @@
  *
  *   node scripts/tooling/mark-master.mjs
  */
-import { execFileSync } from 'node:child_process'
-import { HOOKS_PATH, ROLE_KEY, markMaster } from './lib/checkout-role.mjs'
+import { HOOKS_PATH, ROLE_KEY, checkoutRoot, markMaster } from './lib/checkout-role.mjs'
 
-const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+const root = checkoutRoot()
 markMaster(root)
 console.log(`[checkout-role] ${root}: ${ROLE_KEY} = master, core.hooksPath = ${HOOKS_PATH}`)

@@ -11,7 +11,7 @@ import test from 'node:test'
 import { HOOKS_PATH, MASTER_ROLE, ROLE_KEY, markMaster } from '../../scripts/tooling/lib/checkout-role.mjs'
 import { PATTERNS_ENV } from '../../scripts/tooling/lib/private-patterns.mjs'
 import { publishCommand } from '../../scripts/tooling/lib/push-plan.mjs'
-import { commitFile, git, gitRun, initRepo, NETWORK_URL, NO_HOOKS, testEnv, withTempDir, ZERO_SHA } from './helpers/tempRepo.js'
+import { commitFile, git, gitRun, initRepo, NETWORK_URL, NO_HOOKS, setTestIdentity, testEnv, withTempDir, ZERO_SHA } from './helpers/tempRepo.js'
 
 // The unit tests run from the repository root (scripts/test/run-tests.mjs).
 const root = process.cwd()
@@ -50,9 +50,9 @@ function hookedRepos(base: string) {
   git(master, ['config', 'core.hooksPath', hooks])
   const work = join(base, 'work')
   git(base, ['clone', '-q', master, work])
-  for (const [key, value] of [['user.name', 'Sam Example'], ['user.email', 'sam@example.net'], ['core.hooksPath', hooks]] as const) {
-    git(work, ['config', key, value])
-  }
+  // A clone does not copy the local config: same identity and hooks as the master.
+  setTestIdentity(work)
+  git(work, ['config', 'core.hooksPath', hooks])
   commitFile(work, 'package.json', JSON.stringify({ scripts: { check: 'node -e "console.log(\'stub-check-ran\')"' } }), 'build(x): stub check')
   /** git with the hooks on; the result is not checked. */
   const hooked = (dir: string, args: readonly string[]) => gitRun(dir, args, env)

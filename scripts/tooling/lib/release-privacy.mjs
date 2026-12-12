@@ -14,7 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { unzipSync } from 'fflate'
 import { MACHINE_FOLDERS, REPO_ROOT } from './build-paths.mjs'
-import { patternPlace } from './private-patterns.mjs'
+import { escapeRegExp, matcherLabel } from './private-patterns.mjs'
 
 /** Containers nested deeper than this are reported instead of unpacked. */
 export const MAX_DEPTH = 8
@@ -51,9 +51,6 @@ const enclosedNumber = (n) =>
 
 /** The public names of this repository (see publicNamesOf). */
 export const PUBLIC_NAMES = publicNamesOf(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).repository?.url)
-
-// Escape a literal for use inside a RegExp.
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // The single-byte (latin1) spelling of a text's UTF-8 bytes, so a byte view can match it.
 const asBytes = (text) => Buffer.from(text, 'utf8').toString('latin1')
@@ -95,9 +92,8 @@ export function needlesFor({ folders, userNames }, privateMatchers = [], publicN
       needles.push({ label: 'allowed by private patterns', bytes: matcher.regex, text: matcher.regex, utf8: true, allowed: true })
       continue
     }
-    // Kind = the pattern's file and line, never its text.
-    const label = matcher.kind === 'base64' ? `private pattern ${patternPlace(matcher)} (base64)` : `private pattern ${patternPlace(matcher)}`
-    needles.push({ label, bytes: matcher.regex, text: matcher.regex, utf8: true })
+    // Kind = the pattern's file and line, never its text (the same wording the git hooks use).
+    needles.push({ label: matcherLabel(matcher), bytes: matcher.regex, text: matcher.regex, utf8: true })
   }
   return needles
 }

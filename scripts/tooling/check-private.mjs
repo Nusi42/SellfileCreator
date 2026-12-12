@@ -26,9 +26,10 @@ import path from 'node:path'
 import { describe, loadMatchers, maskAll, patternsPaths, PUSH_LOG_FORMAT, pushSections, scanText } from './lib/private-patterns.mjs'
 import { messageText } from './lib/commit-message.mjs'
 import { hasCommit, parsePushLines, pushedRange } from './lib/push-plan.mjs'
+import { checkoutRoot } from './lib/checkout-role.mjs'
 
 // The repository the hook or check runs in.
-const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+const root = checkoutRoot()
 // Session ids written into agent memory-note front matter (also indented); never committed.
 const SESSION_ID_LINE = /^[ \t]*originSessionId[ \t]*:/m
 

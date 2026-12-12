@@ -56,8 +56,19 @@ export function originOf(dir) {
  */
 export function installHooks(dir) {
   if (gitIn(dir, ['config', '--local', '--get', 'core.hooksPath']) === HOOKS_PATH) return false
-  gitIn(dir, ['config', '--local', 'core.hooksPath', HOOKS_PATH])
+  // A failed write must not pass for an installed hook: without it no guard runs.
+  if (gitIn(dir, ['config', '--local', 'core.hooksPath', HOOKS_PATH]) === undefined) {
+    throw new Error(`cannot set core.hooksPath in ${dir}`)
+  }
   return true
+}
+
+/**
+ * The root of the checkout the current process runs in (`git rev-parse --show-toplevel`,
+ * with the caller's environment, so inside a hook it is the hook's repository).
+ */
+export function checkoutRoot() {
+  return execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 }
 
 /**

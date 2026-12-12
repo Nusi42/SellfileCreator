@@ -26,6 +26,8 @@ export declare function sourceName(file: string, home?: string): string
 export declare function loadMatchers(files: string | readonly string[]): Matcher[] | undefined
 export declare function matchersFrom(text: string, source?: string, seen?: Set<string>): Matcher[]
 export declare const patternPlace: (matcher: Matcher) => string
+export declare const matcherLabel: (matcher: Matcher) => string
+export declare const escapeRegExp: (text: string) => string
 export declare function literalOf(source: string): string | undefined
 export declare function base64Forms(literal: string): string[]
 export declare function scanText(text: string, matchers: readonly Matcher[]): Finding[]

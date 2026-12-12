@@ -5,11 +5,11 @@
  * straight line; old merge commits stay as they are. Run by the pre-push hook
  * (lib/push-plan.mjs); reads git's ref lines on stdin and checks the pushing checkout.
  */
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import { checkoutRoot } from './lib/checkout-role.mjs'
 import { parsePushLines, pushedMerges } from './lib/push-plan.mjs'
 
-const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+const root = checkoutRoot()
 // Every merge commit the pushed refs would add to the remote.
 const merges = parsePushLines(fs.readFileSync(0, 'utf8')).flatMap((ref) => pushedMerges(root, ref))
 

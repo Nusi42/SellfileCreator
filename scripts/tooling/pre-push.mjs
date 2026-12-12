@@ -8,18 +8,19 @@
  * Runs on load, never behind an "is this the main module" test: a hook that silently did
  * nothing would let every push through. Never bypass it with `git push --no-verify`.
  */
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkoutRole, masterOf, parsePushLines, pushPlan } from './lib/push-plan.mjs'
+import { checkoutRoot } from './lib/checkout-role.mjs'
 
 // The checkout these scripts belong to (the hook's own); its scripts check the pushing one.
 const scriptsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 // Runs the plan for one push; returns the exit code.
 function main([remote = '', url = remote]) {
-  const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
+  const root = checkoutRoot()
   const input = fs.readFileSync(0, 'utf8')
   const plan = pushPlan({ role: checkoutRole(root), url, refs: parsePushLines(input), master: masterOf(root) })
   if ('refusal' in plan) {
