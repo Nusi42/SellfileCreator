@@ -15753,458 +15753,808 @@
       "Separator": true
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "HP"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "DEF%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP",
+            "HP%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP": 0.35,
+            "DEF%": 0.02
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring (HP%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP",
+            "HP%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP": 0.35,
+            "DEF%": 0.02
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "HP"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "DEF%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP",
+            "HP%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP": 0.35,
+            "DEF%": 0.02
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets (HP%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP",
+            "HP%",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP": 0.35,
+            "DEF%": 0.02
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "ATK"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%"
-      ],
-      "substatWeights": {
-        "HP%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "ATK",
+            "ATK%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "ATK": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring (ATK%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "ATK",
+            "ATK%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "ATK": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "ATK"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%"
-      ],
-      "substatWeights": {
-        "HP%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "ATK",
+            "ATK%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "ATK": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets (ATK%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP",
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "ATK",
+            "ATK%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "ATK": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring"
+      "Group": {
+        "requiredCount": 1,
+        "countMode": {
+          "perRule": false,
+          "perSet": true,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "DEF"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "HP%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "DEF": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring (DEF%)"
+          },
+          "requiredCount": 1,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": true,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [
+              "Accessory Specific"
+            ],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP",
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "DEF": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
-      "appearance": {
-        "name": "Protect: % Ring - Across Sets"
+      "Group": {
+        "requiredCount": 3,
+        "countMode": {
+          "perRule": false,
+          "perSet": false,
+          "perFaction": true,
+          "perMainStat": false,
+          "perSlot": true
+        }
       },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [
-          "DEF"
-        ],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "DEF%"
-      ],
-      "substatWeights": {
-        "HP%": 0.2
-      },
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
-    },
-    {
-      "appearance": {
-        "name": "Protect: % Ring"
-      },
-      "requiredCount": 1,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": true,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [
-          "Accessory Specific"
-        ],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [],
-        "factions": []
-      },
-      "tags": [
-        "accessory"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%",
-        "DEF%"
-      ],
-      "substatMatch": "perSubstat",
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
-    },
-    {
-      "appearance": {
-        "name": "Protect: % Ring - Across Sets"
-      },
-      "requiredCount": 3,
-      "activation": "anticipateGaps",
-      "countMode": {
-        "perRule": false,
-        "perSet": false,
-        "perFaction": true,
-        "perMainStat": false,
-        "perSlot": true
-      },
-      "ignorePreviousSafeguards_v2": false,
-      "ignoreEquippedInCollection": false,
-      "ignoreEquippedInVault": false,
-      "tuple": {
-        "slots": [
-          "Ring"
-        ],
-        "sets": [],
-        "metaSetNames": [],
-        "ranks": [
-          "5★",
-          "6★"
-        ],
-        "rarities": [
-          "Rare",
-          "Epic",
-          "Legendary",
-          "Mythical"
-        ],
-        "mainStats": [],
-        "factions": []
-      },
-      "tags": [
-        "accessory",
-        "div1"
-      ],
-      "improvementChanceThreshold": {
-        "atLevel0": 50,
-        "atLevel4": null,
-        "atLevel8": null,
-        "atLevel12": null
-      },
-      "substats": [
-        "HP%",
-        "ATK%",
-        "DEF%"
-      ],
-      "substatMatch": "perSubstat",
-      "weightMainStatByRank": true,
-      "mainStatRankWeightFactor": 4.5
+      "members": [
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "DEF"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "DEF": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 4.5
+        },
+        {
+          "appearance": {
+            "name": "Protect: % Ring - Across Sets (DEF%)"
+          },
+          "requiredCount": 3,
+          "activation": "anticipateGaps",
+          "countMode": {
+            "perRule": false,
+            "perSet": false,
+            "perFaction": true,
+            "perMainStat": false,
+            "perSlot": true
+          },
+          "ignorePreviousSafeguards_v2": false,
+          "ignoreEquippedInCollection": false,
+          "ignoreEquippedInVault": false,
+          "tuple": {
+            "slots": [
+              "Ring"
+            ],
+            "sets": [],
+            "metaSetNames": [],
+            "ranks": [
+              "5★",
+              "6★"
+            ],
+            "rarities": [
+              "Rare",
+              "Epic",
+              "Legendary",
+              "Mythical"
+            ],
+            "mainStats": [
+              "HP",
+              "ATK"
+            ],
+            "factions": []
+          },
+          "tags": [
+            "accessory",
+            "div1"
+          ],
+          "improvementChanceThreshold": {
+            "atLevel0": 50,
+            "atLevel4": null,
+            "atLevel8": null,
+            "atLevel12": null
+          },
+          "substats": [
+            "HP%",
+            "DEF",
+            "DEF%"
+          ],
+          "substatWeights": {
+            "HP%": 0.02,
+            "DEF": 0.3
+          },
+          "weightMainStatByRank": true,
+          "mainStatRankWeightFactor": 2.0
+        }
+      ]
     },
     {
       "appearance": {

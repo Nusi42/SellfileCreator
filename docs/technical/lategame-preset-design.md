@@ -119,10 +119,11 @@ and substats — names only add role + tier.
 - Never introduce an `acc*` tag (too close to "accuracy") — use `accessory*`. Option ids
   like `acc_rolls_22` are ids, not tags, and keep their spelling for answer
   compatibility.
-- **The preset's only groups are the two utility damage fan-outs; everything else is flat.**
-  Each groups two `Protect: Utility Damage` rules that share filters, slots and `countMode` and
-  differ only in one swapped %-stat weight (ATK% vs DEF%) — the shape point 1 below calls out as
-  worth grouping, since the group caps the union at its own count per bucket. Membership is
+- **The preset's groups are the two utility damage fan-outs and the six `% Ring` stat groups;
+  everything else is flat.** Each utility group joins two `Protect: Utility Damage` rules that
+  share filters, slots and `countMode` and differ only in one swapped %-stat weight (ATK% vs
+  DEF%) — the shape point 1 below calls out as worth grouping, since the group caps the union at
+  its own count per bucket. Membership is
   explicit in the file (a nested `Group` + `members` entry) and never inferred: the 18 separators
   fake a two-level structure — top-level sections (`Speed`, `Accessories`, `Mercurial`, …) plus
   `#`-prefixed sub-sections (`# Rings`, `# Amulets`, `# Banners`) — and `#` prefixes stay a pure
@@ -135,7 +136,39 @@ and substats — names only add role + tier.
   3 best overall**. A [group](app-behavior.md#groups-safeguards-sharing-one-required-count) has
   a single `countMode`, so it cannot express both scopes at once — grouping such a pair would
   silently drop the per-set floor. All 14 accessory pairs and all 7 artifact pairs are kept
-  ungrouped for this reason. **Do not "migrate" them.**
+  ungrouped for this reason. **Do not "migrate" them.** (The `% Ring` stat groups below respect
+  this: each groups rules of ONE scope — a per-set group and an across-sets group per stat.)
+- **Why the `% Ring` rules are grouped per stat.** A ring's main stat is always flat HP, ATK or
+  DEF, and a %-substat of the same stat on a ring with a DIFFERENT main is just as useful (ATK% on
+  an HP ring feeds an attacker). So each stat has one group per scope: the main-stat rule
+  (`Protect: % Ring`, main ATK) plus a fallback member (`Protect: % Ring (ATK%)`, mains HP/DEF)
+  that ranks the same stat. They compete for the group's count, so an HP ring with strong ATK%
+  can displace an ATK ring with weak subs, and the off-main rings no longer get extra places of
+  their own. Three rules make the cross-member comparison fair:
+  1. **Identical substat weights in both members**, each with the flat twin of the stat (ATK
+     0.3, HP 0.35, DEF 0.3 — one flat max roll, 30 / 565 / 30, as a share of the reference
+     base below, in units of the 7% max roll: 0.28 / 0.35 / 0.29, snapped to the 0.05 weight
+     step SFC stores above 0.10). The flat twin cannot roll on its own main, so it
+     is inert in the main-stat member. The other %-stat (HP% on ATK/DEF rings, DEF% on HP rings)
+     is a pure tie-breaker at **0.02**: with its glyph-potential term a heavier weight (0.2 added
+     ≈ 0.33) out-weighs the real stat difference between two rings of one need.
+  2. **The fallback excludes the group's own main**, so a main-stat ring never enters twice.
+  3. **The main stat's worth rides on the rank-bonus difference:** the main-stat member keeps
+     `mainStatRankWeightFactor` 4.5, the fallback uses **2.0**. Inside one member the bonus is a
+     constant per rank, but across members the 2.5-point lead is what credits the main stat: a
+     6★ ring's 265 ATK / 4080 HP / 265 DEF in units of the 7% max roll of the reference base —
+     ATK 2.47, HP 2.56, DEF 2.55 (5★: 2.1 lead vs ≈ 2.1 real). Both members keep a rank bonus,
+     so 6★ still outranks 5★ within each.
+  **Reference base:** the median 6★ level-60 base stat of the matching role (Attack → ATK,
+  Health → HP, Defense → DEF) over all Legendary and Mythical champion types at their top
+  ascension, bosses excluded — ATK 1,531, HP 22,794, DEF 1,487. Faction medians differ far less
+  than champions within a faction, so one value per stat serves every faction. Awakening is
+  left out on purpose: the game's base sheet excludes the awakening bonus and %-gear bonuses
+  multiply only that base. A champion far above the reference values the %-substat more than
+  the score does, one far below values the main more; near the line both rings are within a
+  few points of each other.
+  Known limit: a ring with none of the ranked substats scores 0 and is never protected by the
+  group, even though its main alone can be worth ≈ 2.5 units.
 - **Why the multi-yardstick fan-outs stay ungrouped too** (e.g. entries 37–40, `Protect: Damage -
   Across Sets`: identical filters, one swapped substat weight each). They look like the textbook
   group — four weight tables over one pool — and grouping them was tried and **measured inert**
