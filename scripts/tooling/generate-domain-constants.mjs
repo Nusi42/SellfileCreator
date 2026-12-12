@@ -28,6 +28,7 @@ const artifactType = spec.artifactType
 const statId = spec.statId
 const ore = spec.ore
 const recipeFlagFields = spec.recipeFlagFields
+const safeguardFields = spec.safeguardFields
 const reworkGate = spec.reworkGate
 const legacyRecipeTags = spec.legacyRecipeTags
 const rarityCode = spec.rarityCode
@@ -211,6 +212,8 @@ const tsLines = [
   '// SFC recipe keys for the behaviour-carrying recipe flags; written only when set.',
   `export const SFC_RECIPE_FIELD_IGNORED_BY_SAFEGUARDS = ${asTsStringLiteral(recipeFlagFields.ignoredBySafeguards)}`,
   `export const SFC_RECIPE_FIELD_REWORK_GATE = ${asTsStringLiteral(recipeFlagFields.reworkGate)}`,
+  '// SFC safeguard key (rule and group): per-set counts keyed by set name; written only when non-empty.',
+  `export const SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET = ${asTsStringLiteral(safeguardFields.requiredCountBySet)}`,
   '// ReworkGate values; the key is absent when a recipe does not care about rework state.',
   `export const REWORK_GATE_REWORKED = ${asTsStringLiteral(reworkGate.reworked)}`,
   `export const REWORK_GATE_NOT_REWORKED = ${asTsStringLiteral(reworkGate.notReworked)}`,
@@ -384,6 +387,8 @@ const rustLines = [
   '// SFC recipe keys for the behaviour-carrying recipe flags; written only when set.',
   `pub const SFC_RECIPE_FIELD_IGNORED_BY_SAFEGUARDS: &str = ${asRustStringLiteral(recipeFlagFields.ignoredBySafeguards)};`,
   `pub const SFC_RECIPE_FIELD_REWORK_GATE: &str = ${asRustStringLiteral(recipeFlagFields.reworkGate)};`,
+  '// SFC safeguard key (rule and group): per-set counts keyed by set name; written only when non-empty.',
+  `pub const SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET: &str = ${asRustStringLiteral(safeguardFields.requiredCountBySet)};`,
   '// ReworkGate values; the key is absent when a recipe does not care about rework state.',
   `pub const REWORK_GATE_REWORKED: &str = ${asRustStringLiteral(reworkGate.reworked)};`,
   `pub const REWORK_GATE_NOT_REWORKED: &str = ${asRustStringLiteral(reworkGate.notReworked)};`,

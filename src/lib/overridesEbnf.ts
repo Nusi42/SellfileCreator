@@ -27,6 +27,7 @@ import {
   NOTE_OVERRIDES_MARKER_OPTION_COLUMNS_KEY,
   NOTE_OVERRIDES_QUESTION_KEYWORDS,
   NOTE_OVERRIDES_SETVAL_KEYWORD,
+  NOTE_OVERRIDES_TABLE_ROWS_KEYWORD,
   NOTE_OVERRIDES_TAG_SELECTOR_KEYWORDS,
   SLIDER_PARAM_KEYWORDS,
   SLIDER_TOGGLE_DEFAULT_VALUES,
@@ -105,6 +106,8 @@ const groupKeywords = (type: NoteQuestionGroupType): string[] => (
 // Choice-group keywords (radio + checkbox families) and slider keywords.
 const CHOICE_GROUP_KEYWORDS = [...groupKeywords('single'), ...groupKeywords('multi')]
 const SLIDER_GROUP_KEYWORDS = groupKeywords('slider')
+// Table-column keywords: a table question's columns take slider params.
+const TABLE_GROUP_KEYWORDS = groupKeywords('table')
 
 // Word-form constraint keywords that take a bare token list (needs/setval have
 // their own argument shapes and get dedicated lines).
@@ -188,9 +191,10 @@ metasetName   := ["+" | "-"] /metaset name, case-sensitive; must be unique in th
 
 // ── Recipe-overrides EBNF ─────────────────────────────────────────────────────
 
-const RECIPE_OVERRIDES_EBNF_BASE = `marker        := "<!--" ${quoteTok(NOTE_RECIPE_OVERRIDES_MARKER_KEYWORD)} [markerOptions] [question group+ [fallbackBlock]] "-->"
+const RECIPE_OVERRIDES_EBNF_BASE = `marker        := "<!--" ${quoteTok(NOTE_RECIPE_OVERRIDES_MARKER_KEYWORD)} [markerOptions] [question [rowsLine] group+ [fallbackBlock]] "-->"
 ${MARKER_OPTIONS_LINES}
 ${QUESTION_LINE}
+rowsLine      := ${quoteTok(NOTE_OVERRIDES_TABLE_ROWS_KEYWORD)} string   // table question: comma-separated gear set names, one row each
 group         := (${alt(CHOICE_GROUP_KEYWORDS)})
              string [string] [headerToken {headerToken}] [constraints] "{" (selectorBlock | crossBlock)* [elseBlock] "}"
 headerToken   := "id" "=" token | "*" | "default"
@@ -221,6 +225,10 @@ group         := (${alt(CHOICE_GROUP_KEYWORDS)})
              string [string] [headerToken {headerToken}] [constraints] "{" (selectorBlock | crossBlock)* [elseBlock] "}"
              | (${alt(SLIDER_GROUP_KEYWORDS)}) string [headerToken {headerToken}] [constraints]
                sliderParam {sliderParam} "{" (selectorBlock | crossBlock)+ [elseBlock] "}"
+             | (${alt(TABLE_GROUP_KEYWORDS)}) string [headerToken {headerToken}]
+               sliderParam {sliderParam} "{" (selectorBlock | crossBlock)+ "}"
+               // one table column; each filled cell runs the blocks with $value = the cell
+               // and the cell's row as the set for setcount / group.setcount
 sliderParam   := (${alt(SLIDER_NUMERIC_PARAMS)}) "=" number
              | "marks" "=" markItem ("," markItem)*        // labeled guide ticks
              | "unit" "=" string                           // display-only suffix on the value (e.g. "%")
@@ -240,6 +248,7 @@ term          := "tag" ("=" | ":") token | "tag" ("in" "[" tokenList "]" | "any"
 ${wrapAltRule('sgField', NOTE_SAFEGUARD_OVERRIDES_ASSIGNMENT_FIELDS.map(quoteTok))}
 sgAssignment  := "activation" "=" activationVal
              | "count" "=" countExpr   // $count/$value expand to current slider position
+             | ("setcount" | "group.setcount") "=" countExpr   // count for ONE gear set (0 keeps none); the table cell's row names the set
              | ("ignprev"|"igncoll"|"ignvault"|"perfaction"|"permainstat"|"perslot"|"perset"|"perrule") "=" flexVal
              | "substats" "=" prefixToken ("," prefixToken)*
              | "substatmatch" "=" subMatchVal

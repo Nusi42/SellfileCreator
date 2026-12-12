@@ -15820,7 +15820,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_hp"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -15881,7 +15882,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_hp"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -16088,7 +16090,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_atk"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -16149,7 +16152,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_atk"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -16356,7 +16360,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_def"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -16417,7 +16422,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_ring_def"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -16619,7 +16625,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_debuffer"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -16721,7 +16728,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_debuffer"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -16776,7 +16784,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_bomber"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -16878,7 +16887,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_cdmg"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17046,7 +17056,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_cdmg"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17105,7 +17116,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_amulet_survival"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17231,7 +17243,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_banner_debuffer"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17286,7 +17299,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_banner_debuffer"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17355,7 +17369,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_banner_hp"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17426,7 +17441,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_hp"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -17494,7 +17510,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_hp"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -17764,7 +17781,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_banner_atk"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -17835,7 +17853,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_atk"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -17903,7 +17922,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_atk"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -18173,7 +18193,8 @@
         "factions": []
       },
       "tags": [
-        "accessory"
+        "accessory",
+        "accessory_banner_def"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -18244,7 +18265,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_def"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -18312,7 +18334,8 @@
             "factions": []
           },
           "tags": [
-            "accessory"
+            "accessory",
+            "accessory_banner_def"
           ],
           "improvementChanceThreshold": {
             "atLevel0": 50,
@@ -18637,7 +18660,8 @@
       "tags": [
         "spd",
         "accessory",
-        "div8"
+        "div8",
+        "accessory_banner_spd"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -18744,7 +18768,8 @@
       "tags": [
         "spd",
         "accessory",
-        "div8"
+        "div8",
+        "accessory_banner_spd_accres"
       ],
       "improvementChanceThreshold": {
         "atLevel0": 50,
@@ -19799,8 +19824,44 @@
     "--><br>",
     "<!-- /collapse -->",
     "<!-- collapse -->",
-    "<!-- lang -->Optional 5 — Gear-set scope",
-    "<!-- lang:de -->Optional 5 — Set-Reichweite<!-- /lang -->",
+    "<!-- lang -->Optional 5 — Accessories per set (Safeguards)",
+    "<!-- lang:de -->Optional 5 — Schmuckstücke pro Set (Schutzregeln)<!-- /lang -->",
+    "",
+    "<!-- safeguard-overrides [columns=4]",
+    "  q \"How many of one accessory should each set keep?\\nA number replaces what the preset keeps of that set, for that slot and kind of piece, **per faction**. 0 keeps none. An empty cell (–) leaves it as it is. Rules across all sets do not change.\"",
+    "     \"[[de]]Wie viele von einem Schmuckstück soll jedes Set behalten?\\nEine Zahl ersetzt, was das Preset von diesem Set für diese Art und dieses Teil behält, **pro Fraktion**. 0 behält keines. Eine leere Zelle (–) lässt es, wie es ist. Regeln über alle Sets ändern sich nicht.\" id=q_acc_sets",
+    "  rows \"Swift Parry, Deflection, Protection, Stoneskin, Supersonic, Merciless, Slayer, Feral, Pinpoint, Stonecleaver, Rebirth, Chronophage, Mercurial, Refresh, Cleansing, Bloodshield, Reaction, Revenge\"",
+    "  col \"Rings: HP\"",
+    "     \"[[de]]Ringe: HP\" id=acc_ring_hp min=0 max=9 step=1 { @tag=accessory_ring_hp { setcount=$value group.setcount=$value } }",
+    "  col \"Rings: ATK\"",
+    "     \"[[de]]Ringe: ATK\" id=acc_ring_atk min=0 max=9 step=1 { @tag=accessory_ring_atk { setcount=$value group.setcount=$value } }",
+    "  col \"Rings: DEF\"",
+    "     \"[[de]]Ringe: DEF\" id=acc_ring_def min=0 max=9 step=1 { @tag=accessory_ring_def { setcount=$value group.setcount=$value } }",
+    "  col \"Amulets: Debuffer\"",
+    "     \"[[de]]Amulette: Debuffer\" id=acc_amulet_debuffer min=0 max=9 step=1 { @tag=accessory_amulet_debuffer { setcount=$value group.setcount=$value } }",
+    "  col \"Amulets: Bomber\"",
+    "     \"[[de]]Amulette: Bomber\" id=acc_amulet_bomber min=0 max=9 step=1 { @tag=accessory_amulet_bomber { setcount=$value group.setcount=$value } }",
+    "  col \"Amulets: CDMG\"",
+    "     \"[[de]]Amulette: CDMG\" id=acc_amulet_cdmg min=0 max=9 step=1 { @tag=accessory_amulet_cdmg { setcount=$value group.setcount=$value } }",
+    "  col \"Amulets: Survival\"",
+    "     \"[[de]]Amulette: Überleben\" id=acc_amulet_survival min=0 max=9 step=1 { @tag=accessory_amulet_survival { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: HP\"",
+    "     \"[[de]]Banner: HP\" id=acc_banner_hp min=0 max=9 step=1 { @tag=accessory_banner_hp { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: ATK\"",
+    "     \"[[de]]Banner: ATK\" id=acc_banner_atk min=0 max=9 step=1 { @tag=accessory_banner_atk { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: DEF\"",
+    "     \"[[de]]Banner: DEF\" id=acc_banner_def min=0 max=9 step=1 { @tag=accessory_banner_def { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: Debuffer\"",
+    "     \"[[de]]Banner: Debuffer\" id=acc_banner_debuffer min=0 max=9 step=1 { @tag=accessory_banner_debuffer { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: SPD\"",
+    "     \"[[de]]Banner: SPD\" id=acc_banner_spd min=0 max=9 step=1 { @tag=accessory_banner_spd { setcount=$value group.setcount=$value } }",
+    "  col \"Banners: SPD (ACC/RES)\"",
+    "     \"[[de]]Banner: SPD (ACC/RES)\" id=acc_banner_spd_accres min=0 max=9 step=1 { @tag=accessory_banner_spd_accres { setcount=$value group.setcount=$value } }",
+    "-->",
+    "<!-- /collapse -->",
+    "<!-- collapse -->",
+    "<!-- lang -->Optional 6 — Gear-set scope",
+    "<!-- lang:de -->Optional 6 — Set-Reichweite<!-- /lang -->",
     "",
     "<!-- lang -->Some questions above apply only to certain gear sets. Here you can widen or narrow which sets they look at.",
     "<!-- lang:de -->Manche Fragen oben gelten nur für bestimmte Ausrüstungssets. Hier kannst du erweitern oder einschränken, welche Sets sie betrachten.<!-- /lang -->",

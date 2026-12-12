@@ -52,6 +52,7 @@ import {
   safeguardGroupSettingsEqual,
   cloneSafeguardGroupSettings,
   clampSafeguardRequiredCount,
+  clampSafeguardSetCount,
 } from './safeguards'
 // Run resolution comes from the group SSOT (a memoized facade over the wasm resolver the
 // engine itself uses) — this module never re-derives what "adjacent AND same id" means.
@@ -97,6 +98,7 @@ import {
   formatOverridesMutateList,
   formatOverridesStatKeyList,
   formatOverridesStatKeyMutateList,
+  isSliderLikeGroupType,
 } from './noteOverridesParser'
 
 // Backward-compatible alias for external callers.
@@ -150,6 +152,8 @@ export const NOTE_SAFEGUARD_OVERRIDES_IMPROVEMENT_CHANCE_KW_VALS = [
 /** Field names valid on the left-hand side of `@selector { … }` blocks. */
 export const NOTE_SAFEGUARD_OVERRIDES_ASSIGNMENT_FIELDS = [
   'activation', 'count',
+  // setcount = <expr> — the count for ONE set, the set named by the table cell resolving it.
+  'setcount',
   'ignprev', 'igncoll', 'ignvault',
   'perfaction', 'permainstat', 'perslot', 'perset', 'perrule',
   'substats', 'substatmatch',
@@ -179,12 +183,21 @@ export const NOTE_SAFEGUARD_OVERRIDES_ASSIGNMENT_FIELDS = [
  */
 export const NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_SUFFIXES: Record<string, keyof SafeguardRuleCountMode | null> = {
   count: null,
+  // group.setcount — the group's room for ONE set (see `setcount`); a count, so null like `count`.
+  setcount: null,
   perfaction: 'perFaction',
   permainstat: 'perMainStat',
   perslot: 'perSlot',
   perset: 'perSet',
   perrule: 'perRule',
 }
+
+/**
+ * The `setcount` field (and the `group.setcount` suffix). Its set is not written in the DSL: a
+ * table question resolves the op once per answered cell and supplies that cell's row set, so the
+ * same `setcount=$value` serves every row. Resolved anywhere else it has no set and is dropped.
+ */
+export const SAFEGUARD_SET_COUNT_FIELD = 'setcount'
 
 /** The bare `group` grammar token — the family's base field, as `weight` is for `weight.<stat>`. */
 export const SAFEGUARD_GROUP_FIELD_BASE = 'group'
@@ -204,6 +217,9 @@ export type SafeguardOverridesOperation =
   // count: null means "use the enclosing slider's current value ($count / $value).
   // ast: if present, a full arithmetic expression to evaluate at resolve time.
   | { kind: 'count'; value: number | null; ast?: NoteCountAstNode }
+  // setcount: the count for one set (0 = keep none of it). `set` is null until a table cell
+  // resolves the op and names its row set; value/ast follow the count grammar above.
+  | { kind: 'setCount'; set: ArtifactSetId | null; value: number | null; ast?: NoteCountAstNode }
   | { kind: 'ignPrev'; value: boolean }
   | { kind: 'ignEquippedCollection'; value: boolean }
   | { kind: 'ignEquippedVault'; value: boolean }
@@ -240,6 +256,8 @@ export type SafeguardOverridesOperation =
   // group.count: what the group KEEPS per merged bucket, as opposed to `count`, which sizes
   // what this member FEEDS it. Shares the count grammar, so null/ast carry the same meaning.
   | { kind: 'groupCount'; value: number | null; ast?: NoteCountAstNode }
+  // group.setcount: the group's room for one set — `setcount`'s twin, as group.count is count's.
+  | { kind: 'groupSetCount'; set: ArtifactSetId | null; value: number | null; ast?: NoteCountAstNode }
   // group.per*: one bucket-defining chip of the group's own countMode.
   | { kind: 'groupCountMode'; chip: keyof SafeguardRuleCountMode; value: boolean }
 
@@ -252,6 +270,7 @@ export type SafeguardOverridesOperation =
 export const SAFEGUARD_OVERRIDES_OP_FIELD: Record<SafeguardOverridesOperation['kind'], string> = {
   activation: 'activation',
   count: 'count',
+  setCount: SAFEGUARD_SET_COUNT_FIELD,
   ignPrev: 'ignprev',
   // Use the real DSL surface tokens (the parser accepts igncoll/ignvault, rank/rarity/faction),
   // not the internal op-kind spellings — otherwise the tooltip reconstructs invalid DSL and the
@@ -277,6 +296,7 @@ export const SAFEGUARD_OVERRIDES_OP_FIELD: Record<SafeguardOverridesOperation['k
   // belong to". The full dotted token (which varies per op) comes from
   // safeguardOverridesOpFieldToken() below.
   groupCount: SAFEGUARD_GROUP_FIELD_BASE,
+  groupSetCount: SAFEGUARD_GROUP_FIELD_BASE,
   groupCountMode: SAFEGUARD_GROUP_FIELD_BASE,
 }
 
@@ -296,6 +316,7 @@ export const safeguardOverridesOpFieldToken = (op: SafeguardOverridesOperation):
   // Both `group.*` kinds carry the family's BASE token in the map above, so each completes its
   // own dotted suffix here — `group` alone is a prefix the parser would not recognize.
   if (op.kind === 'groupCount') return `${NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_PREFIX}count`
+  if (op.kind === 'groupSetCount') return `${NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_PREFIX}${SAFEGUARD_SET_COUNT_FIELD}`
   if (op.kind === 'groupCountMode') {
     const suffix = GROUP_CHIP_SUFFIX.get(op.chip)
     // Every chip in SafeguardRuleCountMode must have a DSL spelling; without one the emitted
@@ -327,6 +348,7 @@ export function formatSafeguardOverridesOpValue(op: SafeguardOverridesOperation)
     // Activation/substat-match enum values are already display strings (Off, 1-4, persubstat).
     case 'activation': return String(op.value)
     case 'count': return op.value != null ? String(op.value) : '$count'
+    case 'setCount': return op.value != null ? String(op.value) : '$value'
     case 'ignPrev':
     case 'ignEquippedCollection':
     case 'ignEquippedVault':
@@ -367,6 +389,7 @@ export function formatSafeguardOverridesOpValue(op: SafeguardOverridesOperation)
     // number or `$count`, a chip as `true`/`false` exactly like the rule's own `per*` ops. (The
     // serializer emits the canonical `on`/`off` DSL instead; this formatter feeds the tooltip.)
     case 'groupCount': return op.value != null ? String(op.value) : '$count'
+    case 'groupSetCount': return op.value != null ? String(op.value) : '$value'
     case 'groupCountMode': return String(op.value)
   }
 }
@@ -485,20 +508,28 @@ const sortDedupNumeric = <T extends number>(arr: T[]): T[] =>
  */
 const pushCountOperation = (
   operations: SafeguardOverridesOperation[],
-  kind: 'count' | 'groupCount',
+  kind: 'count' | 'groupCount' | 'setCount' | 'groupSetCount',
   cursor: TokenCursor,
 ): void => {
   const ast = parseCountExpression(cursor)
   if (ast === null) return
+  // The per-set kinds carry the set a table cell fills in later, and allow 0 ("keep none").
+  const perSet = kind === 'setCount' || kind === 'groupSetCount'
+  const push = (value: number | null, expr?: NoteCountAstNode): void => {
+    const exprField = expr ? { ast: expr } : {}
+    operations.push(perSet
+      ? { kind, set: null, value, ...exprField }
+      : { kind, value, ...exprField })
+  }
   if (ast.kind === 'literal') {
-    // Plain numeric literal: round at parse time and clamp to the count minimum.
-    operations.push({ kind, value: Math.max(NOTE_SAFEGUARD_OVERRIDES_COUNT_MIN, Math.round(ast.value)) })
+    // Plain numeric literal: round and clamp at parse time, each kind to its own bounds.
+    push(perSet ? clampSafeguardSetCount(Math.round(ast.value)) : Math.max(NOTE_SAFEGUARD_OVERRIDES_COUNT_MIN, Math.round(ast.value)))
   } else if (ast.kind === 'ref' && ast.sliderId === null) {
     // Bare $count / $value self-reference: legacy null form.
-    operations.push({ kind, value: null })
+    push(null)
   } else {
     // Complex expression or cross-slider ref: store the AST for resolve-time eval.
-    operations.push({ kind, value: null, ast })
+    push(null, ast)
   }
 }
 
@@ -544,6 +575,10 @@ const parseOperations = (
       pushCountOperation(operations, 'count', cursor)
       continue
     }
+    if (field === SAFEGUARD_SET_COUNT_FIELD) {
+      pushCountOperation(operations, 'setCount', cursor)
+      continue
+    }
 
     // ── group.<setting> = … ───────────────────────────────────────────────────
     // Intercepted before the generic value path so `group.count` reaches the same
@@ -558,8 +593,8 @@ const parseOperations = (
       }
       const chip = NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_SUFFIXES[suffix]
       if (chip == null) {
-        // group.count — the member's own `count` grammar, applied to the group.
-        pushCountOperation(operations, 'groupCount', cursor)
+        // group.count / group.setcount — the member's own count grammar, applied to the group.
+        pushCountOperation(operations, suffix === SAFEGUARD_SET_COUNT_FIELD ? 'groupSetCount' : 'groupCount', cursor)
         continue
       }
       // group.per* — one bucket chip; same boolean vocabulary as the member's own chips.
@@ -918,16 +953,63 @@ export type NoteSafeguardOverridesAnswers = Record<string, string[]>
  */
 export const buildSafeguardAnswerParts = (
   answer: readonly string[],
-): { optionIds: string[]; sliderValue: string | null } => {
+): { optionIds: string[]; sliderValue: string | null; tableCells: string[] } => {
   const isSliderValue = (v: string): boolean =>
     v === SLIDER_TOGGLE_OFF || Number.isFinite(Number.parseFloat(v))
   const optionIds: string[] = []
+  const tableCells: string[] = []
   let sliderValue: string | null = null
   for (const v of answer) {
-    if (isSliderValue(v)) sliderValue = v
+    // Table cells first: their option-id prefix never parses as a number, but they are no ids.
+    if (parseTableCellAnswer(v)) tableCells.push(v)
+    else if (isSliderValue(v)) sliderValue = v
     else optionIds.push(v)
   }
-  return { optionIds, sliderValue }
+  return { optionIds, sliderValue, tableCells }
+}
+
+/** The inverse of buildSafeguardAnswerParts: option ids, then table cells, then the slider value. */
+export const composeSafeguardAnswer = (parts: {
+  optionIds: readonly string[]
+  tableCells: readonly string[]
+  sliderValue: string | null
+}): string[] => [...parts.optionIds, ...parts.tableCells, ...(parts.sliderValue != null ? [parts.sliderValue] : [])]
+
+/**
+ * A question's answer with one table cell changed: the cell for `optionId`/`row` is replaced, or
+ * removed when `value` is null (an emptied cell). Everything else in the answer is kept as is.
+ */
+export const withTableCellAnswer = (
+  answer: readonly string[],
+  optionId: string,
+  row: string,
+  value: number | null,
+): string[] => {
+  const kept = answer.filter((raw) => {
+    const cell = parseTableCellAnswer(raw)
+    return !cell || cell.optionId !== optionId || cell.row !== row
+  })
+  return value === null ? kept : [...kept, formatTableCellAnswer({ optionId, row, value })]
+}
+
+/** One filled cell of a table question: its column option, its row and its number. */
+export type TableCellAnswer = { optionId: string; row: string; value: number }
+
+/**
+ * A table cell's stored form, `<column option id>@<row>=<number>`, kept in the question's answer
+ * array beside any option ids and slider value. An empty cell stores nothing, so a table nobody
+ * filled in stores nothing at all.
+ */
+export const formatTableCellAnswer = (cell: TableCellAnswer): string => `${cell.optionId}@${cell.row}=${cell.value}`
+
+// The id may hold anything but the separators; the row anything but `@`/`=`.
+const TABLE_CELL_ANSWER_REGEX = /^(.+)@([^@=]+)=(-?\d+(?:\.\d+)?)$/
+
+/** Parse a stored table cell; null for anything else (option ids, slider values). */
+export const parseTableCellAnswer = (raw: string): TableCellAnswer | null => {
+  const match = TABLE_CELL_ANSWER_REGEX.exec(raw)
+  if (!match) return null
+  return { optionId: match[1]!, row: match[2]!, value: Number(match[3]) }
 }
 
 /**
@@ -941,6 +1023,8 @@ export const safeguardAnswerMatchesDefault = (
 ): boolean => {
   const def = buildSafeguardAnswerParts(question.defaultAnswer)
   const cand = buildSafeguardAnswerParts(candidate)
+  // A table's default is empty, so any filled cell is a real answer.
+  if (cand.tableCells.length > 0) return false
   // Option-id sets must match exactly (order-independent).
   const defIds = new Set(def.optionIds)
   const candIds = new Set(cand.optionIds)
@@ -1028,6 +1112,8 @@ export type SafeguardNoteQuestionDefinition = {
   optionColumns: number
   groups: SafeguardNoteQuestionGroup[]
   options: SafeguardNoteQuestionOption[]
+  // Row names of a table question (`rows "…"`), in order; empty for every other question.
+  tableRows: string[]
   fallback: { blocks: SafeguardOverridesSelectorBlock[]; recipeBlocks: RecipeOverridesSelectorBlock[] } | null
   defaultAnswer: string[]
   answer: string[]
@@ -1334,8 +1420,8 @@ const buildResolvedQuestion = (
     // Spread the source span only when present (exactOptionalPropertyTypes).
     if (option.sourceFrom != null) result.sourceFrom = option.sourceFrom
     if (option.sourceTo != null) result.sourceTo = option.sourceTo
-    // Propagate slider params for slider group options.
-    if (option.groupType === 'slider' && option.sliderParams) {
+    // Propagate slider params for slider group options (a table column reads min/max/step).
+    if (isSliderLikeGroupType(option.groupType) && option.sliderParams) {
       result.sliderMin     = option.sliderParams.min
       result.sliderMax     = option.sliderParams.max
       result.sliderStep    = option.sliderParams.step
@@ -1369,6 +1455,8 @@ const buildResolvedQuestion = (
       group.options.forEach((opt) => { if (opt.isDefault) defaultAnswer.push(opt.id) })
       return
     }
+    // A table starts empty: an empty cell leaves the rules as they are.
+    if (group.type === 'table') return
     // Slider: default answer is the numeric default value as a string, not the option id.
     // A toggle defaulting to off seeds the off sentinel instead (the else block applies).
     const sliderOpt = group.options[0]
@@ -1383,18 +1471,18 @@ const buildResolvedQuestion = (
   // Migrate legacy IDs (legacy IDs = current IDs for now; kept for future proofing).
   const migratedAnswer = Array.isArray(storedAnswer) ? storedAnswer : undefined
   // Apply the stored answer or fall back to defaults.
-  const answer = resolveAnswer({ groups, options, defaultAnswer }, migratedAnswer)
+  const answer = resolveAnswer({ groups, options, defaultAnswer, tableRows: question.tableRows }, migratedAnswer)
   const fallback = question.fallback
     ? { blocks: question.fallback.blocks, recipeBlocks: question.fallback.crossBlocks as RecipeOverridesSelectorBlock[] }
     : null
-  return { id, index, prompt: localizeDslDisplay(question.prompt, lang), layoutColumns: question.layoutColumns, optionColumns: question.optionColumns, groups, options, fallback, defaultAnswer, answer }
+  return { id, index, prompt: localizeDslDisplay(question.prompt, lang), layoutColumns: question.layoutColumns, optionColumns: question.optionColumns, groups, options, tableRows: question.tableRows, fallback, defaultAnswer, answer }
 }
 
 // Resolve stored or default answers against the current option set.
 // Slider answers (raw numeric strings) are preserved separately from option-id answers
 // so the constraint engine can safely operate on the id-based portion only.
 const resolveAnswer = (
-  question: Pick<SafeguardNoteQuestionDefinition, 'groups' | 'options' | 'defaultAnswer'>,
+  question: Pick<SafeguardNoteQuestionDefinition, 'groups' | 'options' | 'defaultAnswer' | 'tableRows'>,
   stored: string[] | undefined,
 ): string[] => {
   const allowed = new Set(question.options.map((o) => o.id))
@@ -1421,6 +1509,19 @@ const resolveAnswer = (
       // No usable stored value — fall back to the toggle-aware default answer.
       const defVal = question.defaultAnswer.find(accept)
       sliderAnswers.push(defVal ?? String(sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1))
+      return
+    }
+    if (group.type === 'table') {
+      // Keep the stored cells that still name one of this table's columns and rows, each
+      // clamped to its column's range; a cell whose column or row is gone is dropped.
+      const rows = new Set(question.tableRows)
+      for (const raw of hasStored ? stored : []) {
+        const cell = parseTableCellAnswer(raw)
+        const column = cell ? group.options.find((o) => o.id === cell.optionId) : undefined
+        if (!cell || !column || !rows.has(cell.row)) continue
+        const value = Math.min(column.sliderMax ?? cell.value, Math.max(column.sliderMin ?? cell.value, cell.value))
+        sliderAnswers.push(formatTableCellAnswer({ ...cell, value }))
+      }
       return
     }
     // multi group
@@ -1486,6 +1587,7 @@ export const parseNoteSafeguardOverrides = (
           id: `spacer-safeguard-${markerIndex}`,
           index: markerIndex,
           prompt: '',
+          tableRows: [],
           layoutColumns: spacerColumns,
           // Spacers have no options, so no option-grid column count.
           optionColumns: NOTE_OVERRIDES_OPTION_COLUMNS_DEFAULT,
@@ -1566,7 +1668,7 @@ export const buildSafeguardOptionTokenMap = (
   const map = new Map<string, CrossDomainOptionTarget>()
   for (const question of questions) {
     for (const option of question.options) {
-      if (option.groupType === 'slider') continue
+      if (isSliderLikeGroupType(option.groupType)) continue
       const token = option.token
       // A bare 1-based index is the implicit (question-local) token — never cross-domain.
       if (!token || /^\d+$/.test(token)) continue
@@ -1671,6 +1773,37 @@ const resolveRecipeOpAst = (
 }
 
 /**
+ * Resolve one operation against a slider position (or a table cell's number): `$count`/`$value`
+ * and arithmetic count expressions become literals, a dynamic improvement chance becomes a flat
+ * threshold, and the per-set kinds take `set` — the cell's row set, or null outside a table, which
+ * leaves them nothing to write. Shared by sliders and table cells so the two never resolve apart.
+ */
+const resolveSafeguardOpAtValue = (
+  op: SafeguardOverridesOperation,
+  value: number,
+  sliderValueByToken: ReadonlyMap<string, number>,
+  set: ArtifactSetId | null,
+): SafeguardOverridesOperation => {
+  // Evaluate the AST if present, otherwise use the raw position (bare $count / $value).
+  const evaluate = (ast: NoteCountAstNode | undefined): number => (ast ? evalCountAst(ast, value, sliderValueByToken) : value)
+  // `group.count` shares the count grammar, so it resolves identically — only the kind differs.
+  // The resolved op carries no ast: the expression has been evaluated to a literal.
+  if ((op.kind === 'count' || op.kind === 'groupCount') && op.value === null) {
+    return { kind: op.kind, value: clampNoteSafeguardOverridesCount(evaluate(op.ast)) }
+  }
+  // Per-set counts allow 0; a literal keeps its value but still needs the cell's set.
+  if (op.kind === 'setCount' || op.kind === 'groupSetCount') {
+    return { kind: op.kind, set, value: op.value ?? clampSafeguardSetCount(Math.round(evaluate(op.ast))) }
+  }
+  // Resolve dynamic improvchance=$value into a flat per-level threshold (0–100, one decimal).
+  if (op.kind === 'improvementChance' && op.dynamic) {
+    const pct = Math.round(Math.max(0, Math.min(100, value)) * 10) / 10
+    return { kind: 'improvementChance', value: { atLevel0: pct, atLevel4: null, atLevel8: null, atLevel12: null } }
+  }
+  return op
+}
+
+/**
  * Resolve active selector blocks from the current note + answers, producing
  * an ordered list of instructions to pass to applySafeguardOverrides.
  */
@@ -1704,6 +1837,24 @@ export const resolveNoteSafeguardOverridesTags = (
     const selected = new Set(question.answer)
     // Emit blocks from selected options; slider options are always active (their answer is numeric).
     for (const option of question.options) {
+      // A table column resolves its blocks once per filled cell: `$value` is the cell's number
+      // and per-set ops take the cell's row as their set. An empty cell contributes nothing.
+      if (option.groupType === 'table') {
+        for (const raw of buildSafeguardAnswerParts(question.answer).tableCells) {
+          const cell = parseTableCellAnswer(raw)
+          if (!cell || cell.optionId !== option.id) continue
+          const set = findArtifactSetIdByName(cell.row)
+          for (const block of option.blocks) {
+            const resolvedOps = block.operations.map((op) => resolveSafeguardOpAtValue(op, cell.value, sliderValueByToken, set))
+            if (resolvedOps.length > 0) instructions.push({ selector: block.selector, operations: resolvedOps })
+          }
+          for (const block of option.recipeBlocks) {
+            const resolvedOps = block.operations.map((op) => resolveRecipeOpAst(op, cell.value, sliderValueByToken))
+            if (resolvedOps.length > 0) recipeInstructions.push({ selector: block.selector, operations: resolvedOps })
+          }
+        }
+        continue
+      }
       // Unselected non-slider option: emit its per-option `else` blocks instead.
       if (option.groupType !== 'slider' && !selected.has(option.id)) {
         for (const block of option.fallbackBlocks) instructions.push(block)
@@ -1729,27 +1880,9 @@ export const resolveNoteSafeguardOverridesTags = (
         const sliderValue = Number.parseFloat(rawAnswer ?? '')
         const defaultValue = option.sliderDefault ?? 1
         const resolvedValue = Number.isFinite(sliderValue) ? sliderValue : defaultValue
-        // Flat improvement-chance threshold (0–100, one decimal) from the slider position.
-        const improvPct = Math.round(Math.max(0, Math.min(100, resolvedValue)) * 10) / 10
         for (const block of option.blocks) {
-          const resolvedOps = block.operations.map((op) => {
-            // Resolve null-valued count ops: evaluate the AST if present, otherwise use
-            // the raw slider position (legacy $count / $value bare reference). `group.count`
-            // shares the count grammar, so it resolves identically — only the op kind differs.
-            if ((op.kind === 'count' || op.kind === 'groupCount') && op.value === null) {
-              const rawResult = op.ast
-                ? evalCountAst(op.ast, resolvedValue, sliderValueByToken)
-                : resolvedValue
-              // Emit a resolved count op with no ast — the expression has been evaluated to a literal.
-              return { kind: op.kind, value: clampNoteSafeguardOverridesCount(rawResult) }
-            }
-            // Resolve dynamic improvchance=$value into a flat per-level threshold.
-            if (op.kind === 'improvementChance' && op.dynamic) {
-              return { kind: 'improvementChance' as const,
-                value: { atLevel0: improvPct, atLevel4: null, atLevel8: null, atLevel12: null } }
-            }
-            return op
-          })
+          // A slider has no row, so per-set ops resolve without a set (and write nothing).
+          const resolvedOps = block.operations.map((op) => resolveSafeguardOpAtValue(op, resolvedValue, sliderValueByToken, null))
           if (resolvedOps.length > 0) instructions.push({ selector: block.selector, operations: resolvedOps })
         }
         // Resolve $count / $value in numeric recipe cross-blocks using the same slider value.
@@ -1837,6 +1970,12 @@ export const applySafeguardOverrides = (
           case 'count':
             // null values are resolved before reaching here (in resolveNoteSafeguardOverridesTags).
             if (op.value !== null) clone.requiredCount = Math.max(NOTE_SAFEGUARD_OVERRIDES_COUNT_MIN, op.value)
+            break
+          case 'setCount':
+            // Only a table cell names the set; an op resolved anywhere else has none to write.
+            if (op.set !== null && op.value !== null) {
+              clone.requiredCountBySet = { ...clone.requiredCountBySet, [op.set]: clampSafeguardSetCount(op.value) }
+            }
             break
           case 'ignPrev':
             clone.ignorePreviousSafeguards = op.value
@@ -1963,6 +2102,13 @@ export const applySafeguardOverrides = (
             const pending = pendingGroupFor(index)
             // null values are resolved before reaching here (in resolveNoteSafeguardOverridesTags).
             if (pending && op.value !== null) pending.requiredCount = clampSafeguardRequiredCount(op.value)
+            break
+          }
+          case 'groupSetCount': {
+            const pending = pendingGroupFor(index)
+            if (pending && op.set !== null && op.value !== null) {
+              pending.requiredCountBySet = { ...pending.requiredCountBySet, [op.set]: clampSafeguardSetCount(op.value) }
+            }
             break
           }
           case 'groupCountMode': {

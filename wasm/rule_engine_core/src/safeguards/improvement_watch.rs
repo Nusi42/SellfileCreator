@@ -1066,6 +1066,7 @@ mod improvement_watch_tests {
             tags: None,
             // Test rules are flat, in no group.
             group: None,
+            required_count_by_set: None,
         }
     }
 

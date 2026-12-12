@@ -32,6 +32,8 @@ import {
   NOTE_OVERRIDES_CROSS_KEYWORDS,
   NOTE_OVERRIDES_MARKER_COLUMNS_KEY,
   NOTE_OVERRIDES_MARKER_OPTION_COLUMNS_KEY,
+  NOTE_OVERRIDES_TABLE_ROWS_KEYWORD,
+  isSliderLikeGroupType,
 } from './noteOverridesParser'
 import {
   type RecipeOverridesOperation,
@@ -392,6 +394,8 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
   switch (op.kind) {
     case 'activation': return `${field}=${ACTIVATION_DSL[op.value]}`
     case 'count': return emitNumericOrExpr(field, op.value, op.ast)
+    // The set is never written: a table cell supplies it when the op resolves.
+    case 'setCount': return emitNumericOrExpr(field, op.value, op.ast)
     case 'ignPrev':
     case 'ignEquippedCollection':
     case 'ignEquippedVault':
@@ -457,6 +461,8 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
     // group.* mirrors the emitters of its ungrouped twin — the dotted field carries the
     // distinction, so the value spelling stays identical and re-parses to the same op.
     case 'groupCount': return emitNumericOrExpr(field, op.value, op.ast)
+    // The set is never written: a table cell supplies it when the op resolves.
+    case 'groupSetCount': return emitNumericOrExpr(field, op.value, op.ast)
     case 'groupCountMode': return `${field}=${op.value ? 'on' : 'off'}`
   }
 }
@@ -585,6 +591,7 @@ const GROUP_TYPE_KEYWORD: Record<NoteQuestionGroupType, string> = {
   single: 'rb',
   multi: 'cb',
   slider: 'slider',
+  table: 'col',
 }
 
 // Emit one option: keyword + label/detail strings, header tokens, inline body.
@@ -600,7 +607,7 @@ const emitOption = (b: DslLineBuilder, domain: OverridesDomain, option: DraftOpt
   // Each keyword list terminates at the next directive per readTokenList's stop set.
   if (option.isDefault) b.token('*')
   if (option.explicitId) b.token(`id=${option.explicitId}`)
-  if (option.groupType === 'slider') {
+  if (isSliderLikeGroupType(option.groupType)) {
     if (option.sliderParams) emitSliderParams(b, option.sliderParams)
   } else {
     if (option.onlyTokens.length > 0) b.token(`^${option.onlyTokens.join(' ')}`)
@@ -644,6 +651,11 @@ export function serializeOverridesBlock(draft: OverridesBlockDraft): string {
   // matching the parser's consume order so a re-parse recovers the same id. Omitted when the
   // id is derived from content, so notes that never pinned an id stay byte-identical.
   if (draft.explicitId) b.token(`id=${draft.explicitId}`)
+  // A table question's rows ride their own line before the columns (the parser reads it there).
+  if (draft.tableRows.length > 0) {
+    b.open(`  ${NOTE_OVERRIDES_TABLE_ROWS_KEYWORD}`)
+    b.token(quote(draft.tableRows.join(', ')))
+  }
   for (const option of draft.options) emitOption(b, draft.domain, option)
   if (draft.fallback) {
     // Question-level fallback (applies when no group has selections).

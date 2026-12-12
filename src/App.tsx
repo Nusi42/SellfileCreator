@@ -193,6 +193,8 @@ import {
 import { isGearInspectorSyntheticSortKey, sortGearInspectorRows, GEAR_INSPECTOR_SORT_KEY_SAFEGUARD_IMPROVEMENT_CHANCE } from './lib/gearInspectorSort'
 import { buildGearInspectorRuleTemplateRecipe } from './lib/gearInspectorRuleTemplates'
 import { buildGearInspectorOutcomeSummary, buildGearInspectorOutcomeSummaryPair } from './lib/gearInspectorOutcomeSummary'
+import { isMatchKeptBySafeguard } from './lib/gearInspectorVerdict'
+import type { SafeguardKeptPiece } from './lib/safeguardSetTable'
 import { writeAccountStatsSnapshot } from './lib/accountSummaries'
 import { setGearInspectorSubstatSortState, useGearInspectorSubstatSortPreferences } from './state/gearInspectorSubstatSortPreferences'
 import { mergeSortState, subtractSortState, reapplySortScalars, sortStateContains, sortStateHasContribution } from './lib/gearInspectorSortMerge'
@@ -6158,6 +6160,17 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
     }
     return sortGearInspectorRows(rows)
   }, [builderMode, gearInspectorRecipeFilterMode, safeguardSelectedRuleItemKeySet, safeguardAnyMatchItemKeySet, gearInspectorRecipeFilterSelectedSet, gearEntriesAfterRulesFilter])
+  // Pieces a safeguard keeps, by deciding rule (0-based) and set — what a note's table counts in its
+  // Kept row and column. Null until gear is loaded, so the table can say so instead of showing 0s.
+  const safeguardKeptPieces = useMemo<SafeguardKeptPiece[] | null>(() => {
+    if (gearInspectorPreviewRows.length === 0) return null
+    return gearInspectorPreviewRows.flatMap((row) => {
+      const ordinal = row.match?.safeguardRuleOrdinal
+      return isMatchKeptBySafeguard(row.match) && typeof ordinal === 'number'
+        ? [{ ruleIndex: ordinal - 1, set: row.artifact.set }]
+        : []
+    })
+  }, [gearInspectorPreviewRows])
   // Summarize Gear Inspector outcomes — single pass over all rows, split by scoped visibility.
   // Placed after gearEntriesForTable so the scoped half has a defined dep.
   const { scoped: gearInspectorOutcomeSummaryForPreview, total: gearInspectorOutcomeSummary } = useMemo(() => {
@@ -10538,6 +10551,8 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
           recipes={recipeOverridesRecipesForRules}
           metasets={metasets}
           safeguardRules={safeguardRules}
+          effectiveSafeguardRules={effectiveSafeguardRules}
+          safeguardKeptPieces={safeguardKeptPieces}
           useStatButtonColors={colorStatTextsOn}
           substatColors={substatColors}
           gearSummary={gearInspectorOutcomeSummary}

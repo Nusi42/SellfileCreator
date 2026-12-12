@@ -18,7 +18,7 @@ import {
 import AddIcon from '@mui/icons-material/Add'
 import { useI18n } from '../../lib/i18n'
 import type { NoteQuestionGroupType } from '../../lib/noteOverridesParser'
-import { normalizeQuestionToken } from '../../lib/noteOverridesParser'
+import { normalizeQuestionToken, parseTableRows } from '../../lib/noteOverridesParser'
 import type { DraftOption, OverridesBlockDraft, OverridesDomain } from '../../lib/overridesDraftTypes'
 import {
   createDraftOption,
@@ -29,7 +29,7 @@ import {
 } from '../../lib/overridesDraft'
 import { collectOverridesTagSuggestions } from '../../lib/overridesEditorModel'
 import { serializeOverridesBlock } from '../../lib/overridesSerializer'
-import { OptionEditorCard } from './OptionEditorCard'
+import { OptionEditorCard, overridesKindOptions } from './OptionEditorCard'
 import { LocalizedStringField } from './LocalizedStringField'
 import { MONO_INPUT_SX } from './editorStyles'
 import type { Metaset } from '../../lib/metasets'
@@ -258,12 +258,26 @@ function EditorContent({ request, noteText, safeguardRuleTags, metasets, substat
                 />
               </Tooltip>
             </Box>
+            {/* Table rows: the gear sets a table question lists, one row each. Shown once the
+                block has a table column; committed on blur so a typed comma is not eaten. */}
+            {draft.options.some((option) => option.groupType === 'table') && (
+              <Tooltip title={t('noteOverridesEditorTableRowsHelper')}>
+                <TextField
+                  label={t('noteOverridesEditorTableRowsField')}
+                  defaultValue={draft.tableRows.join(', ')}
+                  onBlur={(event) => update({ ...draft, tableRows: parseTableRows(event.target.value) })}
+                  size="small"
+                  fullWidth
+                  slotProps={{ htmlInput: { 'data-testid': 'overrides-editor-table-rows' } }}
+                />
+              </Tooltip>
+            )}
             {/* Options list with add menu (one accordion expanded at a time). */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
               <Typography variant="subtitle2" sx={{ flex: 1 }}>{t('noteOverridesEditorOptionsHeader')}</Typography>
-              {(['single', 'multi', 'slider'] as const).map((kind) => (
-                <Button key={kind} size="small" variant="outlined" startIcon={<AddIcon fontSize="small" />} onClick={() => addOption(kind)} data-testid={`overrides-editor-add-${kind}`}>
-                  {t(kind === 'single' ? 'noteOverridesEditorKindRadio' : kind === 'multi' ? 'noteOverridesEditorKindCheckbox' : 'noteOverridesEditorKindSlider')}
+              {overridesKindOptions(draft.domain).map((kind) => (
+                <Button key={kind.type} size="small" variant="outlined" startIcon={<AddIcon fontSize="small" />} onClick={() => addOption(kind.type)} data-testid={`overrides-editor-add-${kind.type}`}>
+                  {t(kind.labelKey)}
                 </Button>
               ))}
             </Box>

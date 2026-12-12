@@ -53,6 +53,8 @@ import {
   NOTE_RECIPE_OVERRIDES_SELECTOR_FIELDS,
   NOTE_RECIPE_OVERRIDES_SLOT_NAMES,
 } from './noteRecipeOverrides'
+// Per-set counts may be 0, unlike a rule's own count.
+import { SAFEGUARD_SET_COUNT_MIN } from './safeguards'
 // Behaviour-flag field tokens + the gate's wire values, so the widget metadata spells them
 // exactly as the grammar does (the metadata Records are keyed BY these tokens).
 import { DSL_FIELD_IGNORED_BY_SAFEGUARDS, DSL_FIELD_REWORK_GATE } from './recipeFlags'
@@ -66,6 +68,7 @@ import {
   NOTE_SAFEGUARD_OVERRIDES_MARKER_KEYWORD,
   NOTE_SAFEGUARD_OVERRIDES_SUBSTAT_MATCH_VALS,
   NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_SUFFIXES,
+  SAFEGUARD_SET_COUNT_FIELD,
   NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_PREFIX,
 } from './noteSafeguardOverrides'
 import { type DraftSelectorBlock, type DraftStructuredBody, type OverridesDomain } from './overridesDraftTypes'
@@ -388,6 +391,8 @@ const MIN_SUBSTATS_RANGE: NumberValueRange = { min: 0, max: NOTE_RECIPE_OVERRIDE
 const MINIMA_TARGET_RANGE: NumberValueRange = { min: 0 }
 // Safeguard count resolves through the count clamp.
 const COUNT_RANGE: NumberValueRange = { min: NOTE_SAFEGUARD_OVERRIDES_COUNT_MIN, max: NOTE_SAFEGUARD_OVERRIDES_COUNT_MAX }
+// A per-set count may be 0 ("keep none of this set"); its ceiling is the count's.
+const SET_COUNT_RANGE: NumberValueRange = { min: SAFEGUARD_SET_COUNT_MIN, max: NOTE_SAFEGUARD_OVERRIDES_COUNT_MAX }
 // Substat weights share the Gear-Inspector sort-weight bounds/step.
 const WEIGHT_RANGE: NumberValueRange = { min: GEAR_INSPECTOR_SORT_WEIGHT_MIN, max: GEAR_INSPECTOR_SORT_WEIGHT_MAX, step: GEAR_INSPECTOR_SORT_WEIGHT_STEP }
 
@@ -480,6 +485,7 @@ const SAFEGUARD_OPERATION_TERM_META: Record<SafeguardAssignmentField, OperationT
     } satisfies Record<(typeof NOTE_SAFEGUARD_OVERRIDES_ACTIVATION_VALS)[number], I18nKey>,
   })],
   count: [numberOp('count', 'safeguardsRequiredCount', COUNT_RANGE)],
+  [SAFEGUARD_SET_COUNT_FIELD]: [numberOp(SAFEGUARD_SET_COUNT_FIELD, 'noteOverridesEditorFieldSetCount', SET_COUNT_RANGE)],
   ignprev: [boolOp('ignprev', 'safeguardsIgnorePreviousSafeguards')],
   igncoll: [boolOp('igncoll', 'safeguardsIgnoreEquippedInCollection')],
   ignvault: [boolOp('ignvault', 'safeguardsIgnoreEquippedInVault')],
@@ -508,7 +514,9 @@ const SAFEGUARD_OPERATION_TERM_META: Record<SafeguardAssignmentField, OperationT
     const field = `${NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_PREFIX}${suffix}`
     // `group.count` is the only non-boolean suffix — same widget and clamp as a rule's `count`.
     if (NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_SUFFIXES[suffix] == null) {
-      return numberOp(field, 'noteOverridesEditorFieldGroupCount', COUNT_RANGE)
+      return suffix === SAFEGUARD_SET_COUNT_FIELD
+        ? numberOp(field, 'noteOverridesEditorFieldGroupSetCount', SET_COUNT_RANGE)
+        : numberOp(field, 'noteOverridesEditorFieldGroupCount', COUNT_RANGE)
     }
     // One bucket-scope chip. The label pairs the shared "group buckets" term with the chip's
     // own term, so the dropdown reads e.g. "Group bucket scope · Per slot".

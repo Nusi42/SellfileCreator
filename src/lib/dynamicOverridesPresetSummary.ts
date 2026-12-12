@@ -26,7 +26,8 @@ import {
   normalizeOptionLabelText,
   type NoteRecipeOverridesAnswers,
 } from './noteRecipeOverrides'
-import { resolveNoteSafeguardOverridesTags, SLIDER_TOGGLE_OFF, type NoteSafeguardOverridesAnswers } from './noteSafeguardOverrides'
+import { parseTableCellAnswer, resolveNoteSafeguardOverridesTags, SLIDER_TOGGLE_OFF, type NoteSafeguardOverridesAnswers } from './noteSafeguardOverrides'
+import { isSliderLikeGroupType, type NoteQuestionGroupType } from './noteOverridesParser'
 import type {
   DynamicOverridesPresetLabelEntry,
   DynamicOverridesPresetSavedLabels,
@@ -44,7 +45,7 @@ type SummarizableQuestion = {
   // `sliderToggle` (present only on a slider option carrying an on/off checkbox) lets the
   // summary prefix the value with the toggle wording, e.g. "Yes - 25".
   options: { id: string; label: string; sliderToggle?: { label: string } }[]
-  groups: { type: string }[]
+  groups: { type: NoteQuestionGroupType }[]
   answer: string[]
   defaultAnswer: string[]
 }
@@ -128,6 +129,13 @@ const summarizeQuestions = (
         answers.push({ label: normalizeOptionLabelText(option.label), isDefault: defaultSet.has(option.id) })
         continue
       }
+      // A table cell reads as "<column> · <row>: <number>" (an empty cell is never stored).
+      const cell = parseTableCellAnswer(value)
+      if (cell) {
+        const column = optionById.get(cell.optionId)
+        answers.push({ label: `${column ? normalizeOptionLabelText(column.label) : cell.optionId} · ${cell.row}: ${cell.value}`, isDefault: false })
+        continue
+      }
       // Not an option id → a slider value. Blank/toggle-off values contribute no answer
       // (an off toggle behaves like an unchecked checkbox), rather than printing a placeholder.
       if (value.trim().length === 0 || value === SLIDER_TOGGLE_OFF) continue
@@ -170,7 +178,8 @@ const intersectAnswers = (
     // Slider questions store a raw numeric value (or the toggle-off sentinel), not option
     // ids — keep them verbatim rather than dropping them through the option-id filter
     // (which would reset the slider to its default on load).
-    if (question.groups.some((group) => group.type === 'slider')) { next[questionId] = sel; continue }
+    // Table cells are no option ids either; resolveAnswer drops the ones whose column or row is gone.
+    if (question.groups.some((group) => isSliderLikeGroupType(group.type))) { next[questionId] = sel; continue }
     const valid = new Set(question.options.map((o) => o.id))
     const filtered = sel.filter((id) => valid.has(id))
     // Preserve explicit empty selections (a multi-question turned fully off) so the

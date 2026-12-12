@@ -16,6 +16,7 @@ use super::{
     safeguard_normalize_substat_value,
     safeguard_normalized_faction_for_slot,
     safeguard_percent_to_flat_main,
+    safeguard_required_for_set,
     safeguard_resolve_count_mode,
     safeguard_split_set_selections,
     safeguard_substat_max6_by_variant,
@@ -194,6 +195,8 @@ pub(super) struct PreparedUpgradeRule {
     rule_order: usize,
     combination: SafeguardWasmCombination,
     required_per_bucket: i64,
+    // Per-set counts by set id (empty = none), mirrored from the rule.
+    required_count_by_set: BTreeMap<i64, i64>,
     count_mode: SafeguardWasmCountMode,
     selected_substats: Vec<i64>,
     // "any" | "all" | "perSubstat" after normalization.
@@ -222,6 +225,8 @@ pub(super) struct UpgradeScenario {
     selected_substats: Vec<i64>,
     substat_match: String,
     required_per_bucket: i64,
+    // Per-set counts by set id (empty = none); read through `required_for_set`.
+    required_count_by_set: BTreeMap<i64, i64>,
     count_mode: SafeguardWasmCountMode,
     weights: BTreeMap<i64, f64>,
     // "Weight by Rank" toggle propagated from the rule (applies the main-stat rank bonus).
@@ -231,6 +236,21 @@ pub(super) struct UpgradeScenario {
     // Challengers pre-bucketed by typed count key for fast per-artifact lookup.
     // SafeguardCountKey is stack-allocated (no heap per entry, unlike String keys).
     challengers_by_count_key: BTreeMap<SafeguardCountKey, Vec<StaticChallenger>>,
+}
+
+impl UpgradeScenario {
+    // The count a bucket of this set keeps, as detection reads it — floored at one here.
+    // ponytail: a set counted at 0 projects as 1; detection never expands a 0-count bucket by
+    // chance, so this only shows in the chance readout. Return 0 here if that readout matters.
+    fn required_for_set(&self, set: i64) -> i64 {
+        safeguard_required_for_set(
+            self.required_per_bucket,
+            &self.required_count_by_set,
+            self.count_mode,
+            set,
+        )
+        .max(1)
+    }
 }
 
 // ─── boundary-challenger reduction (synthetic probes ONLY) ───────────────────
@@ -316,7 +336,7 @@ pub(super) fn extract_synthetic_boundaries(
         // leaf will ever consult for this probe context.
         let key = safeguard_count_key_from_parts(slot, set, faction, main_stat, scenario.count_mode);
         let boundary: Option<StaticChallenger> = scenario.challengers_by_count_key.get(&key).and_then(|bucket| {
-            let required = scenario.required_per_bucket.max(1) as usize;
+            let required = scenario.required_for_set(set) as usize;
             // Fewer than N challengers → always selected → no boundary.
             if bucket.len() < required {
                 return None;
@@ -402,6 +422,7 @@ pub(super) fn reduce_scenarios_for_synthetic(
                 substat_match: scenario.substat_match.clone(),
                 // The boundary alone decides selection (equivalence argument above).
                 required_per_bucket: 1,
+                required_count_by_set: BTreeMap::new(),
                 count_mode: scenario.count_mode,
                 weights: scenario.weights.clone(),
                 weight_main_stat_by_rank: scenario.weight_main_stat_by_rank,
@@ -985,6 +1006,7 @@ fn scenario_selects_state(scenario: &UpgradeScenario, state: &BTreeMap<i64, i64>
         .map(|v| v.as_slice())
         .unwrap_or(&[]);
     // Count challengers strictly better than the projected state score.
+    let required = scenario.required_for_set(ctx.artifact_set);
     let mut better_count = 0i64;
     for ch in challengers {
         if ch.artifact_id == ctx.artifact_id {
@@ -999,12 +1021,12 @@ fn scenario_selects_state(scenario: &UpgradeScenario, state: &BTreeMap<i64, i64>
             ctx.artifact_rank,
         ) {
             better_count += 1;
-            if better_count >= scenario.required_per_bucket {
+            if better_count >= required {
                 break;
             }
         }
     }
-    better_count < scenario.required_per_bucket
+    better_count < required
 }
 
 // Test-only since the grouped-lane conversion: production paths partition scenarios
@@ -1792,6 +1814,7 @@ pub(super) fn prepare_upgrade_rules(rules: &[SafeguardWasmRuleIn]) -> Vec<Prepar
             rule_order,
             combination,
             required_per_bucket: rule.required_count.unwrap_or(1).max(1),
+            required_count_by_set: rule.required_count_by_set.clone().unwrap_or_default(),
             count_mode,
             selected_substats: selected,
             substat_match,
@@ -1957,6 +1980,7 @@ pub(super) fn build_scenarios(
                 selected_substats: def.selected_substats,
                 substat_match: def.substat_match,
                 required_per_bucket: rule.required_per_bucket,
+                required_count_by_set: rule.required_count_by_set.clone(),
                 count_mode: rule.count_mode,
                 weights: rule.weights.clone(),
                 weight_main_stat_by_rank: rule.weight_main_stat_by_rank,
@@ -2100,7 +2124,7 @@ fn build_chance_debug(
         viable_scenario_count,
         selected_substats: debug_substats,
         substat_match: scenario.rule_substat_match.clone(),
-        required_per_bucket: scenario.required_per_bucket,
+        required_per_bucket: scenario.required_for_set(artifact.set),
         bucket_candidate_count: bucket_count,
         better_candidate_count: better_count,
         matched_selected_now: matched_now.min(255) as u8,
@@ -2303,6 +2327,7 @@ mod boundary_reduction_tests {
             selected_substats: vec![STAT_VARIANT_SPD],
             substat_match: "1".to_string(),
             required_per_bucket: required,
+            required_count_by_set: BTreeMap::new(),
             count_mode: mode,
             weights: BTreeMap::new(),
             weight_main_stat_by_rank: false,
@@ -2713,6 +2738,7 @@ mod boundary_reduction_tests {
             selected_substats: vec![STAT_VARIANT_ACC],
             substat_match: "any".to_string(),
             required_per_bucket: required,
+            required_count_by_set: BTreeMap::new(),
             count_mode: per_rule_mode(),
             weights: BTreeMap::new(),
             weight_main_stat_by_rank: false,

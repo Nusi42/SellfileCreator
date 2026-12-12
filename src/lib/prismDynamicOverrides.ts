@@ -49,6 +49,7 @@ import {
   SLIDER_TOGGLE_SIDE_VALUES,
   NOTE_OVERRIDES_SETVAL_KEYWORD,
   NOTE_OVERRIDES_CROSS_KEYWORDS,
+  NOTE_OVERRIDES_TABLE_ROWS_KEYWORD,
 } from './noteOverridesParser';
 
 // All marker-opening keywords (recipe + legacy alias + safeguard), derived from the
@@ -166,7 +167,8 @@ function recipeOverrides(Prism: Refractor): void {
         'default-kw': /\bdefault\b|(?<=\s)\*/,
 
         // Keywords that open a question block – derived from parser constant (SSOT).
-        'question-kw': wordAlt(NOTE_RECIPE_OVERRIDES_QUESTION_KEYWORDS),
+        // A table question's `rows` line sits at question level, so it shares the colour.
+        'question-kw': wordAlt([...NOTE_RECIPE_OVERRIDES_QUESTION_KEYWORDS, NOTE_OVERRIDES_TABLE_ROWS_KEYWORD]),
 
         // Group-type tokens – derived from parser constant (SSOT).
         'group-type': wordAlt(NOTE_RECIPE_OVERRIDES_GROUP_TYPE_KEYWORDS),

@@ -21,7 +21,7 @@ import StarIcon from '@mui/icons-material/Star'
 import { useI18n } from '../../lib/i18n'
 import type { I18nKey } from '../../lib/i18n'
 import type { NoteQuestionGroupType, SliderToggleDefault, SliderToggleSide } from '../../lib/noteOverridesParser'
-import { SLIDER_TOGGLE_DEFAULT_VALUES, SLIDER_TOGGLE_SIDE_VALUES, normalizeQuestionToken } from '../../lib/noteOverridesParser'
+import { SLIDER_TOGGLE_DEFAULT_VALUES, SLIDER_TOGGLE_SIDE_VALUES, isSliderLikeGroupType, normalizeQuestionToken } from '../../lib/noteOverridesParser'
 import type { DraftOption, DraftSliderParams, OverridesDomain } from '../../lib/overridesDraftTypes'
 import type { Metaset } from '../../lib/metasets'
 import { EffectBodyBuilder } from './EffectBodyBuilder'
@@ -29,12 +29,20 @@ import { LocalizedStringField } from './LocalizedStringField'
 import { OverridesNumberField } from './OverridesNumberField'
 import { MONO_INPUT_SX } from './editorStyles'
 
-// Kind dropdown entries: canonical DSL keyword per logical group type.
+// Kind entries: canonical DSL keyword per logical group type. Shared by the kind
+// dropdown here and the add-option buttons in the block dialog.
 const KIND_OPTIONS: Array<{ type: NoteQuestionGroupType; labelKey: I18nKey }> = [
   { type: 'single', labelKey: 'noteOverridesEditorKindRadio' },
   { type: 'multi', labelKey: 'noteOverridesEditorKindCheckbox' },
   { type: 'slider', labelKey: 'noteOverridesEditorKindSlider' },
+  { type: 'table', labelKey: 'noteOverridesEditorKindTable' },
 ]
+
+/** Kinds a block of `domain` may use: a table column sets per-set safeguard counts, so
+ *  only safeguard blocks offer it. */
+export const overridesKindOptions = (domain: OverridesDomain): typeof KIND_OPTIONS => (
+  domain === 'safeguard' ? KIND_OPTIONS : KIND_OPTIONS.filter((kind) => kind.type !== 'table')
+)
 
 // Constraint chip-list descriptors: draft field + its label key.
 const CONSTRAINT_FIELDS: Array<{ field: 'setTokens' | 'unsetTokens' | 'excludedTokens' | 'needsTokens' | 'onlyTokens'; labelKey: I18nKey }> = [
@@ -80,7 +88,7 @@ export function OptionEditorCard({
   const patch = useCallback((partial: Partial<DraftOption>) => onChange({ ...option, ...partial }), [onChange, option])
   // Kind switch: entering slider kind materializes params; leaving keeps them inert.
   const setKind = useCallback((groupType: NoteQuestionGroupType) => {
-    const sliderParams: DraftSliderParams | null = groupType === 'slider'
+    const sliderParams: DraftSliderParams | null = isSliderLikeGroupType(groupType)
       ? (option.sliderParams ?? { min: 0, max: 10, step: 1, default: 1, unit: null, toggle: null, marks: [] })
       : option.sliderParams
     patch({ groupType, sliderParams })
@@ -135,7 +143,7 @@ export function OptionEditorCard({
         {/* Kind, default marker, and explicit id on one aligned control row. */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           <Select value={option.groupType} onChange={(event) => setKind(event.target.value as NoteQuestionGroupType)} size="small" aria-label={t('noteOverridesEditorKindLabel')}>
-            {KIND_OPTIONS.map((kind) => (
+            {overridesKindOptions(hostDomain).map((kind) => (
               <MenuItem key={kind.type} value={kind.type}>{t(kind.labelKey)}</MenuItem>
             ))}
           </Select>
@@ -174,8 +182,8 @@ export function OptionEditorCard({
           </Box>
         )}
         <Divider flexItem />
-        {option.groupType === 'slider' && option.sliderParams ? (
-          // ── Slider params (numbers, unit, toggle, marks) ─────────────────────
+        {isSliderLikeGroupType(option.groupType) && option.sliderParams ? (
+          // ── Slider / table-column params (numbers; slider adds unit, toggle, marks) ──
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
             <Typography variant="caption" sx={SECTION_CAPTION_SX}>{t('noteOverridesEditorSliderHeader')}</Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -190,6 +198,8 @@ export function OptionEditorCard({
                 />
               ))}
             </Box>
+            {/* Unit, toggle and marks shape a slider; a table column's cells are plain numbers. */}
+            {option.groupType === 'slider' && (<>
             {option.sliderParams.unit ? (
               <LocalizedStringField
                 label={t('noteOverridesEditorSliderUnit')}
@@ -287,6 +297,7 @@ export function OptionEditorCard({
                 {t('noteOverridesEditorSliderMarks')}
               </Button>
             </Box>
+            </>)}
           </Box>
         ) : (
           // ── Constraint token lists (non-slider kinds) ────────────────────────

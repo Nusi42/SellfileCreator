@@ -34,6 +34,10 @@
     "ignoredBySafeguards": "IgnoredBySafeguards",
     "reworkGate": "ReworkGate"
   },
+  "_comment_safeguardFields": "SFC safeguard keys that both readers must spell the same way. `requiredCountBySet` sits on a rule and on a group's settings: an object keyed by set name whose counts replace the plain requiredCount for those sets (0 keeps none). Written only when non-empty.",
+  "safeguardFields": {
+    "requiredCountBySet": "requiredCountBySet"
+  },
   "_comment_reworkGate": "Values of the recipe ReworkGate field, which selects the HSF Ore gate. Tri-state by construction: the key is absent when the recipe does not care about rework state, so a recipe can never claim both states at once and no precedence rule is needed.",
   "reworkGate": {
     "reworked": "reworked",

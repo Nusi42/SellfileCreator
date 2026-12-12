@@ -45,7 +45,7 @@ type AnyOption = {
   sliderToggle?: { label: string; side: string; default: string }
   sliderUnit?: string
 }
-type AnyQuestion = { prompt: string; layoutColumns: number; isSpacer?: boolean; options: AnyOption[] }
+type AnyQuestion = { prompt: string; layoutColumns: number; isSpacer?: boolean; tableRows?: string[]; options: AnyOption[] }
 
 // Stable reference for an option: its explicit token, else `#<1-based position>`.
 const refOf = (o: AnyOption): string => (o.token && !/^\d+$/.test(o.token) ? o.token : `#${o.positionalIndex}`)
@@ -71,6 +71,8 @@ function buildDigest(label: string, questions: AnyQuestion[]): string {
     // would churn whenever a prompt gained or lost an icon without changing behaviour.
     const prompt = stripNoteSetIconTokens(q.prompt || '').replace(/\s+/g, ' ').trim().slice(0, 40)
     lines.push(`Q "${prompt}" cols=${q.layoutColumns}${q.isSpacer ? ' SPACER' : ''}`)
+    // A table question's rows name the sets its cells write; pin them with the question.
+    if (q.tableRows?.length) lines.push(`  rows:${q.tableRows.join(',')}`)
     for (const o of q.options) {
       const parts: string[] = [`  ${refOf(o)}`, o.groupType[0]!]
       if (o.isDefault) parts.push('*')
@@ -85,6 +87,8 @@ function buildDigest(label: string, questions: AnyQuestion[]): string {
       if (o.requiresOptionIds?.length) parts.push(`needs[${refList(o.requiresOptionIds)}]`)
       // setval: cross-domain slider value forces (token=value), e.g. Endgame+ → impr_art=50.
       if (o.setValueDirectives?.length) parts.push(`setval[${o.setValueDirectives.map((d) => `${d.token}=${d.value}`).join(',')}]`)
+      // A table column carries the slider's range (its cells are clamped to it).
+      if (o.groupType === 'table') parts.push(`sld:${o.sliderMin}-${o.sliderMax}`)
       if (o.groupType === 'slider') {
         parts.push(`sld:${o.sliderMin}-${o.sliderMax}/${o.sliderDefault}`)
         if (o.sliderToggle) parts.push(`tgl:${o.sliderToggle.side}/${o.sliderToggle.default}`)
@@ -236,6 +240,21 @@ Q "Keep a minimum of accessories **per set " cols=2
   min_unique_pieces s blk:count+groupCount else:activation sld:1-9/4 tgl:left/on unit: pieces
 Q "Do you want to protect **accessories** (" cols=2
   impr_acc s blk:improvementChance else:improvementChance sld:0-90/25 tgl:left/on marks:4 unit:%
+Q "How many of one accessory should each se" cols=4
+  rows:Swift Parry,Deflection,Protection,Stoneskin,Supersonic,Merciless,Slayer,Feral,Pinpoint,Stonecleaver,Rebirth,Chronophage,Mercurial,Refresh,Cleansing,Bloodshield,Reaction,Revenge
+  acc_ring_hp t blk:groupSetCount+setCount sld:0-9
+  acc_ring_atk t blk:groupSetCount+setCount sld:0-9
+  acc_ring_def t blk:groupSetCount+setCount sld:0-9
+  acc_amulet_debuffer t blk:groupSetCount+setCount sld:0-9
+  acc_amulet_bomber t blk:groupSetCount+setCount sld:0-9
+  acc_amulet_cdmg t blk:groupSetCount+setCount sld:0-9
+  acc_amulet_survival t blk:groupSetCount+setCount sld:0-9
+  acc_banner_hp t blk:groupSetCount+setCount sld:0-9
+  acc_banner_atk t blk:groupSetCount+setCount sld:0-9
+  acc_banner_def t blk:groupSetCount+setCount sld:0-9
+  acc_banner_debuffer t blk:groupSetCount+setCount sld:0-9
+  acc_banner_spd t blk:groupSetCount+setCount sld:0-9
+  acc_banner_spd_accres t blk:groupSetCount+setCount sld:0-9
 Q "Which gear sets should the **catch-all**" cols=2
   catchsets_all s blk:metaSetNames
   catchsets_useful s *

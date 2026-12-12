@@ -1336,6 +1336,7 @@ fn parse_sfc_safeguard_entries(raws: &[serde_json::Value]) -> Result<Vec<Safegua
                 id: format!("grp/{i}"),
                 required_count: g.get("requiredCount").and_then(|v| v.as_i64()),
                 count_mode: g.get("countMode").map(parse_sfc_count_mode),
+                required_count_by_set: parse_sfc_count_by_set(g.get(SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET)),
             });
         for (m, member) in members.iter().enumerate() {
             let mut rule = parse_sfc_safeguard_rule(member)
@@ -1379,6 +1380,7 @@ fn parse_sfc_safeguard_rule(raw: &serde_json::Value) -> Result<SafeguardWasmRule
             tags: None,
             // A divider is never a member of a group.
             group: None,
+            required_count_by_set: None,
         });
     }
 
@@ -1496,7 +1498,20 @@ fn parse_sfc_safeguard_rule(raw: &serde_json::Value) -> Result<SafeguardWasmRule
         main_stat_rank_weight_factor,
         improvement_chance_threshold,
         tags,
+        required_count_by_set: parse_sfc_count_by_set(rec.get(SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET)),
     })
+}
+
+/// Parse a per-set count map. The SFC keys it by set name (`{"Protection": 2}`); an unknown
+/// name or a non-integer count is skipped, like an unknown substat label, and an empty map
+/// reads as absent so the rule keeps its plain count.
+fn parse_sfc_count_by_set(raw: Option<&serde_json::Value>) -> Option<BTreeMap<i64, i64>> {
+    let map = raw?
+        .as_object()?
+        .iter()
+        .filter_map(|(name, count)| Some((set_id_from_name(name)?, count.as_i64()?)))
+        .collect::<BTreeMap<i64, i64>>();
+    (!map.is_empty()).then_some(map)
 }
 
 /// Convert a readable safeguard combination (tuple) from SFC to SafeguardWasmCombination.
@@ -2015,6 +2030,39 @@ mod label_tests {
         assert!(
             combination.sets.iter().all(|entry| !entry.excluded),
             "expanded members are inclusions"
+        );
+    }
+
+    // Per-set counts are stored by set name on a rule and on a group. Both must reach the
+    // engine as set ids; an unknown name is skipped rather than failing the file.
+    #[test]
+    fn per_set_counts_are_read_by_set_name_on_rules_and_groups() {
+        let sfc = r#"{
+            "Version": "1.0", "Recipes": [], "SafeguardsEnabled": true,
+            "Safeguards": [
+                { "activation": "protectExisting", "requiredCount": 1,
+                  "requiredCountBySet": { "Speed": 3, "Life": 0, "NotARealSet": 5 } },
+                { "Group": { "requiredCount": 1, "requiredCountBySet": { "Speed": 2 } },
+                  "members": [ { "activation": "protectExisting", "requiredCount": 1 } ] }
+            ]
+        }"#;
+        let parsed = parse_sfc(sfc).expect("SFC must parse");
+        let speed = set_id_from_name("Speed").expect("Speed is a catalog set");
+        let life = set_id_from_name("Life").expect("Life is a catalog set");
+        let rule = parsed.safeguard_rules[0].required_count_by_set.clone();
+        assert_eq!(
+            rule,
+            Some(BTreeMap::from([(speed, 3), (life, 0)])),
+            "known names only, 0 kept"
+        );
+        let group = parsed.safeguard_rules[1]
+            .group
+            .as_ref()
+            .expect("a member carries its group");
+        assert_eq!(group.required_count_by_set, Some(BTreeMap::from([(speed, 2)])));
+        assert_eq!(
+            parsed.safeguard_rules[1].required_count_by_set, None,
+            "absent reads as None"
         );
     }
 

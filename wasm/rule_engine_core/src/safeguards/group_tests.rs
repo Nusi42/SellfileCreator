@@ -110,6 +110,7 @@ fn group(id: &str, required: i64, count_mode: SafeguardWasmCountMode) -> Option<
         id: id.to_string(),
         required_count: Some(required),
         count_mode: Some(count_mode),
+        required_count_by_set: None,
     })
 }
 
@@ -160,6 +161,7 @@ fn rule_ranked_by(
         improvement_chance_threshold: None,
         tags: None,
         group,
+        required_count_by_set: None,
     }
 }
 
@@ -941,5 +943,77 @@ fn an_ignore_previous_member_still_reaches_past_its_siblings_picks() {
         protected_across(&entries, &[0, 1]),
         vec![3, 4, 5, 6],
         "the group decides over all 4"
+    );
+}
+
+// ── Per-set counts ─────────────────────────────────────────────────────────────────────────
+// A per-set count replaces a rule's (or a group's) count for one set's buckets: higher keeps
+// more of that set, 0 keeps none of it. It only means something when buckets are split by set.
+
+// Count mode split by set only.
+fn per_set_mode() -> SafeguardWasmCountMode {
+    SafeguardWasmCountMode {
+        per_rule: false,
+        per_set: true,
+        per_faction: false,
+        per_main_stat: false,
+        per_slot: false,
+    }
+}
+
+// Five sold rings of set 10 (SPD 1..=5) and five of set 20 (SPD 6..=10).
+fn rings_of_two_sets() -> Vec<SafeguardWasmCandidateIn> {
+    (1..=10)
+        .map(|id| sold(id, ARTIFACT_TYPE_RING, if id <= 5 { 10 } else { 20 }, 1))
+        .collect()
+}
+
+// A per-set rule keeping 1, with the given per-set counts.
+fn per_set_rule(by_set: &[(i64, i64)], count_mode: SafeguardWasmCountMode) -> SafeguardWasmRuleIn {
+    let mut rule = rule_in("by-set", vec![], 1, None, count_mode);
+    rule.required_count_by_set = Some(by_set.iter().copied().collect());
+    rule
+}
+
+#[test]
+fn a_per_set_count_raises_one_set_and_leaves_the_others() {
+    let entries = scan(rings_of_two_sets(), vec![per_set_rule(&[(10, 3)], per_set_mode())]);
+    assert_eq!(
+        protected(&entries[0]),
+        vec![3, 4, 5, 10],
+        "set 10 keeps 3, set 20 keeps 1"
+    );
+    assert_eq!(entries[0].required_count, 4, "the total sums each bucket's own count");
+}
+
+#[test]
+fn a_per_set_count_of_zero_keeps_none_of_that_set_and_asks_for_nothing() {
+    let entries = scan(rings_of_two_sets(), vec![per_set_rule(&[(10, 0)], per_set_mode())]);
+    assert_eq!(protected(&entries[0]), vec![10], "set 10 keeps nothing");
+    assert_eq!(entries[0].required_count, 1);
+    assert_eq!(entries[0].deficit, 0, "a set counted at 0 is never short");
+}
+
+#[test]
+fn a_per_set_count_is_ignored_when_the_rule_does_not_count_per_set() {
+    let entries = scan(rings_of_two_sets(), vec![per_set_rule(&[(10, 3)], per_rule_mode())]);
+    assert_eq!(
+        protected(&entries[0]),
+        vec![10],
+        "one pool across sets keeps the rule's count"
+    );
+}
+
+#[test]
+fn a_groups_per_set_count_sizes_that_sets_room() {
+    let mut settings = group("g", 1, per_set_mode());
+    settings.as_mut().unwrap().required_count_by_set = Some(BTreeMap::from([(10, 2), (20, 0)]));
+    // The member feeds everything; the group decides what survives.
+    let member = rule_in("member", vec![], 5, settings, per_set_mode());
+    let entries = scan(rings_of_two_sets(), vec![member]);
+    assert_eq!(
+        protected(&entries[0]),
+        vec![4, 5],
+        "set 10 gets room for 2, set 20 none"
     );
 }

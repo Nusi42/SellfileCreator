@@ -37,6 +37,8 @@ export const ORE_ORED = 1
 // SFC recipe keys for the behaviour-carrying recipe flags; written only when set.
 export const SFC_RECIPE_FIELD_IGNORED_BY_SAFEGUARDS = "IgnoredBySafeguards"
 export const SFC_RECIPE_FIELD_REWORK_GATE = "ReworkGate"
+// SFC safeguard key (rule and group): per-set counts keyed by set name; written only when non-empty.
+export const SFC_SAFEGUARD_FIELD_REQUIRED_COUNT_BY_SET = "requiredCountBySet"
 // ReworkGate values; the key is absent when a recipe does not care about rework state.
 export const REWORK_GATE_REWORKED = "reworked"
 export const REWORK_GATE_NOT_REWORKED = "notReworked"

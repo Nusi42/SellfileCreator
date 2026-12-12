@@ -184,19 +184,20 @@ test('"Reset Options to Defaults" re-applies the default-mode forces over a dirt
 // 2026-07 preset rework: three questions added (q_utility, q_catchrest, q_acc_guard) and the
 // safeguard group split into artifacts (Optional 3) / accessories (Optional 4), which moved
 // q_ta25kl + q_nfb217 to the end. Every pre-existing id is unchanged — only order + additions.
-// "Optional 5 — Gear-set scope" added three more: the recipe-domain q_ore6sets + q_ore5sets
+// "Optional 6 — Gear-set scope" added three more: the recipe-domain q_ore6sets + q_ore5sets
 // (one Chaos Ore set card per rank) land after q_6aowi9 because the recipe markers are walked
 // before the safeguard ones, and the safeguard-domain q_catchsets lands last. Again: additions
 // + order only, every pre-existing id untouched.
 // Mercurial lost its 9-piece bonus and is now handled like Stoneskin by the general rules, so its
 // two cards (q_muougk artifacts, q_mercacc accessories) are gone; no remaining id changed.
 // q_unique (the `Unique:` accessory floors, after q_acc_guard) was added later, ids untouched.
+// q_acc_sets (the per-set accessory table, after q_nfb217) was added later, ids untouched.
 const EXPECTED_QUESTION_IDS = [
   'q_2tq5i', 'q_kkcisb', 'q_evol16', 'q_y3oudu', 'q_ie2b4p', 'q_tfgi84', 'q_903a0o',
   'q_2ye83x', 'q_62mbb3', 'q_wmwi89', 'q_gs7912', 'q_6df61p', 'q_6aowi9',
   'q_ore5sets', 'q_ore6sets',
   'q_bk3r8j', 'q_416mju', 'q_tk0vqr', 'q_utility', 'q_catchrest', 'q_uiw6og',
-  'q_ta25kl', 'q_acc_guard', 'q_unique', 'q_nfb217', 'q_catchsets',
+  'q_ta25kl', 'q_acc_guard', 'q_unique', 'q_nfb217', 'q_acc_sets', 'q_catchsets',
 ] as const
 
 test('every lategame question carries a v1.0.34-compatible pinned id= (regression: saved-set rescue)', () => {

@@ -4,10 +4,10 @@ The note dialog's edit mode includes a visual editor that can **create and edit 
 `<!-- recipe-overrides … -->` / `<!-- safeguard-overrides … -->` blocks** without typing
 DSL — every construct the parser accepts round-trips through it (prompt/label/detail
 strings with `[[cc]]` locale variants, an optional pinned question `id=`, `rb`/`cb`/`slider`
-options, `*` defaults, option `id=`,
+and table `col` options (with the question's `rows "…"` line), `*` defaults, option `id=`,
 constraint tokens, slider params incl. marks/toggle/unit, and `{ @selector { ops } }`
 effect bodies with `else` and cross-domain blocks). The acceptance fixture is
-`presets/lategame.sfc`: all of its 26 blocks (14 recipe + 12 safeguard) map to the fully
+`presets/lategame.sfc`: all of its 28 blocks (16 recipe + 12 safeguard) map to the fully
 structured editor model.
 
 ## Data layer (`src/lib/`)
@@ -52,7 +52,9 @@ following options — the lenient parser cannot flag that itself).
   Alert when English base text changed (answers reset to defaults).
 - `OptionEditorCard.tsx` — one accordion per option: kind select, default, `id=`,
   localized label/detail, constraint chip lists (`+ − excl needs ^`, `needs=on|off`,
-  `setval` rows), slider params (min/max/step/default, unit, toggle, marks).
+  `setval` rows), slider params (min/max/step/default, unit, toggle, marks). A table
+  column (safeguard blocks only, `overridesKindOptions`) shows only min/max/step/default; the
+  block dialog then adds a comma-separated **Table rows** field for the question's `rows` line.
 - `EffectBodyBuilder.tsx` — structured body rows: per-block validated selector text
   (`@…`), operations as editable chips plus a field-dropdown/value-widget add row
   (enum fields render a Select), sections for cross-domain and `else` blocks, and a

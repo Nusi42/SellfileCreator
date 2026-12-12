@@ -29,6 +29,9 @@ import { renderPrismHighlighted, renderPrismHighlightedCode } from './prismDslRe
 import { buildRecipeOverridesEbnfText, buildSafeguardOverridesEbnfText } from '../lib/overridesEbnf'
 import { snapInsertionOffset } from '../lib/overridesDraft'
 import { NoteOverridesEditButton } from './noteOverridesEditor/NoteOverridesEditButton'
+// Number table of a safeguard-overrides table question (one cell per row × column).
+import { NoteSafeguardTableQuestion, type SafeguardTableInfo } from './NoteSafeguardTableQuestion'
+import { findSafeguardTableColumnRules, type SafeguardKeptPiece } from '../lib/safeguardSetTable'
 import { NoteOverridesBlockEditorDialog, type NoteOverridesBlockEditorRequest } from './noteOverridesEditor/NoteOverridesBlockEditorDialog'
 import { APP_EDGE_GAP_PX, FONT_SIZE_MARKDOWN_PX, FONT_SIZE_SECONDARY_PX, MARKDOWN_TOOLTIP_MAX_WIDTH_PX, NOTE_PANEL_SNAP_KEY, FONT_FAMILY_MONO, SIMPLE_MODE_TRANSITION_MS, SIMPLE_NOTE_DIALOG_HEIGHT, SIMPLE_NOTE_DIALOG_WIDTH, SIMPLE_NOTE_DIALOG_MIN_WIDTH, NOTE_DIALOG_LG_WIDTH_PX, LONG_LABEL_BUTTON_MAX_WIDTH_PX } from '../lib/constants'
 import { appZoomCompensatedLength, getCurrentSideBySideZoom } from '../lib/sideBySideZoom'
@@ -118,6 +121,7 @@ import {
   applySafeguardOptionWrites,
   applyQuestionSgSelectionRules,
   buildSafeguardAnswerParts,
+  composeSafeguardAnswer,
   safeguardAnswerMatchesDefault,
   NOTE_SAFEGUARD_OVERRIDES_MARKER_KEYWORD,
   SAFEGUARD_OVERRIDES_OP_FIELD,
@@ -1036,6 +1040,9 @@ type NoteRenderContextValue = {
   // Editor-preview only: global optionId → {token,label} map, so a tooltip can resolve a
   // forces-reference (id of an option in another question) to its unique token + answer label.
   optionLookup?: Map<string, { token: string; label: string }>
+  // View mode only: per table question id, what its table shows beside the cells (the rules each
+  // column writes, the rules as they are now, the pieces safeguards keep). Absent in the editor.
+  safeguardTableInfo?: Map<string, SafeguardTableInfo>
   // Editor-preview only: open the visual override-block editor for the given marker.
   // Set only by NoteEditorContent; the cards render their pencil button when present.
   onEditOverridesBlock?: (domain: 'recipe' | 'safeguard', markerIndex: number) => void
@@ -1356,7 +1363,7 @@ const rehypeQuestionComments: Pluggable = () => {
  * `note-safeguard-overrides` cards. Both already render through the same
  * NoteQuestionGroup component, so the split into two near-identical passes bought
  * nothing and actively hurt — a recipe card followed by a safeguard card could never
- * share a row, which surfaced as the Optional 5 catch-all card dropping to its own line
+ * share a row, which surfaced as the Optional 6 catch-all card dropping to its own line
  * below the two Chaos Ore cards even though all three fit side by side.
  *
  * The emitted wrapper tag follows the FIRST card in the run, purely so the existing
@@ -3452,7 +3459,7 @@ function NoteOverridesSlider({
 type NoteSafeguardOverridesBlockProps = React.PropsWithChildren<{ node?: Element & { properties?: Record<string, unknown> } }>
 
 function NoteSafeguardOverridesBlock({ node }: NoteSafeguardOverridesBlockProps): JSX.Element | null {
-  const { safeguardOverridesResolutions, safeguardOverridesEditable, noteOverridesDisabled, onSafeguardOverridesAnswerChange, isEditorPreview, safeguardMarkerSpans, onEditOverridesBlock } = useNoteRenderContext()
+  const { safeguardOverridesResolutions, safeguardOverridesEditable, noteOverridesDisabled, onSafeguardOverridesAnswerChange, isEditorPreview, safeguardMarkerSpans, onEditOverridesBlock, safeguardTableInfo } = useNoteRenderContext()
   const theme = useTheme()
   const rawIndexAttr = coerceFirstString(node?.properties?.[SG_QUESTION_ELEMENT_INDEX_ATTR])
   let markerIndex: number | null = null
@@ -3551,6 +3558,20 @@ function NoteSafeguardOverridesBlock({ node }: NoteSafeguardOverridesBlockProps)
         {/* Option groups */}
         <Stack spacing={0.35} sx={{ mt: NOTE_QUESTION_HEADER_OPTIONS_GAP }}>
           {question.groups.map((group) => {
+            // ── Table group: one number cell per row × column ─────────────
+            if (group.type === 'table') {
+              return (
+                <NoteSafeguardTableQuestion
+                  key={group.id}
+                  group={group}
+                  rows={question.tableRows}
+                  answer={selected}
+                  editable={safeguardOverridesEditable}
+                  onChange={(next) => applyAnswer(next)}
+                  {...(safeguardTableInfo?.get(question.id) ? { info: safeguardTableInfo.get(question.id)! } : {})}
+                />
+              )
+            }
             // ── Slider group ──────────────────────────────────────────────
             if (group.type === 'slider') {
               const sliderOpt = group.options[0]
@@ -3559,9 +3580,10 @@ function NoteSafeguardOverridesBlock({ node }: NoteSafeguardOverridesBlockProps)
               // A mixed question stores option ids AND the slider value together; split out the
               // parts so the slider reads its own value (not a leading radio id) and every write
               // preserves the sibling radio selection. `siblingOptionIds` is that selection.
-              const { optionIds: siblingOptionIds, sliderValue: rawAnswer } = buildSafeguardAnswerParts(selected)
-              // Merge the (possibly new) slider value back with the current option ids for storage.
-              const withSlider = (v: string) => [...siblingOptionIds, v]
+              const { optionIds: siblingOptionIds, sliderValue: rawAnswer, tableCells } = buildSafeguardAnswerParts(selected)
+              // Merge the (possibly new) slider value back with the current option ids (and any
+              // table cells of the same question) for storage.
+              const withSlider = (v: string) => composeSafeguardAnswer({ optionIds: siblingOptionIds, tableCells, sliderValue: v })
               const toggleOff = !!toggle && rawAnswer === SLIDER_TOGGLE_OFF
               const numericValue = Number.parseFloat(rawAnswer ?? '')
               const sliderValue = Number.isFinite(numericValue)
@@ -4266,6 +4288,8 @@ export default function NoteDialog({
   recipes,
   metasets,
   safeguardRules,
+  effectiveSafeguardRules,
+  safeguardKeptPieces,
   useStatButtonColors,
   substatColors,
   gearSummary,
@@ -4321,6 +4345,10 @@ export default function NoteDialog({
   recipes: BuilderRecipe[]
   metasets: Metaset[]
   safeguardRules: SafeguardRule[]
+  // The rules the preview runs (overrides applied), index-aligned with safeguardRules.
+  effectiveSafeguardRules: readonly SafeguardRule[]
+  // Pieces a safeguard keeps, by deciding rule and set; null until gear is loaded.
+  safeguardKeptPieces: readonly SafeguardKeptPiece[] | null
   useStatButtonColors: boolean
   substatColors: Record<number, { fg: string; bg: string }>
   gearSummary: GearInspectorOutcomeSummary | null
@@ -4936,15 +4964,15 @@ export default function NoteDialog({
     //   • sliderValue: the numeric string or the toggle-off sentinel (at most one).
     //   • optionIds:   the radio/checkbox selections (cascade + constraint rules apply).
     // buildSafeguardAnswerParts is the SSOT for this split (used again on re-resolve below).
-    const { optionIds: incomingOptionIds, sliderValue: incomingSlider } = buildSafeguardAnswerParts(nextSelection)
+    const { optionIds: incomingOptionIds, sliderValue: incomingSlider, tableCells: incomingCells } = buildSafeguardAnswerParts(nextSelection)
     // Apply within-question rules to the option-id portion only; slider values are opaque here.
     const ruled = applyQuestionSgSelectionRules(incomingOptionIds, question, preferredId, removedId)
     const ruledSet = new Set(ruled)
     const orderedSelection = question.options
       .filter((option) => ruledSet.has(option.id))
       .map((option) => option.id)
-    // The changed question's stored answer keeps its option ids AND its slider value together.
-    const changedAnswer = incomingSlider != null ? [...orderedSelection, incomingSlider] : orderedSelection
+    // The changed question's stored answer keeps its option ids, table cells and slider value together.
+    const changedAnswer = composeSafeguardAnswer({ optionIds: orderedSelection, tableCells: incomingCells, sliderValue: incomingSlider })
     // A question matches its default only when BOTH parts match: the option-id set equals the
     // default option ids and the slider (if any) sits at its default value.
     const changedMatchesDefault = safeguardAnswerMatchesDefault(question, changedAnswer)
@@ -4968,7 +4996,7 @@ export default function NoteDialog({
       // preserving both option ids AND the slider value for mixed questions.
       const normalized: NoteSafeguardOverridesAnswers = {}
       allResolved.forEach((resolved) => {
-        const { optionIds: resolvedOptionIds, sliderValue: resolvedSlider } = buildSafeguardAnswerParts(resolved.answer)
+        const { optionIds: resolvedOptionIds, sliderValue: resolvedSlider, tableCells: resolvedCells } = buildSafeguardAnswerParts(resolved.answer)
         const resolvedSet = new Set(resolvedOptionIds)
         const orderedIds = resolved.options
           .filter((option) => resolvedSet.has(option.id))
@@ -4976,12 +5004,12 @@ export default function NoteDialog({
         // If the question has a slider, always record a value (falling back to its default so the
         // answer stays present); append it after the option ids.
         const sliderOpt = resolved.groups.find((g) => g.type === 'slider')?.options[0]
-        if (sliderOpt) {
-          const def = sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1
-          normalized[resolved.id] = [...orderedIds, resolvedSlider ?? String(def)]
-        } else {
-          normalized[resolved.id] = orderedIds
-        }
+        const def = sliderOpt ? String(sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1) : null
+        normalized[resolved.id] = composeSafeguardAnswer({
+          optionIds: orderedIds,
+          tableCells: resolvedCells,
+          sliderValue: sliderOpt ? (resolvedSlider ?? def) : null,
+        })
       })
       return normalized
     })
@@ -5022,6 +5050,20 @@ export default function NoteDialog({
   ])
   // summaryProgressRatio > 0 signals that the rule cache pipeline is still rebuilding.
   const pipelineRunning = summaryProgressRatio > 0
+  // Which rules each table column writes. Probed against the stored rules (tags and set scope
+  // decide it, not answers), so it reruns only when the note or the rules change.
+  const safeguardTableColumnRules = useMemo(() => {
+    const byQuestion = new Map<string, Map<string, number[]>>()
+    const text = renderNote ?? ''
+    for (const question of resolveNoteSafeguardOverridesTags(text, {}, undefined, undefined, lang).questions) {
+      if (question.tableRows.length > 0) byQuestion.set(question.id, findSafeguardTableColumnRules(text, question, safeguardRules))
+    }
+    return byQuestion
+  }, [renderNote, safeguardRules, lang])
+  const safeguardTableInfo = useMemo(() => new Map([...safeguardTableColumnRules].map(([questionId, columnRules]) => [
+    questionId,
+    { columnRules, effectiveRules: effectiveSafeguardRules, keptPieces: safeguardKeptPieces },
+  ])), [safeguardTableColumnRules, effectiveSafeguardRules, safeguardKeptPieces])
   const contextValue = useMemo<NoteRenderContextValue>(
     () => ({
       recipes,
@@ -5044,6 +5086,7 @@ export default function NoteDialog({
       userOverrideEpoch,
       pipelineRunning,
       isEditorPreview: false,
+      safeguardTableInfo,
     }),
     [
       recipes,
@@ -5065,6 +5108,7 @@ export default function NoteDialog({
       // pipelineRunning is derived from summaryProgressRatio in the same render, so tracking
       // summaryProgressRatio here is sufficient — the memo will invalidate when it changes.
       pipelineRunning,
+      safeguardTableInfo,
     ],
   )
   const allowMarkdownElement = React.useCallback<MarkdownAllowElement>((element) => {
