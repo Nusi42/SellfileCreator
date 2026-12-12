@@ -1,6 +1,33 @@
 ﻿Sellfile Creator Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.0.50 — 2026-12-13
+English:
+- **New: A slider in the Midgame to Endgame preset's accessories section sets how many unique rings, amulets and banners you keep per set and faction.** Rings use the slider value, amulets one more and banners two more. Switching it off also stops keeping one unique accessory per main stat.
+- **New: The Midgame to Endgame preset's account levels set that slider for you.** Midgame and Lategame keep the same amounts as before (slider at 4), Endgame keeps fewer (slider at 3), and Endgame+ switches it off.
+- **Changed: The Midgame to Endgame preset now gives HP, ATK and DEF rings one shared limit per stat.** A ring with a different main stat but a strong % roll can take the place of a weaker ring, instead of being kept on top.
+- **Changed: The Midgame to Endgame preset's banner rules now take the banner's main stat into account**, so a DEF banner with ATK% is no longer kept as if it were an ATK banner.
+- **Changed: Those banner rules also care more about Speed.** The preset sells more banners overall, but fewer with high Speed rolls.
+- **Changed: The Midgame to Endgame preset's % ring and % banner safeguards that keep gear with a different main stat are now marked as fallbacks**, for example "Protect: % Banner (ATK% - Fallback)", so the name no longer reads like an ATK banner.
+- **Changed: The Midgame to Endgame preset now treats Mercurial like Stoneskin**, since Mercurial's 9-piece set lost its turn-start bonus. The two Mercurial override questions are gone; answers you saved for them are kept and listed as no longer available.
+- **Changed: In the Midgame to Endgame preset, Feral now gets the same "Damage - No Speed" protection as Stoneskin.**
+- **Fixed: A safeguard group could keep one piece more than its limit** when the best piece of one of its safeguards was already being kept. Gear you keep anyway now counts toward the limit.
+- **Fixed: The Mercurial 9-piece description still mentioned the Total Guard at the start of your champion's turn**, which update 12.00 removed. Corrected in every language.
+- **Fixed: Tools that receive your recipe file could get the push while the creator still showed "Sellfile push failed"** when the game was slow to answer. The creator now waits longer for the reply.
+
+Deutsch:
+- **Neu: Ein Schieberegler im Accessoire-Abschnitt des Midgame-bis-Endgame-Presets legt fest, wie viele einzigartige Ringe, Amulette und Banner du pro Set und Fraktion behältst.** Ringe nutzen den Reglerwert, Amulette eins mehr und Banner zwei mehr. Schaltest du ihn aus, wird auch nicht mehr ein einzigartiges Accessoire pro Hauptwert behalten.
+- **Neu: Die Account-Stufen des Midgame-bis-Endgame-Presets stellen diesen Regler für dich ein.** Midgame und Lategame behalten so viel wie bisher (Regler auf 4), Endgame behält weniger (Regler auf 3), und Endgame+ schaltet ihn aus.
+- **Geändert: Das Midgame-bis-Endgame-Preset gibt HP-, ATK- und DEF-Ringen jetzt pro Wert ein gemeinsames Limit.** Ein Ring mit anderem Hauptwert, aber starkem %-Wurf kann den Platz eines schwächeren Rings einnehmen, statt zusätzlich behalten zu werden.
+- **Geändert: Die Banner-Regeln des Midgame-bis-Endgame-Presets berücksichtigen jetzt den Hauptwert des Banners**, sodass ein DEF-Banner mit ATK% nicht mehr wie ein ATK-Banner behalten wird.
+- **Geändert: Diese Banner-Regeln achten außerdem stärker auf SPD.** Das Preset verkauft insgesamt mehr Banner, aber weniger mit hohen SPD-Würfen.
+- **Geändert: Die %-Ring- und %-Banner-Schutzregeln des Midgame-bis-Endgame-Presets, die Ausrüstung mit anderem Hauptwert behalten, sind jetzt als Fallback gekennzeichnet**, zum Beispiel „Protect: % Banner (ATK% - Fallback)“, damit der Name nicht mehr nach einem ATK-Banner klingt.
+- **Geändert: Das Midgame-bis-Endgame-Preset behandelt Unstet (Mercurial) jetzt wie Steinhaut**, weil das 9er-Set Unstet seinen Bonus zu Zugbeginn verloren hat. Die beiden Override-Fragen zu Unstet entfallen; deine gespeicherten Antworten darauf bleiben erhalten und werden als nicht mehr verfügbar angezeigt.
+- **Geändert: Im Midgame-bis-Endgame-Preset bekommt Ungezähmt (Feral) jetzt denselben Schutz „Damage - No Speed“ wie Steinhaut.**
+- **Behoben: Eine Schutzregel-Gruppe konnte ein Teil mehr behalten als ihr Limit**, wenn das beste Teil einer ihrer Schutzregeln ohnehin schon behalten wurde. Ausrüstung, die du sowieso behältst, zählt jetzt zum Limit.
+- **Behoben: Die Beschreibung des 9er-Sets Unstet nannte noch den Totalschutz zu Zugbeginn deines Champions**, den Update 12.00 entfernt hat. In allen Sprachen korrigiert.
+- **Behoben: Bei Tools, die deine Rezeptdatei erhalten, konnte der Push ankommen, während der Creator trotzdem „Senden des Sellfile fehlgeschlagen“ anzeigte**, wenn das Spiel langsam antwortete. Der Creator wartet jetzt länger auf die Antwort.
+
 ## v1.0.49 — 2026-10-24
 English:
 - **New: The in-app guide has a License section.** Sellfile Creator is free software under the AGPL-3.0-or-later, with a link to the source code, available in every language.
