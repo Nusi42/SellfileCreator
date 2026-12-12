@@ -64,7 +64,7 @@ import {
   CHAMPION_ICON_BORDER_RADIUS_PX,
   PREVIEW_PAPER_PADDING_UNITS,
 } from '../lib/constants'
-import { championIconUrl } from '../lib/iconMaps/championIconMap'
+import { useChampionIconLookup } from '../lib/iconMaps/championIconMap'
 import {
   parseSpacingPx,
   GEAR_INSPECTOR_GRID_COLUMN_GAP_UNITS,
@@ -364,6 +364,8 @@ export const GearInspectorGridCard = React.memo(function GearInspectorGridCard({
   /** When true, the card is clickable for selection and shows cursor:pointer. */
   selectionEnabled?: boolean
 }) {
+  // Portrait lookup; changes when a host page delivers the portraits, so the card redraws.
+  const championIconUrl = useChampionIconLookup()
   // Highlight state lets Safeguards call attention to the at-risk combinations without mutating the dataset.
   const highlightFn = typeof highlightedRowPredicate === 'function' ? highlightedRowPredicate : null
   const cardHighlighted = highlightFn ? Boolean(highlightFn(row)) : false

@@ -27,7 +27,7 @@ import {
   type ChampionDisplayInfo,
   type ChampAnalyticsLocation,
 } from '../../lib/champAnalytics'
-import { championIconUrl } from '../../lib/iconMaps/championIconMap'
+import { useChampionIconLookup } from '../../lib/iconMaps/championIconMap'
 import { useSubstatFgAdapter } from '../../lib/themeContrastHooks'
 import { CHART_EMPTY_PLACEHOLDER_OPACITY } from '../../lib/themeCustomTokens'
 import { isAnomalousSubstatVariant } from '../../lib/anomalousAccessories'
@@ -81,6 +81,7 @@ type ChampAvatarProps = { champ: ChampionDisplayInfo }
 
 function ChampAvatar({ champ }: ChampAvatarProps) {
   const theme = useTheme()
+  const championIconUrl = useChampionIconLookup()
   const src = championIconUrl(champ.baseId ?? champ.id)
   const borderColor = useRarityAccentColor(champ.rarity) ?? theme.palette.divider
   return (

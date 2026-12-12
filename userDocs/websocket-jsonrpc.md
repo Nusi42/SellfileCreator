@@ -64,6 +64,24 @@ Until RSL Helper stamps its notifications (see below), the launch `playerid`/`pl
 the ownership contract for inbound data: switching game accounts inside RSL Helper should
 re-navigate Sellfile Creator with the new values.
 
+## Champion portraits from a host page
+
+An application that shows Sellfile Creator inside a frame of its own page can supply the
+champion portraits itself, so the creator does not have to carry them. This needs a
+Sellfile Creator build made for that purpose; the normal build has its own portraits and
+sends nothing.
+
+1. Once it starts inside a frame, such a build sends its parent window
+   `{ "type": "sfc.championIcons.request" }` (with `postMessage`, target `*`).
+2. The page answers that frame with
+   `{ "type": "sfc.championIcons", "icons": { "<heroId>": "<image URL>", … } }`.
+   Keys are base hero ids (alternate looks share their champion's portrait). Each URL must
+   be absolute (`http://` or `https://`) or an inline `data:image/…` URL; anything else is
+   ignored.
+
+The creator takes the first answer from its parent and ignores messages from anywhere
+else. Until the answer arrives, champions show without a portrait.
+
 ## Transport
 
 - WebSocket URL: `ws://<host>:<port>/`

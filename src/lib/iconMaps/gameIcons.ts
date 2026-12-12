@@ -12,6 +12,9 @@ import * as pack from 'virtual:game-icons'
 /** True when this build embeds the asset pack. */
 export const GAME_ASSETS_CONFIGURED: boolean = pack.configured
 
+/** True when this build leaves champion portraits to the framing host page. */
+export const HOST_CHAMPION_ICONS: boolean = pack.hostChampionIcons
+
 /** Pack image maps keyed by file stem (empty without the pack). */
 export const PACK_CHAMPION_ICONS = pack.champions
 export const PACK_FACTION_ICONS = pack.factions

@@ -37,7 +37,7 @@ import {
 import { PREFERRED_ARTIFACT_TYPE_ORDER } from '../../lib/types'
 import { artifactTypeI18nKey, rowOutcome } from '../../lib/gearAnalytics'
 import { EllipsisTooltip } from '../EllipsisTooltip'
-import { championIconUrl } from '../../lib/iconMaps/championIconMap'
+import { useChampionIconLookup } from '../../lib/iconMaps/championIconMap'
 import { useRarityAccentColor } from '../../lib/rarityColorContext'
 import {
   CHAMPION_ICON_BORDER_RADIUS_PX,
@@ -198,6 +198,7 @@ function SlotCellPreview({ row, substatColors, useStatButtonColors }: SlotCellPr
 
 function ChampAvatar({ profile }: { profile: ChampionGearProfile }) {
   const theme = useTheme()
+  const championIconUrl = useChampionIconLookup()
   // Use baseId for icon URL — alt-art champions share a base hero icon.
   const src = championIconUrl(profile.champion.baseHeroId ?? profile.champion.id)
   const borderColor = useRarityAccentColor(profile.champion.rarity ?? 0) ?? theme.palette.divider

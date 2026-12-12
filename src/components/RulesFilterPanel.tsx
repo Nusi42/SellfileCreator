@@ -101,7 +101,7 @@ import { GEAR_INSPECTOR_RECIPE_FILTER_MODE_DEFAULT, type GearInspectorRecipeFilt
 import type { ChampionLocation } from '../lib/importers/gearDbNormalizer'
 import type { SubstatColorMap } from '../lib/renderColoredStatText'
 import { computeInlineSelectContentMaxWidth, computeInlineSelectPadding } from '../lib/inlineSelectAffordances'
-import { championIconUrl } from '../lib/iconMaps/championIconMap'
+import { useChampionIconLookup } from '../lib/iconMaps/championIconMap'
 import { useRarityAccentResolver } from '../lib/rarityColorContext'
 import { useStatControlColorMap } from '../lib/statColorContext'
 import { StatLabel } from './StatLabel'
@@ -658,6 +658,8 @@ function RulesFilterPanel({
   const isGearInspectorMode = mode === 'gearInspector'
   const { t, lang } = useI18n()
   useGearSetCatalogVersion()
+  // Portrait lookup; changes when a host page delivers the portraits, so the list redraws.
+  const championIconUrl = useChampionIconLookup()
   const theme = useTheme()
   // Always-on rarity accent for champion-option borders (like v1.0.26 — not scope-gated).
   const rarityAccentFor = useRarityAccentResolver()

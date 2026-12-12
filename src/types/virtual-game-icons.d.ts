@@ -7,6 +7,8 @@
 declare module 'virtual:game-icons' {
   /** True when the build found the asset pack. */
   export const configured: boolean
+  /** True for a host build: champion portraits come from the framing page, not the pack. */
+  export const hostChampionIcons: boolean
   export const champions: Readonly<Record<string, string>>
   export const factions: Readonly<Record<string, string>>
   export const sets: Readonly<Record<string, string>>

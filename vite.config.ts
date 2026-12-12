@@ -92,7 +92,13 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
   // shared modules, so both must resolve `virtual:game-icons` the same way.
   // Pack location: environment / .env.local, else the user-level file every clone shares.
   const gameAssetsDir = resolveGameAssetsDir(sfcEnv)
-  const gameIcons = () => gameIconsPlugin({ assetsDir: gameAssetsDir, require: sfcEnv.SFC_REQUIRE_GAME_ASSETS === '1' })
+  // SFC_HOST_CHAMP_ICONS=1: a build for a host application that frames the creator and
+  // sends the champion portraits itself (src/lib/hostChampionIcons.ts), so none are embedded.
+  const gameIcons = () => gameIconsPlugin({
+    assetsDir: gameAssetsDir,
+    require: sfcEnv.SFC_REQUIRE_GAME_ASSETS === '1',
+    hostChampionIcons: sfcEnv.SFC_HOST_CHAMP_ICONS === '1',
+  })
 
   // Playwright runs the dev server via the Playwright `webServer` hook.
   // Why: `vite-plugin-checker` can be noisy/unstable in this harness, and the e2e runs already gate on `npm run typecheck`.

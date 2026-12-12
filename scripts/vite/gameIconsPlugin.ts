@@ -20,6 +20,10 @@ import { searchForWorkspaceRoot, type Plugin } from 'vite'
  * emits (web build, `ico/<group>/` → `img/<group>/`) them exactly like regular assets.
  * Without one, it exports empty maps and `configured = false`; the icon maps then fall
  * back to the project's own placeholder art (src/lib/iconMaps/gameIcons.ts).
+ *
+ * `hostChampionIcons` (SFC_HOST_CHAMP_ICONS=1) builds for a host application that frames
+ * the creator and sends the champion portraits itself (src/lib/hostChampionIcons.ts):
+ * the champion group stays empty even with a pack, and the module says so.
  */
 export const GAME_ICONS_MODULE_ID = 'virtual:game-icons'
 // Rollup convention: a leading NUL marks a virtual module so other plugins leave it alone.
@@ -40,6 +44,8 @@ export type GameIconsPluginOptions = {
   assetsDir: string | undefined
   /** Fail the build when no pack is configured (release builds). */
   require?: boolean
+  /** Leave the champion portraits out: the framing host page delivers them. */
+  hostChampionIcons?: boolean
 }
 
 // Image files of one pack group, sorted so the generated module is stable across runs.
@@ -47,13 +53,15 @@ const listImages = (dir: string): string[] =>
   existsSync(dir) ? readdirSync(dir).filter((f) => IMAGE_EXT.test(f)).sort() : []
 
 // Generate the module source for a configured pack.
-function packModule(icoDir: string): string {
+function packModule(icoDir: string, hostChampionIcons: boolean): string {
   const imports: string[] = []
   const groups: string[] = []
   let n = 0
   for (const [exportName, sub] of Object.entries(IMAGE_GROUPS)) {
     const entries: string[] = []
-    for (const file of listImages(join(icoDir, sub))) {
+    // A host build takes its portraits from the framing page, so none are embedded.
+    const files = hostChampionIcons && exportName === 'champions' ? [] : listImages(join(icoDir, sub))
+    for (const file of files) {
       const local = `i${n++}`
       // Forward slashes keep the absolute import valid on Windows too.
       imports.push(`import ${local} from ${JSON.stringify(join(icoDir, sub, file).replace(/\\/g, '/'))}`)
@@ -67,19 +75,21 @@ function packModule(icoDir: string): string {
   return [
     ...imports,
     'export const configured = true',
+    `export const hostChampionIcons = ${hostChampionIcons}`,
     ...groups,
     `export const slotGlyphs = /* @__PURE__ */ Object.freeze(${glyphs.trim()})`,
   ].join('\n')
 }
 
 // Module source for a clone without the pack: empty maps, placeholders take over.
-const EMPTY_MODULE = [
+const emptyModule = (hostChampionIcons: boolean): string => [
   'export const configured = false',
+  `export const hostChampionIcons = ${hostChampionIcons}`,
   ...Object.keys(IMAGE_GROUPS).map((name) => `export const ${name} = Object.freeze({})`),
   'export const slotGlyphs = Object.freeze({})',
 ].join('\n')
 
-export function gameIconsPlugin({ assetsDir, require = false }: GameIconsPluginOptions): Plugin {
+export function gameIconsPlugin({ assetsDir, require = false, hostChampionIcons = false }: GameIconsPluginOptions): Plugin {
   const icoDir = assetsDir ? join(assetsDir, 'ico') : undefined
   const configured = icoDir !== undefined && existsSync(icoDir)
   return {
@@ -97,13 +107,14 @@ export function gameIconsPlugin({ assetsDir, require = false }: GameIconsPluginO
           + `(got ${assetsDir ? `"${assetsDir}", which has no ico/ folder` : 'nothing'}).`)
       }
       config.logger.info(`[game-icons] ${configured ? 'using the asset pack' : 'no asset pack configured: placeholder icons'}`)
+      if (hostChampionIcons) config.logger.info('[game-icons] champion portraits come from the host page (SFC_HOST_CHAMP_ICONS)')
     },
     resolveId(id) {
       return id === GAME_ICONS_MODULE_ID ? RESOLVED_ID : undefined
     },
     load(id) {
       if (id !== RESOLVED_ID) return undefined
-      return configured ? packModule(icoDir) : EMPTY_MODULE
+      return configured ? packModule(icoDir, hostChampionIcons) : emptyModule(hostChampionIcons)
     },
   }
 }
