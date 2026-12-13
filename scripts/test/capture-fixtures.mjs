@@ -17,7 +17,9 @@
  * dir is a disposable local cache.
  *
  * Compression is Node's BUILT-IN zstd (node:zlib, Node >= 22.15 / 23.8) — no native
- * binaries, works identically on Windows. Tar comes from the pure-JS `tar` package.
+ * binaries, works identically on Windows. Tar comes from the pure-JS `tar` package, whose
+ * create/extract speak web streams; they are bridged to the node:zlib streams here so the
+ * explicit zstd window parameters below stay in force.
  *
  * Packing anonymizes: RSL Helper frames name the player (`playerId`, `playerName`), and
  * those values also leak into derived strings such as `savedAs` file names. `pack` swaps
@@ -33,6 +35,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
+import { Readable, compose } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import * as tar from 'tar'
 import { anonymizeCaptureText } from './roster-anonymizer.mjs'
@@ -142,7 +145,8 @@ export async function packCaptureSession(sessionDirOrName) {
     }
     // Stream tar → zstd → file so the ~1 GB session never sits in memory at once.
     await pipeline(
-      tar.create({ cwd: staging, portable: true }, [session]),
+      // tar.create() yields a web ReadableStream; bridge it into the Node pipeline.
+      Readable.fromWeb(tar.create({ cwd: staging, portable: true }, [session])),
       zlib.createZstdCompress({ params: ZSTD_PACK_PARAMS }),
       fs.createWriteStream(out),
     )
@@ -173,11 +177,10 @@ export async function ensureCaptureSession(session) {
   fs.rmSync(staging, { recursive: true, force: true })
   fs.mkdirSync(staging, { recursive: true })
   try {
-    await pipeline(
-      fs.createReadStream(archive),
-      zlib.createZstdDecompress({ params: ZSTD_UNPACK_PARAMS }),
-      tar.extract({ cwd: staging }),
-    )
+    // tar.extract() reads a web stream from `input`; compose() keeps decompression errors
+    // propagating, and our own zstd stream keeps the explicit window cap.
+    const decompressed = compose(fs.createReadStream(archive), zlib.createZstdDecompress({ params: ZSTD_UNPACK_PARAMS }))
+    await tar.extract({ cwd: staging, input: Readable.toWeb(decompressed) })
     // A concurrent unpack (parallel Playwright projects) may have won the rename race;
     // treat "target appeared meanwhile" as success and keep whichever landed first.
     if (!fs.existsSync(target)) fs.renameSync(path.join(staging, session), target)
