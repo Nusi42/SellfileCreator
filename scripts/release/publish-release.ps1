@@ -124,7 +124,11 @@ try {
   $docsZip = Join-Path $work 'docs.zip'
   Invoke-GitChecked -C $RepoRoot archive --format=zip -o $docsZip $manifest.commit userDocs/HISTORY.md
   $docsDir = Join-Path $work 'docs'
-  Expand-Archive -LiteralPath $docsZip -DestinationPath $docsDir
+  # Not Expand-Archive: started from PowerShell 7, Windows PowerShell inherits its module
+  # path and loads the PowerShell 7 Archive module, whose Expand-Archive calls a .NET
+  # overload that Windows PowerShell does not have.
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [System.IO.Compression.ZipFile]::ExtractToDirectory($docsZip, $docsDir)
   $historyPath = Join-Path $docsDir 'userDocs\HISTORY.md'
 
   # The release text is this version's HISTORY entry, up to the next version heading.
