@@ -295,10 +295,10 @@ then the catch-all safeguards.
      note order (see [Application Behavior → SFC Global Note](app-behavior.md#sfc-global-note)).
      This used to be last-writer-wins, which dropped all but the final checkbox.
 
-- **Account-level wiring** (the tier buttons pre-answer every card): Midgame and Lategame ship the
-  parity defaults; Endgame additionally unticks 6★ Speed/Savage; Endgame+ keeps only the scarce
-  four on 6★ and Pinpoint/Chronophage on 5★. Picking a box by hand releases the tier button, as
-  with every other tier-forced answer.
+- **Account-level wiring** (the tier buttons pre-answer every card): every tier ticks all eight 6★
+  boxes. On 5★, Midgame ticks all eight; Lategame matches the card defaults (Speed/Savage/
+  Perception/Divine Speed unticked); Endgame and Endgame+ additionally untick Cruel/Lethal.
+  Picking a box by hand releases the tier button, as with every other tier-forced answer.
 
 ## Override wiring notes
 
