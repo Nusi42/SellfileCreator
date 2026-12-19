@@ -4,8 +4,6 @@
 
 - Release builds only check that the game asset pack folder exists, not that every icon is in it. A set, faction, or champion missing from the pack ships as a lettered placeholder tile with no error. Before the release, confirm every set, faction, and champion shows its real icon in the release build, or add a per-icon check to the asset plugin: `scripts/vite/gameIconsPlugin.ts`, `src/lib/iconMaps/gameIcons.ts`. Found in ccd6c5a4.
 
-- `docs/technical/tutorial.md` (line 9) and `docs/technical/ui-and-layout.md` (line 68) still describe the app as closed source, but the license change dropped that wording from the user-docs rules in CLAUDE.md. Reword both to match the public AGPL setup before the repository goes public. Found in f77b074a.
-
 ## v1.0.38 — 2026-07-16
 
 - Investigate and optimize autosave restore memory usage in multi-account scenarios — restoring previous session state shows 1.75 GB heap spike right after restore, before any endpoint frame; flagged as a secondary contributor to the OOM issue and needs follow-up investigation (b50e50e1)
