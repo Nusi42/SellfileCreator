@@ -81,6 +81,23 @@ export const buildArtifactSetSelectionKey = (
     .join('|')
 )
 
+// THE set-selection equality: both sides normalized first (legacy numeric/string ids,
+// duplicates, order), then compared on id + exclusion — the same two facts the key above
+// encodes. Accepts unknown so multi-edit drafts can compare raw field values directly.
+export const areArtifactSetSelectionsEqual = (left: unknown, right: unknown): boolean => {
+  const leftNorm = normalizeArtifactSetSelections(left)
+  const rightNorm = normalizeArtifactSetSelections(right)
+  if (leftNorm.length !== rightNorm.length) return false
+  for (let i = 0; i < leftNorm.length; i += 1) {
+    const leftEntry = leftNorm[i]!
+    const rightEntry = rightNorm[i]!
+    if (Number(leftEntry.id) !== Number(rightEntry.id)) return false
+    // Normalized entries carry `excluded` only when true; Boolean() covers the absent case.
+    if (Boolean(leftEntry.excluded) !== Boolean(rightEntry.excluded)) return false
+  }
+  return true
+}
+
 // Human-readable label for a sets+metasets selection (override-badge tooltips in the
 // recipe AND safeguard builders — one formatter so the two badges can never diverge).
 // Metaset names come first verbatim; set entries follow, excluded ones prefixed with

@@ -6,7 +6,16 @@ import ContextMenuPaper, { buildContextMenuPaperSlotProps, type ContextMenuPaper
 
 type MenuClickHandler = () => void
 
-// ── shared per-chip action builder ───────────────────────────────────────────
+// ── shared per-chip move enablement ──────────────────────────────────────────
+
+/**
+ * Which move entries a chip's menu disables: the first chip cannot move up / to the top,
+ * the last cannot move down / to the bottom. Shared by the recipe and safeguard chip lists,
+ * which otherwise build their menu actions inline (see SafeguardChipsPanel for why).
+ */
+export function resolveChipMoveBounds(idx: number, count: number): { isFirst: boolean; isLast: boolean } {
+  return { isFirst: idx <= 0, isLast: idx >= count - 1 }
+}
 
 type MoveAction = {
   handler: MenuClickHandler

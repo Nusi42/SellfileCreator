@@ -5,6 +5,7 @@ import {
   setRememberableViewPersistGetter,
   registerRememberableViewReset,
 } from '../../src/state/localStorageStore.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
 // ---------------------------------------------------------------------------
 // rememberableView semantics: a rememberable-view store's persistence is governed at
@@ -17,22 +18,10 @@ import {
 // shared localStorage.
 // ---------------------------------------------------------------------------
 
-type StorageStub = {
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-}
-
-const makeStorage = (): { stub: StorageStub; data: Map<string, string> } => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    stub: {
-      getItem: (k) => (data.has(k) ? data.get(k)! : null),
-      setItem: (k, v) => { data.set(k, v) },
-      removeItem: (k) => { data.delete(k) },
-    },
-  }
+// The shared stub, plus its backing map under the name the assertions below use.
+const makeStorage = (): { stub: LocalStorageStub; data: Map<string, string> } => {
+  const stub = createLocalStorageStub()
+  return { stub, data: stub.data }
 }
 
 let store: ReturnType<typeof makeStorage>

@@ -16,7 +16,13 @@ import type {
   MultiEditStatus,
   MultiEditArrayPatch,
 } from './recipeMultiEditDraft'
-import { areSelectionsIdentical } from './recipeMultiEditDraft'
+import { arraysEqual, optionalArraysEqual } from './array'
+import {
+  applyArtifactSetSelectionPatch,
+  applyNumberArrayPatch,
+  applyStringArrayPatch,
+  applyTagListPatch,
+} from './multiEditArrayPatch'
 import type { NameAppearance } from './nameAppearance'
 import type {
   ArtifactTypeId,
@@ -39,7 +45,7 @@ import {
   cloneSafeguardGroupSettings,
 } from './safeguards'
 import type { ArtifactSetSelectionEntry } from './gearSets/selection'
-import { normalizeArtifactSetSelections, pruneImplicitAnyExclusions } from './gearSets/selection'
+import { areArtifactSetSelectionsEqual, normalizeArtifactSetSelections, pruneImplicitAnyExclusions } from './gearSets/selection'
 import { isAccessorySlot, slotPatchIntroducesArtifact } from './gearInspectorDomain'
 
 // ── editable field projection ─────────────────────────────────────────────────
@@ -315,15 +321,15 @@ export function areSafeguardFieldValuesEqual(
     case 'factions':
     case 'substats':
       // Simple number array comparison (order-sensitive as stored).
-      return arePrimitiveArraysEqual(left as readonly unknown[], right as readonly unknown[])
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'tags':
     case 'metaSetNames':
-      return arePrimitiveArraysEqual(left as readonly unknown[], right as readonly unknown[])
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'appearanceName':
     case 'appearanceFgColor':
       return left === right
     case 'sets':
-      return areSetSelectionsEqual(left, right)
+      return areArtifactSetSelectionsEqual(left, right)
     case 'countMode':
     case 'groupCountMode':
       return areSafeguardCountModesEqual(left as SafeguardRuleCountMode, right as SafeguardRuleCountMode)
@@ -341,27 +347,6 @@ export function areSafeguardFieldValuesEqual(
     default:
       return left === right
   }
-}
-
-function arePrimitiveArraysEqual(left: readonly unknown[], right: readonly unknown[]): boolean {
-  const a = left ?? []
-  const b = right ?? []
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false
-  }
-  return true
-}
-
-function areSetSelectionsEqual(left: unknown, right: unknown): boolean {
-  const l = normalizeArtifactSetSelections(Array.isArray(left) ? left : [])
-  const r = normalizeArtifactSetSelections(Array.isArray(right) ? right : [])
-  if (l.length !== r.length) return false
-  for (let i = 0; i < l.length; i += 1) {
-    if (Number(l[i]!.id) !== Number(r[i]!.id)) return false
-    if (Boolean(l[i]!.excluded) !== Boolean(r[i]!.excluded)) return false
-  }
-  return true
 }
 
 /**
@@ -493,22 +478,9 @@ export function areSafeguardFieldPatchesEqual<K extends SafeguardFieldKey>(
   const l = left as MultiEditArrayPatch<unknown>
   const r = right as MultiEditArrayPatch<unknown>
   if (l.clear !== r.clear) return false
-  if (!shallowArrayEqual(l.replace, r.replace)) return false
-  if (!shallowArrayEqual(l.add, r.add)) return false
-  if (!shallowArrayEqual(l.remove, r.remove)) return false
-  return true
-}
-
-function shallowArrayEqual(
-  a: readonly unknown[] | undefined,
-  b: readonly unknown[] | undefined,
-): boolean {
-  if (!a && !b) return true
-  if (!a || !b) return false
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false
-  }
+  if (!optionalArraysEqual(l.replace, r.replace)) return false
+  if (!optionalArraysEqual(l.add, r.add)) return false
+  if (!optionalArraysEqual(l.remove, r.remove)) return false
   return true
 }
 
@@ -606,9 +578,8 @@ export function syncSafeguardMultiEditDraft(
   base: SafeguardMultiEditDraftState,
 ): SafeguardMultiEditDraftState {
   if (previous == null) return base
-  // ID-based selection comparison — reuse the index-array helper since it just
-  // checks element-wise equality and works for string arrays too.
-  if (!areSelectionsIdentical(previous.selection as unknown as number[], base.selection as unknown as number[])) return base
+  // ID-based selection comparison: element-wise, so a reordered selection is a new one.
+  if (!arraysEqual(previous.selection, base.selection)) return base
   const fields = {} as SafeguardMultiEditFields
   for (const key of SAFEGUARD_FIELD_KEYS) {
     const prevField = previous.fields[key]
@@ -697,7 +668,7 @@ function pruneRuleImplicitAnyExclusions(rule: SafeguardRule): SafeguardRule {
   const combo = rule.combination
   const hasMetaset = (combo.metaSetNames?.length ?? 0) > 0
   const next = pruneImplicitAnyExclusions(combo.sets ?? [], hasMetaset)
-  if (areSetSelectionsEqual(combo.sets ?? [], next)) return rule
+  if (areArtifactSetSelectionsEqual(combo.sets ?? [], next)) return rule
   return { ...rule, combination: { ...combo, sets: next } }
 }
 
@@ -744,35 +715,35 @@ function applySlotsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<Artifac
   }
   const current = Array.isArray(rule.combination.slots) ? rule.combination.slots.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, slots: next as ArtifactTypeId[] } }
 }
 
 function applyRanksPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<RankValue>): SafeguardRule {
   const current = Array.isArray(rule.combination.ranks) ? rule.combination.ranks.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, ranks: next as RankValue[] } }
 }
 
 function applyRaritiesPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<RankValue>): SafeguardRule {
   const current = Array.isArray(rule.combination.rarities) ? rule.combination.rarities.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, rarities: next as RankValue[] } }
 }
 
 function applyMainStatsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<StatVariant>): SafeguardRule {
   const current = Array.isArray(rule.combination.mainStats) ? rule.combination.mainStats.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, mainStats: next as StatVariant[] } }
 }
 
 function applyFactionsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<FactionId>): SafeguardRule {
   const current = Array.isArray(rule.combination.factions) ? rule.combination.factions.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   // Symmetric guard: if applying the patch would yield a non-empty factions list on
   // a rule whose slot scope includes any artifact piece, skip — the rule keeps both
   // its artifact slot(s) and its existing factions instead of one silently overwriting
@@ -785,7 +756,7 @@ function applyFactionsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<Fact
 function applySubstatsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<StatVariant>): SafeguardRule {
   const current = Array.isArray(rule.substats) ? rule.substats.map(Number) : []
   const next = applyNumberArrayPatch(current, patch)
-  if (arraysNumEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, substats: next as StatVariant[] }
 }
 
@@ -794,115 +765,22 @@ function applySetsPatch(
   patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
 ): SafeguardRule {
   const current = normalizeArtifactSetSelections(rule.combination.sets ?? [])
-  const next = applySetSelectionPatch(current, patch)
-  if (areSetSelectionsEqual(current, next)) return rule
+  const next = applyArtifactSetSelectionPatch(current, patch)
+  if (areArtifactSetSelectionsEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, sets: next } }
 }
 
-function applySetSelectionPatch(
-  current: readonly ArtifactSetSelectionEntry[],
-  patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-): ArtifactSetSelectionEntry[] {
-  if (patch.clear) return []
-  if (patch.replace && patch.replace.length >= 0) {
-    return normalizeArtifactSetSelections(patch.replace)
-  }
-  const removeIds = new Set(
-    normalizeArtifactSetSelections(patch.remove ?? []).map((e) => Number(e.id)),
-  )
-  const filtered = current.filter((e) => !removeIds.has(Number(e.id)))
-  const adds = normalizeArtifactSetSelections(patch.add ?? [])
-  return normalizeArtifactSetSelections([...filtered, ...adds])
-}
-
 function applyTagsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<string>): SafeguardRule {
-  // Tags are order-preserving; use string-patch but without the locale sort to
-  // keep user-specified insertion order intact.
+  // Order-preserving tag patch, the same one the recipe builder applies.
   const current = Array.isArray(rule.tags) ? rule.tags.map(String) : []
-  const next = applyTagsStringPatch(current, patch)
-  if (arraysStrEqual(current, next)) return rule
+  const next = applyTagListPatch(current, patch)
+  if (arraysEqual(current, next)) return rule
   return { ...rule, tags: next }
 }
 
 function applyMetaSetNamesPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<string>): SafeguardRule {
   const current = Array.isArray(rule.combination.metaSetNames) ? rule.combination.metaSetNames.map(String) : []
   const next = applyStringArrayPatch(current, patch)
-  if (arraysStrEqual(current, next)) return rule
+  if (arraysEqual(current, next)) return rule
   return { ...rule, combination: { ...rule.combination, metaSetNames: next } }
 }
-
-// ── low-level array patch ────────────────────────────────────────────────────
-
-function applyNumberArrayPatch(
-  source: readonly number[],
-  patch: MultiEditArrayPatch<number>,
-): number[] {
-  if (patch.clear) return []
-  if (patch.replace !== undefined) {
-    return Array.from(new Set(patch.replace.map(Number))).sort((a, b) => a - b)
-  }
-  const set = new Set<number>(source.map(Number))
-  if (patch.remove) { for (const v of patch.remove) set.delete(Number(v)) }
-  if (patch.add) { for (const v of patch.add) set.add(Number(v)) }
-  return Array.from(set).sort((a, b) => a - b)
-}
-
-function applyStringArrayPatch(
-  source: readonly string[],
-  patch: MultiEditArrayPatch<string>,
-): string[] {
-  if (patch.clear) return []
-  if (patch.replace !== undefined) {
-    return Array.from(new Set(patch.replace.map(String))).sort((a, b) => a.localeCompare(b))
-  }
-  const set = new Set<string>(source.map(String))
-  if (patch.remove) { for (const v of patch.remove) set.delete(String(v)) }
-  if (patch.add) { for (const v of patch.add) set.add(String(v)) }
-  return Array.from(set).sort((a, b) => a.localeCompare(b))
-}
-
-// Order-preserving variant used for tags (user-specified insertion order is meaningful).
-function applyTagsStringPatch(
-  source: readonly string[],
-  patch: MultiEditArrayPatch<string>,
-): string[] {
-  if (patch.clear) return []
-  if (patch.replace !== undefined) {
-    // Dedupe while preserving order of first appearance.
-    const seen = new Set<string>()
-    const out: string[] = []
-    for (const v of patch.replace) {
-      const s = String(v)
-      if (!seen.has(s)) { seen.add(s); out.push(s) }
-    }
-    return out
-  }
-  const removeSet = new Set<string>((patch.remove ?? []).map(String))
-  const filtered = source.filter((v) => !removeSet.has(String(v)))
-  const existingSet = new Set<string>(filtered.map(String))
-  const added: string[] = []
-  for (const v of (patch.add ?? [])) {
-    const s = String(v)
-    if (!existingSet.has(s)) { existingSet.add(s); added.push(s) }
-  }
-  return [...filtered, ...added]
-}
-
-function arraysNumEqual(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (Number(a[i]) !== Number(b[i])) return false
-  }
-  return true
-}
-
-function arraysStrEqual(a: readonly string[], b: readonly string[]): boolean {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (String(a[i]) !== String(b[i])) return false
-  }
-  return true
-}
-
-// ── rule cloning ──────────────────────────────────────────────────────────────
-

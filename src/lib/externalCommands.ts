@@ -7,6 +7,37 @@ import { CHAMPION_COLUMN_KEYS } from './importers/gearDbSchema'
 
 type UnknownRecord = Record<string, unknown>
 
+// The event (JSON-RPC notification) names RSL Helper sends. THE spelling of each: the
+// handler branches below match against these, and lib/externalWsProtocol types inbound
+// event names from them, so a renamed event cannot leave one side behind.
+const EXTERNAL_EVENT_SELECT_RULE = 'selectRule'
+// Capability handshake: the client announces the protocol features it supports (and may
+// name itself) as its first answer to requestSfcSync. Optional — a client that never sends
+// it runs on the default feature set. See lib/clientCapabilities.ts.
+const EXTERNAL_EVENT_CAPABILITIES = 'capabilities'
+// Separate per-type gear data messages. Each carries one collection, keyed by the event
+// name itself, so the sender can stream them independently.
+const EXTERNAL_EVENT_GEAR_DB_ARTIFACTS = 'artifacts'
+const EXTERNAL_EVENT_GEAR_DB_CHAMPIONS = 'champions'
+const EXTERNAL_EVENT_GEAR_DB_INBOX_ARTIFACTS = 'inboxArtifacts'
+const EXTERNAL_EVENT_GEAR_DB_LAST_USED = 'lastUsed'
+// Equip-only feed: { championId: { slot: artifactId } }. Pushed on every gear move,
+// unlike `champions`, which RSL Helper only re-sends when a champion itself changes.
+const EXTERNAL_EVENT_GEAR_DB_EQUIPPED = 'ArtifactByHeroID'
+
+export type ExternalCommandEventName =
+  | typeof EXTERNAL_EVENT_SELECT_RULE
+  | typeof EXTERNAL_EVENT_CAPABILITIES
+  | typeof EXTERNAL_EVENT_GEAR_DB_ARTIFACTS
+  | typeof EXTERNAL_EVENT_GEAR_DB_CHAMPIONS
+  | typeof EXTERNAL_EVENT_GEAR_DB_INBOX_ARTIFACTS
+  | typeof EXTERNAL_EVENT_GEAR_DB_LAST_USED
+  | typeof EXTERNAL_EVENT_GEAR_DB_EQUIPPED
+
+// Event names match loosely: case and punctuation are ignored, so `SelectRule`,
+// `select_rule` and `selectrule` are the same event.
+const normalizeEventName = (name: string): string => name.trim().toLowerCase().replace(/[^a-z0-9]/g, '')
+
 type CaseInsensitiveLookup = {
   get: (...keys: string[]) => unknown
   // Presence check that survives an explicit `null` value, which `get` alone cannot
@@ -205,7 +236,7 @@ const extractString = (value: unknown): string | null => {
 
 export function normalizeExternalEvent(name: string, payload: unknown): ExternalCommand | null {
   // Trim and normalize the event name so aliases stay consistent.
-  const normalized = name.trim().toLowerCase().replace(/[^a-z0-9]/g, '')
+  const normalized = normalizeEventName(name)
   // Reject empty or non-alphanumeric event names immediately.
   if (!normalized) return null
   // Treat non-object payloads as empty to keep lookups safe.
@@ -218,7 +249,7 @@ export function normalizeExternalEvent(name: string, payload: unknown): External
   const playerName = extractString(lookup.get('playername'))
 
   // Handle rule selection aliases from Helper and test tooling.
-  if (normalized === 'selectrule' || normalized === 'select' || normalized === 'selectconfig' || normalized === 'selectrow') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_SELECT_RULE) || normalized === 'select' || normalized === 'selectconfig' || normalized === 'selectrow') {
     // Accept either `rowNumber` or shorter `row` fields for compatibility.
     const rowNumberValue = lookup.get('rownumber', 'row')
     // Coerce the incoming value so we can validate bounds.
@@ -239,9 +270,9 @@ export function normalizeExternalEvent(name: string, payload: unknown): External
   // display name — as the first answer to requestSfcSync. Tokens are passed through RAW;
   // lib/clientCapabilities decides which are known, so an unrecognized feature name is
   // ignored in exactly one place rather than rejected here.
-  if (normalized === 'capabilities') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_CAPABILITIES)) {
     // Accept the same shapes the gear feeds do: a named key, or a bare array as the payload.
-    const rawList = resolveEventCollection(lookup, payload, 'capabilities')
+    const rawList = resolveEventCollection(lookup, payload, EXTERNAL_EVENT_CAPABILITIES)
     // Non-array (or absent) means "announced nothing" — still a valid handshake, and
     // distinct from never sending the packet at all.
     const capabilities = Array.isArray(rawList)
@@ -259,46 +290,46 @@ export function normalizeExternalEvent(name: string, payload: unknown): External
 
   // Separate per-type gear messages — each carries a single collection so the
   // sender can publish them individually rather than in one combined snapshot.
-  if (normalized === 'artifacts') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_GEAR_DB_ARTIFACTS)) {
     // Params carry ArtifactLog-style rows: { artifacts: ArtifactLog[] }.
     // The endpoint switched to the ArtifactLog shape (kindId/rankId/rarityId),
     // so we delegate to the ArtifactLog parser instead of the raw DB row parser.
-    const rows = parseArtifactLogArray(resolveEventCollection(lookup, payload, 'artifacts'), null)
+    const rows = parseArtifactLogArray(resolveEventCollection(lookup, payload, EXTERNAL_EVENT_GEAR_DB_ARTIFACTS), null)
     const command: GearDbArtifactsCommand = { kind: 'gearDbArtifacts', artifacts: rows, playerId, playerName }
     return command
   }
-  if (normalized === 'champions') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_GEAR_DB_CHAMPIONS)) {
     // Params key matches the method name: { champions: GearDbChampionRow[] }.
     // Read the raw array once — champion rows carry an `artifacts` slot map that
     // must be inverted before parseChampionRow strips those extra fields.
-    const rawArray = resolveEventCollection(lookup, payload, 'champions')
+    const rawArray = resolveEventCollection(lookup, payload, EXTERNAL_EVENT_GEAR_DB_CHAMPIONS)
     const equippedByArtifact = buildEquippedByArtifactMap(rawArray)
     const rows = parseChampionArray(rawArray)
     const command: GearDbChampionsCommand = { kind: 'gearDbChampions', champions: rows, equippedByArtifact, playerId, playerName }
     return command
   }
-  if (normalized === 'inboxartifacts') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_GEAR_DB_INBOX_ARTIFACTS)) {
     // Params carry ArtifactLog-style rows: { inboxArtifacts: ArtifactLog[] }.
     // Mirrors the artifacts branch — same schema change applies to inbox items.
     // Casing variants (inboxartifacts, InboxArtifacts) resolve via resolveEventCollection.
-    const rows = parseArtifactLogArray(resolveEventCollection(lookup, payload, 'inboxArtifacts'), null)
+    const rows = parseArtifactLogArray(resolveEventCollection(lookup, payload, EXTERNAL_EVENT_GEAR_DB_INBOX_ARTIFACTS), null)
     const command: GearDbInboxArtifactsCommand = { kind: 'gearDbInboxArtifacts', inboxArtifacts: rows, playerId, playerName }
     return command
   }
-  if (normalized === 'lastused') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_GEAR_DB_LAST_USED)) {
     // Params key matches the method name: { lastUsed: GearDbLastUsedRow[] }.
-    const rows = parseLastUsedArray(resolveEventCollection(lookup, payload, 'lastUsed'))
+    const rows = parseLastUsedArray(resolveEventCollection(lookup, payload, EXTERNAL_EVENT_GEAR_DB_LAST_USED))
     const command: GearDbLastUsedCommand = { kind: 'gearDbLastUsed', lastUsed: rows, playerId, playerName }
     return command
   }
 
-  if (normalized === 'artifactbyheroid') {
+  if (normalized === normalizeEventName(EXTERNAL_EVENT_GEAR_DB_EQUIPPED)) {
     // Params key matches the method name: { ArtifactByHeroID: { championId: { slot: artifactId } } }.
     // This is the ONLY equip feed that tracks gear moves: RSL Helper re-sends `champions`
     // just when a champion changes (vault move, level, ascension), whereas moving gear
     // between champions pushes `ArtifactByHeroID` + `artifacts` alone. Consuming it keeps
     // cID correct instead of showing stale equips until the next champions packet.
-    const rawMap = resolveEventCollection(lookup, payload, 'ArtifactByHeroID')
+    const rawMap = resolveEventCollection(lookup, payload, EXTERNAL_EVENT_GEAR_DB_EQUIPPED)
     const equippedByArtifact = buildEquippedByArtifactFromHeroMap(rawMap)
     const command: GearDbEquippedCommand = { kind: 'gearDbEquipped', equippedByArtifact, playerId, playerName }
     return command

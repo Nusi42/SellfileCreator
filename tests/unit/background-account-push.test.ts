@@ -42,32 +42,16 @@ import { defaultSubstatTargets } from '../../src/lib/hsfBuilder.js'
 import { warmupWasmRuleEngine } from '../../src/lib/wasm/wasmRuleEngine.js'
 import type { ExternalCommand } from '../../src/lib/externalCommands.js'
 import type { HeadlessPipelineParams } from '../../src/lib/headlessRuleCachePipeline.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
 // ---------------------------------------------------------------------------
 // Browser-global stubs (same pattern as accounts.test.ts): Map-backed storage
 // plus the location/history members the account bootstrap touches.
 // ---------------------------------------------------------------------------
 
-type StorageStub = {
-  data: Map<string, string>
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-  key(index: number): string | null
-  readonly length: number
-}
+type StorageStub = LocalStorageStub
 
-const makeStorage = (): StorageStub => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key) => (data.has(key) ? data.get(key)! : null),
-    setItem: (key, value) => { data.set(key, value) },
-    removeItem: (key) => { data.delete(key) },
-    key: (index) => [...data.keys()][index] ?? null,
-    get length() { return data.size },
-  }
-}
+const makeStorage = createLocalStorageStub
 
 const freshWindow = (): StorageStub => {
   const storage = makeStorage()

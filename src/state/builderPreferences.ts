@@ -92,7 +92,7 @@ const builderSafeguardCollapsedStore = createLocalStorageStore<BuilderPanelColla
 export const useBuilderRecipeCollapsedPreference = createLocalStorageStateHook(builderRecipeCollapsedStore)
 export const useBuilderSafeguardCollapsedPreference = createLocalStorageStateHook(builderSafeguardCollapsedStore)
 
-// Resets both builder panels to defaults, called by the pre-dialog reset useLayoutEffect.
+// Resets both builder panels to defaults; the tutorial calls it so it starts from a clean layout.
 export function resetBuilderCollapsedPreferences(): void {
   builderRecipeCollapsedStore.set(cloneDefaultBuilderPanelCollapsed())
   builderSafeguardCollapsedStore.set(cloneDefaultBuilderPanelCollapsed())

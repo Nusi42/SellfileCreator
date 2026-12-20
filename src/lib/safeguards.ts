@@ -1,3 +1,4 @@
+import { arraysEqual } from './array'
 import { stableSerialize } from './stableSerialize'
 import { isAccessorySlot, ACCESSORY_SLOT_IDS } from './gearInspectorDomain'
 import { normalizeGearInspectorSortWeight, GEAR_INSPECTOR_SORT_WEIGHT_DEFAULT } from './gearInspectorSort'
@@ -2178,18 +2179,6 @@ export function resolveSafeguardRuleLabel(source: SafeguardLabelSource): string 
 // These are SSOT exports consumed by both SafeguardBuilderPanel and SafeguardsTab.
 // Keeping them here avoids duplicating the logic across component files.
 
-/** Compares two numeric arrays element-wise without allocating new copies. */
-function areArraysEqual(left: readonly number[], right: readonly number[]): boolean {
-  // Fast path: shared reference means equal.
-  if (left === right) return true
-  // Different lengths can never match.
-  if (left.length !== right.length) return false
-  // Walk in order so position changes are detected.
-  for (let i = 0; i < left.length; i++) {
-    if (Number(left[i]) !== Number(right[i])) return false
-  }
-  return true
-}
 
 /** Compares two substat weight maps by key-value pairs (order-independent). */
 function areWeightMapsEqual(
@@ -2256,7 +2245,7 @@ export function constrainSafeguardSubstats(
   // Drop weight entries that no longer have a corresponding substat.
   const nextWeights = pruneSafeguardsSubstatWeights(rule.substatWeights, filtered)
   // Bail early when only the combination changed; avoids a needless re-render.
-  const substatsUnchanged = areArraysEqual(filtered, rule.substats ?? [])
+  const substatsUnchanged = arraysEqual(filtered, rule.substats ?? [])
   const matchUnchanged = nextMatch === rule.substatMatch
   const weightsUnchanged = areWeightMapsEqual(nextWeights, rule.substatWeights)
   if (substatsUnchanged && matchUnchanged && weightsUnchanged) {

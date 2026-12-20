@@ -7,14 +7,14 @@
 import { ACCESSORY_NO_SET_ID } from './constants'
 import { evaluateFirst, type TestItem } from './ruleEval'
 import type { HsfRuleWithRecipe } from './merge'
-import { ALLOWED_MAIN_BY_SLOT, ALLOWED_SUB_BY_SLOT, ArtifactSet, ArtifactType, Faction, StatVariant, type ArtifactSetId, type ArtifactTypeId, type FactionId, type LevelMilestone, type RankValue } from './types'
+import { ALLOWED_MAIN_BY_SLOT, ALLOWED_SUB_BY_SLOT, ArtifactSet, ArtifactType, Faction, StatVariant, type ArtifactSetId, type ArtifactTypeId, type FactionId, LEVEL_MILESTONES, type LevelMilestone, type RankValue } from './types'
 import { isAccessorySlot } from './gearInspectorDomain'
 import { substatMatchesMainVariant } from './statCompatibility'
 import { baseMinForStarV } from './hsfBuilder'
 import type { SubstatTargetTable } from './hsfBuilder/types'
 
-// Simulation milestone levels mirror the builder + preview milestones.
-export const DUNGEON_SIM_LEVELS: readonly LevelMilestone[] = [0, 4, 8, 12, 16] as const
+// Simulation milestone levels ARE the builder + preview milestones.
+export const DUNGEON_SIM_LEVELS: readonly LevelMilestone[] = LEVEL_MILESTONES
 // Default milestone for collapsed tables uses the final roll checkpoint.
 export const DUNGEON_SIM_DEFAULT_LEVEL: LevelMilestone = (
   DUNGEON_SIM_LEVELS[DUNGEON_SIM_LEVELS.length - 1] as LevelMilestone

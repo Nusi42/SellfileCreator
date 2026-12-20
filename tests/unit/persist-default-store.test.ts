@@ -10,27 +10,11 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createLocalStorageStore } from '../../src/state/localStorageStore.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
-type StorageStub = {
-  data: Map<string, string>
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-  key(index: number): string | null
-  readonly length: number
-}
+type StorageStub = LocalStorageStub
 
-const makeStorage = (): StorageStub => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key) => (data.has(key) ? data.get(key)! : null),
-    setItem: (key, value) => { data.set(key, value) },
-    removeItem: (key) => { data.delete(key) },
-    key: (index) => [...data.keys()][index] ?? null,
-    get length() { return data.size },
-  }
-}
+const makeStorage = createLocalStorageStub
 
 const installStorage = (storage: StorageStub): StorageStub => {
   ;(globalThis as Record<string, unknown>).window = { localStorage: storage }

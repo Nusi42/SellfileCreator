@@ -7,6 +7,7 @@
  * - Rule builder UI, metasets, substatTargets, and autosave
  * - Color management for substat chips and various dialogs
  */
+import { arraysEqual } from './lib/array'
 import { scopeColorsText } from './lib/colorScope'
 import { ANCHORED_LOAD_PROVENANCE, loadProvenanceFromAutosave, provenanceIsClean, readAutosaveDivergedAt, restoreProvenance, type SfcLoadProvenance, type SfcProvenance } from './lib/sfcProvenance'
 import { dirtyStampIsClean } from './lib/stalenessRamp'
@@ -7398,13 +7399,6 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
     }
     describeNextChange(descriptor)
     const metasById = new Map(metasets.map((meta) => [meta.name, meta]))
-    const stringArraysEqual = (a: readonly string[], b: readonly string[]): boolean => {
-      if (a.length !== b.length) return false
-      for (let i = 0; i < a.length; i += 1) {
-        if (a[i] !== b[i]) return false
-      }
-      return true
-    }
     setBuilder((prev) => {
       const currentMetaIds = prev.artifactMetaSets ?? []
       if (currentMetaIds.length === 0) {
@@ -7414,7 +7408,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
         const metasToMerge = currentMetaIds.map((metaId) => metasById.get(metaId)).filter((meta): meta is Metaset => Boolean(meta))
         const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(prev.artifactSets, metasToMerge)
         const nextMeta: string[] = []
-        const metaChanged = !stringArraysEqual(currentMetaIds, nextMeta)
+        const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
         const setsChanged = !areSetEntriesEqual(prev.artifactSets, nextSets)
         if (!metaChanged && !setsChanged) return prev
         return {
@@ -7424,7 +7418,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
         }
       }
       const nextMeta = (mode === 'replaceMeta' && replacementId) ? [replacementId] : []
-      const metaChanged = !stringArraysEqual(currentMetaIds, nextMeta)
+      const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
       if (!metaChanged) return prev
       return {
         ...prev,
@@ -7443,7 +7437,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
         if (mode === 'replaceSets') {
           const metasToMerge = metaIds.map((metaId) => metasById.get(metaId)).filter((meta): meta is Metaset => Boolean(meta))
           const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(rule.combination.sets, metasToMerge)
-          const metaChanged = !stringArraysEqual(metaIds, nextMeta)
+          const metaChanged = !arraysEqual(metaIds, nextMeta)
           const setsChanged = !areSetEntriesEqual(rule.combination.sets, nextSets)
           if (!metaChanged && !setsChanged) return rule
           mutated = true
@@ -7456,7 +7450,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
             },
           }
         }
-        const metaChanged = !stringArraysEqual(metaIds, nextMeta)
+        const metaChanged = !arraysEqual(metaIds, nextMeta)
         if (!metaChanged) return rule
         mutated = true
         return {
@@ -7480,13 +7474,13 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
         if (mode === 'replaceSets') {
           const metasToMerge = currentMetaIds.map((metaId) => metasById.get(metaId)).filter((meta): meta is Metaset => Boolean(meta))
           const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(recipe.artifactSets, metasToMerge)
-          const metaChanged = !stringArraysEqual(currentMetaIds, nextMeta)
+          const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
           const setsChanged = !areSetEntriesEqual(recipe.artifactSets, nextSets)
           if (!metaChanged && !setsChanged) return recipe
           anyChanged = true
           return { ...recipe, artifactMetaSets: nextMeta, artifactSets: nextSets }
         }
-        const metaChanged = !stringArraysEqual(currentMetaIds, nextMeta)
+        const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
         if (!metaChanged) return recipe
         anyChanged = true
         return { ...recipe, artifactMetaSets: nextMeta, artifactSets: recipe.artifactSets ?? [] }

@@ -24,6 +24,7 @@ import {
 } from '../../src/types/restoreAutosaveSelection.js'
 import { resolveDirtySince } from '../../src/lib/stalenessRamp.js'
 import { clampSavedIndex } from '../../src/hooks/useSfcHistory.js'
+import { createLocalStorageStub } from './helpers/localStorageStub.js'
 
 // ---------------------------------------------------------------------------
 // Provenance — which loads leave the document clean.
@@ -458,15 +459,8 @@ test('a pre-field entry restores as a recovery of unknown age', () => {
 
 // A minimal localStorage stand-in for the storage helpers (node has none).
 const installMemoryStorage = () => {
-  const store = new Map<string, string>()
-  const storage = {
-    getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => { store.set(k, String(v)) },
-    removeItem: (k: string) => { store.delete(k) },
-    clear: () => { store.clear() },
-    key: (i: number) => [...store.keys()][i] ?? null,
-    get length() { return store.size },
-  }
+  const storage = createLocalStorageStub()
+  const store = storage.data
   // The helpers go through window.localStorage (the guard the incognito file:// launch
   // needs), so the stand-in has to hang off a window object, not the global.
   ;(globalThis as unknown as { window: unknown }).window = { localStorage: storage }

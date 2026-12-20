@@ -4,13 +4,14 @@ import { SetIcon } from './SetIcon'
 import { FONT_FAMILY_MONO } from '../lib/constants'
 import { useI18n } from '../lib/i18n'
 import {
+  DUNGEON_SIM_LEVELS,
   EVENT_SPOTLIGHT_DEFAULT,
+  type DungeonSimCell,
   type DungeonSimDungeonResults,
 } from '../lib/dungeonSimulator'
 import { getLocalizedGearSetName } from '../lib/types'
 import type { ArtifactSetId, LevelMilestone } from '../lib/types'
 import type { SubstatTargetTable } from '../lib/hsfBuilder/types'
-import type { DungeonSimCell } from '../lib/dungeonSimulator'
 import MarkdownTooltip from './MarkdownTooltip'
 import { useDungeonNoteSimulator, NOTE_SIM_CONFIGS } from '../hooks/useDungeonNoteSimulator'
 import { NoteRenderContext } from './NoteDialog'
@@ -90,7 +91,7 @@ const NOTE_SIM_SPIDER_COLUMNS: readonly { configId: string }[] = [
 ] as const
 
 // All 5 milestone levels as rows; level-up mode captures each checkpoint without extra CPU cost.
-const NOTE_SIM_LEVELS: readonly LevelMilestone[] = [0, 4, 8, 12, 16] as const
+const NOTE_SIM_LEVELS: readonly LevelMilestone[] = DUNGEON_SIM_LEVELS
 
 // Fixed per-table widths (px). Each `<Table>` is `tableLayout:fixed` with one of these explicit
 // widths (capped to the container via maxWidth:100%), so it sizes to a predictable width instead of

@@ -11,28 +11,12 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { computeCrc32, loadAutosave, removeAutosave, saveAutosave } from '../../src/lib/autosave.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
-type StorageStub = {
-  data: Map<string, string>
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-  key(index: number): string | null
-  readonly length: number
-}
+type StorageStub = LocalStorageStub
 
-// Map-backed localStorage stub, mirroring the pattern in background-account-push.test.ts.
-const makeStorage = (): StorageStub => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key) => (data.has(key) ? data.get(key)! : null),
-    setItem: (key, value) => { data.set(key, value) },
-    removeItem: (key) => { data.delete(key) },
-    key: (index) => [...data.keys()][index] ?? null,
-    get length() { return data.size },
-  }
-}
+// Map-backed localStorage stub shared by every unit test (helpers/localStorageStub.ts).
+const makeStorage = createLocalStorageStub
 
 // lib/autosave.ts uses the BARE `localStorage` global, so point that at the stub.
 const installStorage = (): StorageStub => {

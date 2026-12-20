@@ -36,7 +36,7 @@ import type { I18nKey } from './i18n'
 // Numeric widget bounds mirror the apply-side clamp SSOTs — never re-spelled here.
 import { SUBSTAT_TARGET_MAX_ROLLS } from './constants'
 // Tag merge/normalize SSOT — the tag autocomplete unions selector tags with rule tags.
-import { mergeTagList, normalizeTagList } from './tagHelpers'
+import { mergeTags, normalizeTagList } from './tagHelpers'
 import { GEAR_INSPECTOR_SORT_WEIGHT_MAX, GEAR_INSPECTOR_SORT_WEIGHT_MIN, GEAR_INSPECTOR_SORT_WEIGHT_STEP } from './gearInspectorSort'
 import {
   type RecipeOverridesOperation,
@@ -1081,5 +1081,5 @@ export function collectOverridesTagSuggestions(
   note: string,
   ruleTagLists: readonly (readonly string[] | null | undefined)[],
 ): string[] {
-  return mergeTagList(collectKnownSelectorTags(note), collectSafeguardRuleTags(ruleTagLists)).sort()
+  return mergeTags(collectKnownSelectorTags(note), collectSafeguardRuleTags(ruleTagLists)).sort()
 }

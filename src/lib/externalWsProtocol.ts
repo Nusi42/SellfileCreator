@@ -1,3 +1,4 @@
+import type { ExternalCommandEventName } from './externalCommands'
 import { safeGetItem, safeSetItem, safeRemoveItem } from './safeStorage'
 import { createListenerSet } from './listenerSet'
 import { ACCOUNT_BASE_KEY_SIMPLE_CUSTOM_SNAPSHOT, ACCOUNT_BASE_KEY_SIMPLE_VARIANT, resolveAccountScopedKey } from './accounts'
@@ -294,24 +295,11 @@ export const resolveSellfileUploadTarget = (): SellfileUploadTarget => (
 // Event names reuse the existing external command identifiers.
 export const EXTERNAL_WS_EVENT_GEAR_DB_FILE_BINARY = 'gearDbFileBinary'
 
-// Limit accepted event values so callers do not drift. The names below are only checked
-// as types here; their handlers compare against the command identifiers.
+// Limit accepted event values so callers do not drift. The command events are named once,
+// in lib/externalCommands, whose handlers match against the same constants.
 type ExternalWsEventName =
-  // Capability handshake: the client announces the protocol features it supports (and may
-  // name itself) as its first answer to requestSfcSync. Optional — a client that never sends
-  // it runs on the default feature set. See lib/clientCapabilities.ts.
-  | 'capabilities'
-  | 'selectRule'
+  | ExternalCommandEventName
   | typeof EXTERNAL_WS_EVENT_GEAR_DB_FILE_BINARY
-  // Separate per-type gear data messages pushed by RSL Helper.
-  // Each carries one collection so the sender can stream them independently.
-  | 'artifacts'
-  | 'champions'
-  | 'inboxArtifacts'
-  | 'lastUsed'
-  // Equip-only feed: { championId: { slot: artifactId } }. Pushed on every gear move,
-  // unlike `champions`, which RSL Helper only re-sends when a champion itself changes.
-  | 'ArtifactByHeroID'
 
 // Only JSON-RPC is supported; keep the type alias for call-site clarity.
 type ExternalWsProtocol = typeof EXTERNAL_WS_SUBPROTOCOL_JSONRPC

@@ -5,6 +5,7 @@ import {
   refreshAutoPushOwnershipIfOwner,
   __resetAutoPushOwnershipForTests,
 } from '../../src/lib/autoPushOwnership.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
 // ---------------------------------------------------------------------------
 // Cross-tab auto-push ownership: a single localStorage token gates who may
@@ -13,22 +14,8 @@ import {
 // the sessionStorage global to simulate switching which tab is executing.
 // ---------------------------------------------------------------------------
 
-type StorageStub = {
-  data: Map<string, string>
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-}
-
-const makeStorage = (): StorageStub => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key) => (data.has(key) ? data.get(key)! : null),
-    setItem: (key, value) => { data.set(key, value) },
-    removeItem: (key) => { data.delete(key) },
-  }
-}
+type StorageStub = LocalStorageStub
+const makeStorage = createLocalStorageStub
 
 // One shared localStorage (cross-tab); a per-tab sessionStorage is installed per "tab".
 let sharedLocal: StorageStub

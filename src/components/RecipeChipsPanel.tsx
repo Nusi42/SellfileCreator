@@ -12,7 +12,7 @@ import type { Metaset } from '../lib/metasets'
 import { useContextMenuPaperGuard } from '../hooks/useContextMenuPaperGuard'
 import { useContextMenuButtonHint } from '../hooks/useContextMenuButtonHint'
 import { CONTEXT_HINT_IDS } from '../hooks/contextMenuHintIds'
-import { RecipeContextMenu } from './RecipeContextMenu'
+import { RecipeContextMenu, resolveChipMoveBounds } from './RecipeContextMenu'
 import { useGearSetCatalogVersion } from '../hooks/useGearSetCatalogVersion'
 import { useChipListDnd } from '../hooks/useChipListDnd'
 import { useChipListKeyboard } from '../hooks/useChipListKeyboard'
@@ -248,8 +248,7 @@ function RecipeChipsPanel(props: {
     const idx = chipMenu.chipIdx
     // idx < 0 means background right-click — show list-level actions only.
     const isChipMenu = idx >= 0
-    const isFirst = idx <= 0
-    const isLast = idx >= recipes.length - 1
+    const { isFirst, isLast } = resolveChipMoveBounds(idx, recipes.length)
     return {
       ...(isChipMenu ? {
         duplicate:  () => onDuplicate(idx),

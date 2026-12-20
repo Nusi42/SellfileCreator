@@ -9,7 +9,6 @@ import assert from 'node:assert/strict'
 import {
   buildTagVocabulary,
   canonicalTagTokens,
-  mergeTagList,
   mergeTags,
   normalizeTagList,
   normalizeTagValue,
@@ -64,8 +63,8 @@ test('mergeTags appends without duplicating', () => {
   assert.deepEqual(mergeTags([], ['a', 'a', 'b']), ['a', 'b'])
 })
 
-test('mergeTagList preserves base ordering', () => {
-  assert.deepEqual(mergeTagList(['b', 'a'], ['c', 'a']), ['b', 'a', 'c'])
+test('mergeTags preserves base ordering', () => {
+  assert.deepEqual(mergeTags(['b', 'a'], ['c', 'a']), ['b', 'a', 'c'])
 })
 
 test('canonicalTagTokens normalizes both sides of a picker comparison', () => {

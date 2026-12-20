@@ -132,7 +132,7 @@ import {
   applyMultiEditFieldsToRecipe,
   getDirtyBuilderFieldKeys,
 } from '../lib/recipeMultiEditDraft'
-import { canonicalTagTokens, mergeTagList, mergeTags, normalizeTagValue, summarizeTagPresence, type TagVocabulary } from '../lib/tagHelpers'
+import { canonicalTagTokens, mergeTags, normalizeTagValue, summarizeTagPresence, type TagVocabulary } from '../lib/tagHelpers'
 import { BuilderTagChipStrip, BuilderTagChipList, BuilderTagPicker, TAG_FLYOUT_WIDTH_PX } from './BuilderTagChips'
 import { useDisplayPreferences } from '../state/preferencesState'
 import { useSetsOrderPreference } from '../state/setsOrderPreference'
@@ -2151,7 +2151,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       stageTagPatch(normalizedAdds, 'all')
     } else {
       // Merge additions into the current tag list.
-      const next = mergeTagList(tagsValue, normalizedAdds)
+      const next = mergeTags(tagsValue, normalizedAdds)
       commitTags(next)
     }
     setTagsDraft('')
@@ -2167,7 +2167,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       stageTagPatch([tag], 'all')
       return
     }
-    commitTags(mergeTagList(tagsValue, [tag]))
+    commitTags(mergeTags(tagsValue, [tag]))
   }, [commitTags, multiEditActive, stageTagPatch, tagsValue])
   const removeTag = useCallback((tag: string) => {
     // Multi-edit removes tags via patch so it does not overwrite other tags.

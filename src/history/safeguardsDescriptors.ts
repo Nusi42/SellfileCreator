@@ -9,6 +9,7 @@ import type { HistoryEntryDescriptor, ResolvedHistoryEntryDescriptor } from './h
 import type { SafeguardRule, SafeguardRuleActivation, SafeguardRuleCountMode, SafeguardImprovementChanceLevelThresholds } from '../lib/safeguards'
 import { SafeguardSubstatMatch, normalizeSafeguardSubstatMatch, resolveImprovementChanceThresholds, detectImprovementChancePresetId, IMPROVEMENT_CHANCE_PRESETS, safeguardActivationLabelKey, parseMainStatRankWeightFactor, safeguardGroupSettingsEqual, type SafeguardGroupSettings } from '../lib/safeguards'
 import type { Metaset } from '../lib/metasets'
+import { arraysEqual } from '../lib/array'
 import { compareArtifactSets, compareArtifactTypes, compareVariants, factionI18nKey, statVariantI18nKey, StatVariant, STAT_VARIANTS_PRIORITY } from '../lib/types'
 import type { TranslateFn } from './builderUpdateDescriptor'
 import { collectMetasetSnapshotEntries, normalizeNumberArray } from './historyDescriptorUtils'
@@ -532,28 +533,28 @@ function buildSafeguardRuleDiffLines(
   // Compare slots via structured payloads so the history tooltip can render icons.
   const prevSlots = normalizeSortedNumberList(previous.combination.slots, compareArtifactTypes)
   const nextSlots = normalizeSortedNumberList(next.combination.slots, compareArtifactTypes)
-  if (!areNumberListsEqual(prevSlots, nextSlots)) {
+  if (!arraysEqual(prevSlots, nextSlots)) {
     detailLines.push(makeSlotsDiffLine(prevSlots, nextSlots, t))
   }
   // Compare sets via structured payloads so the history tooltip can render set icons.
   const prevSets = normalizeSetSelectionEntries(previous.combination.sets)
   const nextSets = normalizeSetSelectionEntries(next.combination.sets)
   if (
-    !areNumberListsEqual(prevSets.included, nextSets.included)
-    || !areNumberListsEqual(prevSets.excluded, nextSets.excluded)
+    !arraysEqual(prevSets.included, nextSets.included)
+    || !arraysEqual(prevSets.excluded, nextSets.excluded)
   ) {
     detailLines.push(makeSetListDiffLine(prevSets, nextSets, t))
   }
   // Compare metasets via structured payloads to keep the diff readable.
   const prevMetaIds = normalizeMetasetIds(previous.combination.metaSetNames)
   const nextMetaIds = normalizeMetasetIds(next.combination.metaSetNames)
-  if (!areStringListsEqual(prevMetaIds, nextMetaIds)) {
+  if (!arraysEqual(prevMetaIds, nextMetaIds)) {
     detailLines.push(makeMetasetDiffLine(prevMetaIds, nextMetaIds, metasets, t))
   }
   // Compare main stats via structured payloads so chips show the before/after.
   const prevMains = normalizeSortedNumberList(previous.combination.mainStats, compareVariants)
   const nextMains = normalizeSortedNumberList(next.combination.mainStats, compareVariants)
-  if (!areNumberListsEqual(prevMains, nextMains)) {
+  if (!arraysEqual(prevMains, nextMains)) {
     detailLines.push(makeMainStatsDiffLine(prevMains, nextMains, t))
   }
   // Compare substat selection so ranked/unranked edits are visible.
@@ -645,26 +646,6 @@ function normalizeMetasetIds(values: readonly unknown[] | null | undefined): str
     }
   }
   return unique
-}
-
-function areNumberListsEqual(previous: number[], next: number[]): boolean {
-  // Short-circuit when lengths differ to avoid extra comparisons.
-  if (previous.length !== next.length) return false
-  // Compare each index since lists are already normalized + sorted.
-  for (let i = 0; i < previous.length; i += 1) {
-    if (previous[i] !== next[i]) return false
-  }
-  return true
-}
-
-function areStringListsEqual(previous: string[], next: string[]): boolean {
-  // Short-circuit when lengths differ to avoid extra comparisons.
-  if (previous.length !== next.length) return false
-  // Compare each index since lists are already normalized + sorted.
-  for (let i = 0; i < previous.length; i += 1) {
-    if (previous[i] !== next[i]) return false
-  }
-  return true
 }
 
 function makeSlotsDiffLine(previous: number[], next: number[], t: TranslateFn): string {

@@ -99,11 +99,24 @@ export function canonicalTagTokens(tags: readonly string[] | null | undefined): 
  * de-duplication.
  */
 export function mergeTags(base: readonly string[], additions: readonly string[]): string[] {
-  // Exact duplicates collapse; ordering follows "existing tags, then new ones".
-  return mergeTagList(base, additions).reduce<string[]>(
-    (acc, tag) => (acc.includes(tag) ? acc : [...acc, tag]),
-    [],
-  )
+  // Start with an empty array to preserve the original ordering.
+  const next: string[] = []
+  // Track what has already been included.
+  const seen = new Set<string>()
+  // Shared helper so base and additions share the same guardrails.
+  const addUnique = (value: string) => {
+    // Skip duplicates to keep a stable list.
+    if (seen.has(value)) return
+    // Mark the token as present before pushing.
+    seen.add(value)
+    next.push(value)
+  }
+  // Preserve the original base ordering first.
+  base.forEach((tag) => addUnique(String(tag)))
+  // Append new tags while ignoring duplicates.
+  additions.forEach((tag) => addUnique(String(tag)))
+  // Return the merged array for immediate use.
+  return next
 }
 
 // Normalize an unknown list into a stable, de-duped tag array.
@@ -129,28 +142,6 @@ export function normalizeTagList(source: unknown): string[] | undefined {
   }
   // Return undefined when the result is empty.
   return next.length > 0 ? next : undefined
-}
-
-// Merge new tags into a list while keeping stable ordering.
-export function mergeTagList(base: readonly string[], additions: readonly string[]): string[] {
-  // Start with an empty array to preserve the original ordering.
-  const next: string[] = []
-  // Track what has already been included.
-  const seen = new Set<string>()
-  // Shared helper so base and additions share the same guardrails.
-  const addUnique = (value: string) => {
-    // Skip duplicates to keep a stable list.
-    if (seen.has(value)) return
-    // Mark the token as present before pushing.
-    seen.add(value)
-    next.push(value)
-  }
-  // Preserve the original base ordering first.
-  base.forEach((tag) => addUnique(String(tag)))
-  // Append new tags while ignoring duplicates.
-  additions.forEach((tag) => addUnique(String(tag)))
-  // Return the merged array for immediate use.
-  return next
 }
 
 interface TagPresenceSummary {

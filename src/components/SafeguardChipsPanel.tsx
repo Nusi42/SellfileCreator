@@ -74,7 +74,7 @@ import type { Metaset } from '../lib/metasets'
 import { buildReadableSafeguardEntries, buildReadableSafeguardRuleEntry, parseReadableSafeguardEntries } from '../lib/sfcIO'
 import { useI18n } from '../lib/i18n'
 import { readTextSafe, triggerCopyDialog, writeTextSafe } from '../lib/clipboard'
-import { RecipeContextMenu } from './RecipeContextMenu'
+import { RecipeContextMenu, resolveChipMoveBounds } from './RecipeContextMenu'
 import PasteDialog from './PasteDialog'
 import { reserveScrollbarGutterSpace } from '../lib/scrollbar'
 import { useContextMenuPaperGuard } from '../hooks/useContextMenuPaperGuard'
@@ -1096,14 +1096,16 @@ export default function SafeguardChipsPanel({
     const idx = ruleMenu.ruleIdx
     // idx < 0 means the menu was opened from the empty area; show background actions only.
     const isChipMenu = idx >= 0
-    const isFirst = idx <= 0
-    const isLast = idx >= rules.length - 1
+    const { isFirst, isLast } = resolveChipMoveBounds(idx, rules.length)
     // The right-clicked chip is the group target; when it is part of a multi-selection the
     // grouping action takes the whole selection.
     const targetRule = idx >= 0 ? rules[idx] : undefined
-    const groupSelection = selectedRuleIndices && selectedRuleIndices.length > 1 && selectedRuleIndices.includes(idx)
-      ? selectedRuleIndices.slice()
-      : [idx]
+    // True when the right-clicked chip belongs to a multi-selection; copy and group then
+    // act on the whole selection instead of the one chip.
+    const actsOnSelection = selectedRuleIndices != null
+      && selectedRuleIndices.length > 1
+      && selectedRuleIndices.includes(idx)
+    const groupSelection = actsOnSelection ? selectedRuleIndices.slice() : [idx]
     const targetGrouped = targetRule !== undefined && isSafeguardGrouped(targetRule)
     // Enablement must mirror what groupSafeguardSelection actually accepts: it drops separators
     // before counting, so a selection of two dividers (or a rule plus a divider) has fewer than
@@ -1126,8 +1128,8 @@ export default function SafeguardChipsPanel({
         moveBottom: { handler: () => moveRule(idx, rules.length - 1, 'bottom'), disabled: isLast },
         // When ≥2 chips are selected and the right-clicked chip is among them,
         // copy the whole selection as a flat array; otherwise copy just this chip.
-        copyRecipe: selectedRuleIndices && selectedRuleIndices.length > 1 && selectedRuleIndices.includes(idx)
-          ? () => handleCopySelectedRules(selectedRuleIndices.slice())
+        copyRecipe: actsOnSelection
+          ? () => handleCopySelectedRules(groupSelection)
           : () => handleCopyRule(idx),
         pasteAfter: () => handlePasteAfterRule(idx),
         // Delete the chip; mirrors RecipeChip's deleteRecipe action.

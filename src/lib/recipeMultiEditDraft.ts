@@ -11,7 +11,14 @@ import { normalizeRollTargetEntry, targetEntriesEqual } from './hsfBuilder'
 import { normalizeKeepMode, canEnableSubstatFlex, normalizeAutoRaritySupplements, normalizeLevelWindow, normalizeAutoSubstatFlex, countPositiveSubstats, normalizeFactionSlotScope } from './recipeNormalization'
 import { isAccessorySlot, slotPatchIntroducesArtifact } from './gearInspectorDomain'
 import type { ArtifactSetSelectionEntry } from './gearSets/selection'
-import { normalizeArtifactSetSelections, pruneImplicitAnyExclusions } from './gearSets/selection'
+import { areArtifactSetSelectionsEqual, normalizeArtifactSetSelections, pruneImplicitAnyExclusions } from './gearSets/selection'
+import { arraysEqual, optionalArraysEqual } from './array'
+import {
+  applyArtifactSetSelectionPatch,
+  applyNumberArrayPatch,
+  applyStringArrayPatch,
+  applyTagListPatch,
+} from './multiEditArrayPatch'
 import type { NameAppearance } from './nameAppearance'
 // Omit-when-default write rule for the two behaviour flags — one definition, shared with
 // the single-edit path in RecipeBuilderPanel and the overrides apply step.
@@ -174,7 +181,7 @@ export function createMultiEditDraft(recipes: BuilderRecipe[], selection: number
 
 export function syncMultiEditDraft(previous: MultiEditDraftState | null, base: MultiEditDraftState): MultiEditDraftState {
   if (previous == null) return base
-  if (!areSelectionsIdentical(previous.selection, base.selection)) return base
+  if (!arraysEqual(previous.selection, base.selection)) return base
   const fields = {} as MultiEditFields
   for (const key of BUILDER_FIELD_KEYS) {
     const prevField = previous.fields[key]
@@ -203,30 +210,22 @@ export function syncMultiEditDraft(previous: MultiEditDraftState | null, base: M
   }
 }
 
-export function areSelectionsIdentical(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false
-  }
-  return true
-}
-
 export function areBuilderFieldValuesEqual(key: BuilderFieldKey, left: unknown, right: unknown): boolean {
   if (left === right) return true
   if ((left == null) || (right == null)) return left === right
   switch (key) {
     case 'tags':
-      return arePrimitiveArraysEqual(left as readonly unknown[] | undefined, right as readonly unknown[] | undefined)
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'mainStatsV':
     case 'substatsV':
     case 'fixedSubstatsV':
-      return arePrimitiveArraysEqual(left as readonly unknown[] | undefined, right as readonly unknown[] | undefined)
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'artifactTypes':
-      return arePrimitiveArraysEqual(left as readonly unknown[] | undefined, right as readonly unknown[] | undefined)
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'artifactSets':
       return areArtifactSetSelectionsEqual(left, right)
     case 'artifactMetaSets':
-      return arePrimitiveArraysEqual(left as readonly unknown[] | undefined, right as readonly unknown[] | undefined)
+      return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'substatRollBoundsV':
       return areRollBoundsEqual(
         left as BuilderRecipe['substatRollBoundsV'],
@@ -352,39 +351,9 @@ function createFieldStateForKey(recipes: BuilderRecipe[], key: BuilderFieldKey):
   }
 }
 
-function arePrimitiveArraysEqual<T>(left: readonly T[] | undefined, right: readonly T[] | undefined): boolean {
-  const a = left ?? []
-  const b = right ?? []
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false
-  }
-  return true
-}
-
-const normalizeArtifactSetSelectionEntries = (value: unknown): ArtifactSetSelectionEntry[] => (
-  // Normalize to canonical entry objects so comparisons stay stable.
-  // Only arrays can contain selection entries; everything else maps to empty.
-  normalizeArtifactSetSelections(Array.isArray(value) ? value : [])
-)
-
-const areArtifactSetSelectionsEqual = (left: unknown, right: unknown): boolean => {
-  // Normalize both sides so order and legacy formats compare correctly.
-  const leftNorm = normalizeArtifactSetSelectionEntries(left)
-  const rightNorm = normalizeArtifactSetSelectionEntries(right)
-  if (leftNorm.length !== rightNorm.length) return false
-  for (let i = 0; i < leftNorm.length; i += 1) {
-    const leftEntry = leftNorm[i]!
-    const rightEntry = rightNorm[i]!
-    if (Number(leftEntry.id) !== Number(rightEntry.id)) return false
-    if (Boolean(leftEntry.excluded) !== Boolean(rightEntry.excluded)) return false
-  }
-  return true
-}
-
 const cloneArtifactSetSelections = (value: unknown): ArtifactSetSelectionEntry[] => {
   // Normalize first so every entry has a consistent shape.
-  const normalized = normalizeArtifactSetSelectionEntries(value)
+  const normalized = normalizeArtifactSetSelections(value)
   // Clone entries so recipes never share object references.
   return normalized.map((entry) => (
     entry.excluded ? { id: entry.id, excluded: true } : { id: entry.id }
@@ -560,26 +529,9 @@ export function areFieldPatchesEqual<K extends BuilderFieldKey>(
 
 function areArrayPatchesEqual<T>(left: MultiEditArrayPatch<T>, right: MultiEditArrayPatch<T>): boolean {
   if (left.clear !== right.clear) return false
-  if (!arraysShallowEqual(left.replace, right.replace)) return false
-  if (!arraysShallowEqual(left.add, right.add)) return false
-  if (!arraysShallowEqual(left.remove, right.remove)) return false
-  return true
-}
-
-function areArtifactSetEntryArraysEqual(
-  left: readonly ArtifactSetSelectionEntry[] | undefined,
-  right: readonly ArtifactSetSelectionEntry[] | undefined,
-): boolean {
-  // Normalize both sides so legacy formats and ordering do not matter.
-  const leftNorm = normalizeArtifactSetSelectionEntries(left)
-  const rightNorm = normalizeArtifactSetSelectionEntries(right)
-  if (leftNorm.length !== rightNorm.length) return false
-  for (let i = 0; i < leftNorm.length; i += 1) {
-    const leftEntry = leftNorm[i]!
-    const rightEntry = rightNorm[i]!
-    if (Number(leftEntry.id) !== Number(rightEntry.id)) return false
-    if (Boolean(leftEntry.excluded) !== Boolean(rightEntry.excluded)) return false
-  }
+  if (!optionalArraysEqual(left.replace, right.replace)) return false
+  if (!optionalArraysEqual(left.add, right.add)) return false
+  if (!optionalArraysEqual(left.remove, right.remove)) return false
   return true
 }
 
@@ -588,9 +540,9 @@ function areArtifactSetPatchesEqual(
   right: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
 ): boolean {
   if (left.clear !== right.clear) return false
-  if (!areArtifactSetEntryArraysEqual(left.replace, right.replace)) return false
-  if (!areArtifactSetEntryArraysEqual(left.add, right.add)) return false
-  if (!areArtifactSetEntryArraysEqual(left.remove, right.remove)) return false
+  if (!areArtifactSetSelectionsEqual(left.replace, right.replace)) return false
+  if (!areArtifactSetSelectionsEqual(left.add, right.add)) return false
+  if (!areArtifactSetSelectionsEqual(left.remove, right.remove)) return false
   return true
 }
 
@@ -665,16 +617,6 @@ function areTargetPatchesEqual(
     if (leftEntry === undefined && rightEntry === undefined) continue
     // The patch key is the stat variant — compare on that stat's grid.
     if (!targetEntriesEqual(leftEntry ?? null, rightEntry ?? null, idx)) return false
-  }
-  return true
-}
-
-function arraysShallowEqual<T>(left: readonly T[] | undefined, right: readonly T[] | undefined): boolean {
-  if (!left && !right) return true
-  if (!left || !right) return false
-  if (left.length !== right.length) return false
-  for (let i = 0; i < left.length; i += 1) {
-    if (left[i] !== right[i]) return false
   }
   return true
 }
@@ -899,7 +841,7 @@ function applyPatchForKey<K extends BuilderFieldKey>(
 function applyMainStatsPatch(recipe: BuilderRecipe, patch: MultiEditArrayPatch<number>): BuilderRecipe {
   const current = Array.isArray(recipe.mainStatsV) ? recipe.mainStatsV.map(Number) : []
   const next = applyNumberArrayPatch(current, patch, { sort: true })
-  if (arraysEqualNumber(current, next)) return recipe
+  if (arraysEqual(current, next)) return recipe
   return { ...recipe, mainStatsV: next }
 }
 
@@ -957,7 +899,7 @@ function applyFixedSubstatsPatch(recipe: BuilderRecipe, patch: MultiEditArrayPat
   const current = Array.isArray(recipe.fixedSubstatsV) ? recipe.fixedSubstatsV.map(Number) : []
   const selectable = new Set<number>(Array.isArray(recipe.substatsV) ? recipe.substatsV.map(Number) : [])
   const next = applyNumberArrayPatch(current, patch, { sort: true, filter: selectable })
-  if (arraysEqualNumber(current, next)) return recipe
+  if (arraysEqual(current, next)) return recipe
   let nextRecipe: BuilderRecipe = { ...recipe, fixedSubstatsV: next }
   if (nextRecipe.autoSubstatFlex && !canEnableSubstatFlex(nextRecipe)) {
     nextRecipe = { ...nextRecipe, autoSubstatFlex: false }
@@ -1113,7 +1055,7 @@ function applyTargetPatch(recipe: BuilderRecipe, patch: MultiEditTargetPatch): B
 function applyArtifactTypesPatch(recipe: BuilderRecipe, patch: MultiEditArrayPatch<number>): BuilderRecipe {
   const current = Array.isArray(recipe.artifactTypes) ? recipe.artifactTypes.map(Number) : []
   const next = applyNumberArrayPatch(current, patch, { sort: true })
-  if (arraysEqualNumber(current, next)) return recipe
+  if (arraysEqual(current, next)) return recipe
   return { ...recipe, artifactTypes: next }
 }
 
@@ -1122,7 +1064,7 @@ function applyArtifactSetsPatch(
   patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
 ): BuilderRecipe {
   // Normalize existing entries so we can apply add/remove safely.
-  const current = normalizeArtifactSetSelectionEntries(recipe.artifactSets)
+  const current = normalizeArtifactSetSelections(recipe.artifactSets)
   // Apply the patch against canonical entries.
   const next = applyArtifactSetSelectionPatch(current, patch)
   // Skip cloning when the result matches the current selection.
@@ -1130,116 +1072,22 @@ function applyArtifactSetsPatch(
   return { ...recipe, artifactSets: next }
 }
 
-function applyArtifactSetSelectionPatch(
-  current: readonly ArtifactSetSelectionEntry[],
-  patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-): ArtifactSetSelectionEntry[] {
-  // Clear always wins and returns a fresh empty list.
-  if (patch.clear) return []
-  // Replace uses the provided entries as the new baseline.
-  if (patch.replace && patch.replace.length > 0) {
-    return normalizeArtifactSetSelectionEntries(patch.replace)
-  }
-  // Normalize remove entries into canonical ids.
-  const removeEntries = normalizeArtifactSetSelectionEntries(patch.remove ?? [])
-  const removeIds = new Set(removeEntries.map((entry) => Number(entry.id)))
-  // Drop any entries whose IDs are in the remove list.
-  const filtered = current.filter((entry) => !removeIds.has(Number(entry.id)))
-  // Normalize add entries (includes + excludes).
-  const addEntries = normalizeArtifactSetSelectionEntries(patch.add ?? [])
-  // Merge adds with the filtered baseline (exclusions still take precedence).
-  return normalizeArtifactSetSelectionEntries([...filtered, ...addEntries])
-}
-
 function applyArtifactMetaSetsPatch(recipe: BuilderRecipe, patch: MultiEditArrayPatch<string>): BuilderRecipe {
   const current = Array.isArray(recipe.artifactMetaSets) ? recipe.artifactMetaSets.map(String) : []
   const next = applyStringArrayPatch(current, patch)
-  if (arraysEqualString(current, next)) return recipe
+  if (arraysEqual(current, next)) return recipe
   return { ...recipe, artifactMetaSets: next }
 }
 
 function applyTagsPatch(recipe: BuilderRecipe, patch: MultiEditArrayPatch<string>): BuilderRecipe {
   // Normalize tags to strings before patching.
   const current = Array.isArray(recipe.tags) ? recipe.tags.map(String) : []
-  // Apply standard string array patch semantics.
-  const next = applyStringArrayPatch(current, patch)
+  // Order-preserving tag patch, the same one the safeguard builder applies.
+  const next = applyTagListPatch(current, patch)
   // Avoid allocation when nothing changes.
-  if (arraysEqualString(current, next)) return recipe
+  if (arraysEqual(current, next)) return recipe
   // Persist the updated tag list.
   return { ...recipe, tags: next }
-}
-
-interface NumberArrayPatchOptions {
-  sort?: boolean
-  filter?: Set<number>
-}
-
-function applyNumberArrayPatch(
-  source: readonly number[],
-  patch: MultiEditArrayPatch<number>,
-  options: NumberArrayPatchOptions = {},
-): number[] {
-  let result: number[]
-  if (patch.clear) {
-    result = []
-  } else if (patch.replace && patch.replace.length >= 0) {
-    result = Array.from(new Set(patch.replace.map(Number)))
-  } else {
-    const set = new Set<number>(source.map(Number))
-    if (patch.remove) {
-      for (const value of patch.remove) set.delete(Number(value))
-    }
-    if (patch.add) {
-      for (const value of patch.add) set.add(Number(value))
-    }
-    result = Array.from(set)
-  }
-  if (options.filter) {
-    result = result.filter(v => options.filter!.has(Number(v)))
-  }
-  if (options.sort !== false) {
-    result.sort((a, b) => a - b)
-  }
-  return result
-}
-
-function applyStringArrayPatch(
-  source: readonly string[],
-  patch: MultiEditArrayPatch<string>,
-): string[] {
-  let result: string[]
-  if (patch.clear) {
-    result = []
-  } else if (patch.replace && patch.replace.length >= 0) {
-    result = Array.from(new Set(patch.replace.map(String)))
-  } else {
-    const set = new Set<string>(source.map(String))
-    if (patch.remove) {
-      for (const value of patch.remove) set.delete(String(value))
-    }
-    if (patch.add) {
-      for (const value of patch.add) set.add(String(value))
-    }
-    result = Array.from(set)
-  }
-  result.sort((a, b) => a.localeCompare(b))
-  return result
-}
-
-function arraysEqualNumber(left: readonly number[], right: readonly number[]): boolean {
-  if (left.length !== right.length) return false
-  for (let i = 0; i < left.length; i += 1) {
-    if (Number(left[i]) !== Number(right[i])) return false
-  }
-  return true
-}
-
-function arraysEqualString(left: readonly string[], right: readonly string[]): boolean {
-  if (left.length !== right.length) return false
-  for (let i = 0; i < left.length; i += 1) {
-    if (String(left[i]) !== String(right[i])) return false
-  }
-  return true
 }
 
 function normalizeBoundsObject(

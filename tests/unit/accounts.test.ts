@@ -26,32 +26,16 @@ import {
 } from '../../src/lib/accounts.js'
 import { __resetRuntimeConfigForTests, getSimpleMode, SIMPLE_MODE_SESSION_KEY } from '../../src/lib/runtimeConfig.js'
 import { ACTIVE_ACCOUNT_SESSION_KEY } from '../../src/lib/activeAccountSession.js'
+import { createLocalStorageStub, type LocalStorageStub } from './helpers/localStorageStub.js'
 
 // ---------------------------------------------------------------------------
 // Minimal browser-global stubs: a Map-backed localStorage plus the location and
 // history members the account bootstrap touches (URL resolution + param strip).
 // ---------------------------------------------------------------------------
 
-type StorageStub = {
-  data: Map<string, string>
-  getItem(key: string): string | null
-  setItem(key: string, value: string): void
-  removeItem(key: string): void
-  key(index: number): string | null
-  readonly length: number
-}
+type StorageStub = LocalStorageStub
 
-const makeStorage = (): StorageStub => {
-  const data = new Map<string, string>()
-  return {
-    data,
-    getItem: (key) => (data.has(key) ? data.get(key)! : null),
-    setItem: (key, value) => { data.set(key, value) },
-    removeItem: (key) => { data.delete(key) },
-    key: (index) => [...data.keys()][index] ?? null,
-    get length() { return data.size },
-  }
-}
+const makeStorage = createLocalStorageStub
 
 // Install fresh window/localStorage globals and reset both module caches so each
 // test runs the full lazy bootstrap (migration → load → URL resolution) again.
