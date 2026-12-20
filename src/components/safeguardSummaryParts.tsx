@@ -62,18 +62,6 @@ const withNbsp = (value: string | undefined | null): string => {
 }
 
 /**
- * Maps a SafeguardRule activation value to its MUI system color token.
- * SSOT for the activation badge color used in SafeguardChipsPanel and SafeguardBuilderPanel.
- */
-export function safeguardActivationColor(activation: SafeguardRule['activation']): 'success.main' | 'warning.main' | 'info.main' | 'text.disabled' {
-  if (activation === SafeguardRuleActivation.ProtectExisting) return 'success.main'
-  if (activation === SafeguardRuleActivation.AnticipateGaps) return 'warning.main'
-  // Improvement watch gets the info tone: persistent anticipation, not a coverage gap.
-  if (activation === SafeguardRuleActivation.AnticipateImprovements) return 'info.main'
-  return 'text.disabled'
-}
-
-/**
  * Contrast-adapted activation text color for a concrete rendered surface.
  *
  * Protect/Anticipate/Improve resolve the active scheme's success/warning/info hex and run it
@@ -89,12 +77,12 @@ export function resolveSafeguardActivationTextColor(
 ): string {
   if (activation === SafeguardRuleActivation.ProtectExisting) return ensureContrastOnBg(schemePalette.success.main, surface)
   if (activation === SafeguardRuleActivation.AnticipateGaps) return ensureContrastOnBg(schemePalette.warning.main, surface)
-  // Improvement watch mirrors safeguardActivationColor's info tone, contrast-adapted.
+  // Improvement watch gets the info tone (persistent anticipation, not a coverage gap), contrast-adapted.
   if (activation === SafeguardRuleActivation.AnticipateImprovements) return ensureContrastOnBg(schemePalette.info.main, surface)
   return schemePalette.text.disabled
 }
 
-export type SafeguardSummaryOpts = {
+type SafeguardSummaryOpts = {
   substatColors: Record<number, { fg: string; bg: string }>
   useStatButtonColors: boolean
   showFactionIcons: boolean

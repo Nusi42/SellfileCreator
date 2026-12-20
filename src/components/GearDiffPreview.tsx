@@ -51,7 +51,7 @@ type GearDiffBodyProps = {
 //  - 'clip'   : transient surfaces (update toast, hover tooltip) that must not steal the
 //               wheel — content is clipped with a bottom fade cue.
 //  - 'scroll' : pinned surfaces (history flyout) where the user inspects the full list.
-export type GearDiffPreviewScrollMode = 'clip' | 'scroll'
+type GearDiffPreviewScrollMode = 'clip' | 'scroll'
 
 /**
  * GearDiffPreview — the single styled core shared by all three gear-diff surfaces

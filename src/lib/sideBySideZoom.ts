@@ -29,7 +29,7 @@ export function appZoomCompensatedLength(length: string): string {
   return `calc(${length} / var(${APP_ZOOM_CSS_VAR}, 1))`
 }
 
-export type SideBySideZoomDecision = {
+type SideBySideZoomDecision = {
   // Whether the forced side-by-side layout should be active at this viewport.
   forceSideBySide: boolean
   // Zoom to apply to #root: the fitted zoom when forced, 1 when stacked.
@@ -41,7 +41,7 @@ export type SideBySideZoomDecision = {
   canvasWidthPx: number
 }
 
-export type Viewport = {
+type Viewport = {
   width: number
   height: number
 }
@@ -102,7 +102,7 @@ export function resolveSideBySideZoom(
  * The applied zoom for a given viewport — `resolveSideBySideZoom(...).zoom`. Kept as a thin accessor
  * for the coordinate-conversion callers that only need the scale factor, not the force decision.
  */
-export function computeSideBySideZoom(viewport: Viewport): number {
+function computeSideBySideZoom(viewport: Viewport): number {
   return resolveSideBySideZoom(viewport).zoom
 }
 

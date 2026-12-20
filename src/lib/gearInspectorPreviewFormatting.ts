@@ -1,11 +1,9 @@
-import { statVariantI18nKey, rarityCodeToName } from './types'
 import type { NormalizedGearArtifact, NormalizedStat } from './importers/gearDbNormalizer'
-import { StatVariant } from './types'
 import { determineGearInspectorSourceCategory, type GearInspectorSourceFilter } from './rulesFilter'
 
-export type TranslateFn = (key: string, params?: Record<string, string | number>) => string
+type TranslateFn = (key: string, params?: Record<string, string | number>) => string
 
-export type ItemSourceDescriptor = {
+type ItemSourceDescriptor = {
   category: GearInspectorSourceFilter
   label: string
   tooltip?: string
@@ -27,45 +25,6 @@ export const formatStatNumber = (value?: number | null): string => {
     return String(Math.round(value))
   }
   return value.toFixed(2).replace(/\.?0+$/, '')
-}
-
-export function formatSubstats(
-  stats: readonly NormalizedStat[],
-  translate: TranslateFn,
-): { summary: string; tooltip: string } {
-  if (!stats.length) return { summary: translate('gearInspectorSubstatsNone'), tooltip: translate('gearInspectorSubstatsNone') }
-  const pieces: string[] = []
-  const tooltips: string[] = []
-  for (const stat of stats) {
-    if (stat.variant === StatVariant.Any) continue
-    const label = translate(statVariantI18nKey(stat.variant))
-    const value = formatStatPreGlyph(stat)
-    const compact = value ? `${label} ${value}` : label
-    pieces.push(compact)
-    const rolls = typeof stat.rolls === 'number' && stat.rolls > 0 ? ` (${translate('gearInspectorRollsLabel', { rolls: stat.rolls })})` : ''
-    const mythMagnitude = Math.abs(Number(stat.mythValue) || 0)
-    const mythSuffix = mythMagnitude >= 0.01
-      ? ` (+${translate('rarityMythical')} ${formatStatNumber(mythMagnitude)})`
-      : ''
-    const glyph = stat.glyphValue && Math.abs(stat.glyphValue) > 0.001 ? ` (+${formatStatNumber(stat.glyphValue)})` : ''
-    tooltips.push(`${compact}${mythSuffix}${glyph}${rolls}`)
-  }
-  return {
-    summary: pieces.join(', '),
-    tooltip: tooltips.join('\n'),
-  }
-}
-
-export function resolveRarityLabel(translate: TranslateFn, rarityCode: number): string {
-  switch (rarityCode) {
-    case 1: return translate('rarityCommon')
-    case 2: return translate('rarityUncommon')
-    case 3: return translate('rarityRare')
-    case 4: return translate('rarityEpic')
-    case 5: return translate('rarityLegendary')
-    case 6: return translate('rarityMythical')
-    default: return rarityCodeToName(rarityCode)
-  }
 }
 
 export function getItemSourceDescriptor(artifact: NormalizedGearArtifact, translate: TranslateFn): ItemSourceDescriptor {

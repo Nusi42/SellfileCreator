@@ -1,4 +1,3 @@
-import type { ExternalCommand } from './externalCommands'
 import { safeGetItem, safeSetItem, safeRemoveItem } from './safeStorage'
 import { createListenerSet } from './listenerSet'
 import { ACCOUNT_BASE_KEY_SIMPLE_CUSTOM_SNAPSHOT, ACCOUNT_BASE_KEY_SIMPLE_VARIANT, resolveAccountScopedKey } from './accounts'
@@ -11,16 +10,16 @@ import { CAPABILITY_SFC_FILE_AS_SELLFILE, hasClientCapability } from './clientCa
 // Default port for a locally running RSL Helper WebSocket server.
 export const RSL_HELPER_DEFAULT_PORT = 8080
 // localStorage key that persists the user-configured RSL Helper port.
-export const RSL_HELPER_PORT_STORAGE_KEY = 'sellfileCreator.rslHelper.port.v1'
+const RSL_HELPER_PORT_STORAGE_KEY = 'sellfileCreator.rslHelper.port.v1'
 // localStorage key that persists whether the user has enabled the RSL Helper connection.
-export const RSL_HELPER_CONNECT_ENABLED_KEY = 'sellfileCreator.rslHelper.connectEnabled.v1'
+const RSL_HELPER_CONNECT_ENABLED_KEY = 'sellfileCreator.rslHelper.connectEnabled.v1'
 // localStorage key that persists whether the user last chose Expert mode in a simple-mode session.
-export const SIMPLE_EXPERT_MODE_KEY = 'sellfileCreator.simple.expertMode.v1'
+const SIMPLE_EXPERT_MODE_KEY = 'sellfileCreator.simple.expertMode.v1'
 // localStorage key that persists the toggle variant (preset or custom) the user last had in
 // simple mode. Account-scoped (lib/accounts.ts owns the base key): beginner/lategame tracks
 // account progression, unlike SIMPLE_EXPERT_MODE_KEY above which is a property of the user
 // and stays global.
-export const SIMPLE_VARIANT_KEY = resolveAccountScopedKey(ACCOUNT_BASE_KEY_SIMPLE_VARIANT)
+const SIMPLE_VARIANT_KEY = resolveAccountScopedKey(ACCOUNT_BASE_KEY_SIMPLE_VARIANT)
 
 // Autosave payload key marking that the saved setup is (still) an unmodified built-in
 // preset. When present, the simple-mode load path swaps in the CURRENT built-in of that
@@ -234,21 +233,8 @@ export const setRslHelperPort = (port: number): void => {
   if (valid !== previous) rslHelperPortListeners.notify()
 }
 
-// Build the deep-link URL that opens the app pre-connected to a local RSL Helper instance.
-// Strips any existing query string so the result is predictable regardless of current state.
-// Uses the URL API instead of origin+pathname because window.location.origin is the
-// string "null" for file:// URLs in Firefox, which would produce an invalid URL.
-// Accepts an explicit port override; falls back to the persisted value or the default.
-export const buildRslHelperConnectUrl = (port?: number): string => {
-  const url = new URL(window.location.href)
-  url.search = ''
-  url.hash = ''
-  const resolvedPort = port ?? getRslHelperPort()
-  return `${url.href}?endpoint=ws://localhost:${resolvedPort}/`
-}
-
 // JSON-RPC 2.0 is the sole supported wire protocol.
-export const EXTERNAL_WS_SUBPROTOCOL_JSONRPC = 'jsonrpc'
+const EXTERNAL_WS_SUBPROTOCOL_JSONRPC = 'jsonrpc'
 
 // Keep a single default so outbound requests always have a known protocol.
 export const EXTERNAL_WS_PROTOCOL_DEFAULT = EXTERNAL_WS_SUBPROTOCOL_JSONRPC
@@ -277,7 +263,7 @@ export const EXTERNAL_WS_METHOD_REQUEST_SFC_SYNC = 'requestSfcSync'
 // DOCUMENT via `uploadSfcFile`, so it stores the editable source rather than the
 // compiled ruleset. SSOT for both push sites (the interactive export in App.tsx and the
 // background per-account push), so they can never disagree on method, filename, or type.
-export type SellfileUploadTarget = {
+type SellfileUploadTarget = {
   method: ExternalWsRequestMethod
   // True when the payload must be the .sfc document instead of the compiled .hsf.
   sfcDocument: boolean
@@ -306,35 +292,29 @@ export const resolveSellfileUploadTarget = (): SellfileUploadTarget => (
 // run, which the .sfc path has no other reason to pay for.
 
 // Event names reuse the existing external command identifiers.
-export const EXTERNAL_WS_EVENT_SELECT_RULE = 'selectRule'
 export const EXTERNAL_WS_EVENT_GEAR_DB_FILE_BINARY = 'gearDbFileBinary'
-// Separate per-type gear data messages pushed by RSL Helper.
-// Each carries one collection so the sender can stream them independently.
-export const EXTERNAL_WS_EVENT_GEAR_DB_ARTIFACTS = 'artifacts'
-export const EXTERNAL_WS_EVENT_GEAR_DB_CHAMPIONS = 'champions'
-export const EXTERNAL_WS_EVENT_GEAR_DB_INBOX_ARTIFACTS = 'inboxArtifacts'
-export const EXTERNAL_WS_EVENT_GEAR_DB_LAST_USED = 'lastUsed'
-// Equip-only feed: { championId: { slot: artifactId } }. Pushed on every gear move,
-// unlike `champions`, which RSL Helper only re-sends when a champion itself changes.
-export const EXTERNAL_WS_EVENT_GEAR_DB_EQUIPPED = 'ArtifactByHeroID'
-// Capability handshake: the client announces the protocol features it supports (and may
-// name itself) as its first answer to requestSfcSync. Optional — a client that never sends
-// it runs on the default feature set. See lib/clientCapabilities.ts.
-export const EXTERNAL_WS_EVENT_CAPABILITIES = 'capabilities'
 
-// Limit accepted event values so callers do not drift.
-export type ExternalWsEventName =
-  | typeof EXTERNAL_WS_EVENT_CAPABILITIES
-  | typeof EXTERNAL_WS_EVENT_SELECT_RULE
+// Limit accepted event values so callers do not drift. The names below are only checked
+// as types here; their handlers compare against the command identifiers.
+type ExternalWsEventName =
+  // Capability handshake: the client announces the protocol features it supports (and may
+  // name itself) as its first answer to requestSfcSync. Optional — a client that never sends
+  // it runs on the default feature set. See lib/clientCapabilities.ts.
+  | 'capabilities'
+  | 'selectRule'
   | typeof EXTERNAL_WS_EVENT_GEAR_DB_FILE_BINARY
-  | typeof EXTERNAL_WS_EVENT_GEAR_DB_ARTIFACTS
-  | typeof EXTERNAL_WS_EVENT_GEAR_DB_CHAMPIONS
-  | typeof EXTERNAL_WS_EVENT_GEAR_DB_INBOX_ARTIFACTS
-  | typeof EXTERNAL_WS_EVENT_GEAR_DB_LAST_USED
-  | typeof EXTERNAL_WS_EVENT_GEAR_DB_EQUIPPED
+  // Separate per-type gear data messages pushed by RSL Helper.
+  // Each carries one collection so the sender can stream them independently.
+  | 'artifacts'
+  | 'champions'
+  | 'inboxArtifacts'
+  | 'lastUsed'
+  // Equip-only feed: { championId: { slot: artifactId } }. Pushed on every gear move,
+  // unlike `champions`, which RSL Helper only re-sends when a champion itself changes.
+  | 'ArtifactByHeroID'
 
 // Only JSON-RPC is supported; keep the type alias for call-site clarity.
-export type ExternalWsProtocol = typeof EXTERNAL_WS_SUBPROTOCOL_JSONRPC
+type ExternalWsProtocol = typeof EXTERNAL_WS_SUBPROTOCOL_JSONRPC
 
 // Limit accepted request method values so callers do not drift.
 export type ExternalWsRequestMethod =
@@ -351,14 +331,9 @@ export type ExternalWsResponse = {
 }
 
 // Normalized inbound messages so the hook can share parsing logic.
-export type ExternalWsInboundMessage =
+type ExternalWsInboundMessage =
   | { kind: 'event'; name: ExternalWsEventName; payload: unknown; protocol: ExternalWsProtocol }
   | { kind: 'response'; id: number; response: ExternalWsResponse; protocol: ExternalWsProtocol }
-
-// Internal descriptor for a decoded external command event.
-export type ExternalWsDecodedEvent = {
-  command: ExternalCommand
-}
 
 // Wrapper for pending request data so the hook can resolve promises safely.
 export type ExternalWsPendingRequest = {

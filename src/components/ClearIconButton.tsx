@@ -48,7 +48,7 @@ const baseClearButtonSx: SxProps<Theme> = (theme) => ({
   },
 })
 
-export interface ClearIconButtonProps extends Omit<IconButtonProps, 'color'> {
+interface ClearIconButtonProps extends Omit<IconButtonProps, 'color'> {
   tooltip?: string
   ref?: React.Ref<HTMLButtonElement>
 }

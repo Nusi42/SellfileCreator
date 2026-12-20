@@ -179,14 +179,14 @@ export function filterChampionProfiles(
  * (planned). Named constants keep callers honest — `AFFINITY_ROSTER_PRIORITY`
  * and any future affinity-aware logic reference these instead of bare digits.
  */
-export const Affinity = {
+const Affinity = {
   Magic:  1,
   Force:  2,
   Spirit: 3,
   Void:   4,
 } as const
 // eslint-disable-next-line no-redeclare -- share the value name so callers import `Affinity` for both runtime and typing
-export type Affinity = number
+type Affinity = number
 
 /**
  * In-game roster priority for the affinity field. Higher number = sorted earlier.
@@ -283,7 +283,7 @@ export type ChampionDisplayInfo = {
 }
 
 /** Number of equal-width histogram buckets rendered per substat row. */
-export const HISTOGRAM_BUCKETS = 10
+const HISTOGRAM_BUCKETS = 10
 
 /** Distribution of per-champion substat totals across the filtered champion set. */
 export type ChampSubstatStats = {

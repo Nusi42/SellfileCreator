@@ -26,7 +26,7 @@ export function buildGearInspectorOutcomeSummary(rows: readonly GearInspectorPre
 }
 
 // Paired result: scoped counts (items visible after filtering) alongside totals (full DB).
-export type GearInspectorOutcomeSummaryPair = {
+type GearInspectorOutcomeSummaryPair = {
   scoped: GearInspectorOutcomeSummary
   total: GearInspectorOutcomeSummary
 }

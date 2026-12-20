@@ -19,7 +19,7 @@ import { safeGetItem, safeRemoveItem, safeSetItem } from '../lib/safeStorage'
 // Shared raw→boolean parse for every export preference. Exported because the background
 // account-push flow reads ANOTHER account's auto-push key directly (the store below is
 // bound to the active account's key) and must decode the raw value identically.
-export const parseExportPreferenceRaw = (raw: string | null): boolean => raw === 'true' || raw === '1'
+const parseExportPreferenceRaw = (raw: string | null): boolean => raw === 'true' || raw === '1'
 
 const sellfileDedupStore = createLocalStorageStore<boolean>({
   key: SELLFILE_DEDUP_DEFAULT_KEY,
@@ -29,8 +29,6 @@ const sellfileDedupStore = createLocalStorageStore<boolean>({
 })
 
 export const useSellfileDedupPreference = createLocalStorageStateHook(sellfileDedupStore)
-// Non-React snapshot of the ACTIVE account's dedupe (foreground export reads this).
-export const getSellfileDedupPreferenceSnapshot = (): boolean => sellfileDedupStore.getSnapshot()
 // Dedupe for an EXPLICIT account — the background push builds for a specific non-active
 // account and must apply THAT account's transform, not the active one's. SSOT for the raw key.
 export const getSellfileDedupForAccount = (accountId: string): boolean =>
@@ -44,8 +42,6 @@ const sellfileOmitDisabledStore = createLocalStorageStore<boolean>({
 })
 
 export const useSellfileOmitDisabledPreference = createLocalStorageStateHook(sellfileOmitDisabledStore)
-// Non-React snapshot of the ACTIVE account's omit-disabled (foreground export reads this).
-export const getSellfileOmitDisabledPreferenceSnapshot = (): boolean => sellfileOmitDisabledStore.getSnapshot()
 // Omit-disabled for an EXPLICIT account — background push reads the TARGET account's value.
 export const getSellfileOmitDisabledForAccount = (accountId: string): boolean =>
   parseExportPreferenceRaw(safeGetItem(resolveAccountScopedKeyFor(accountId, ACCOUNT_BASE_KEY_SELLFILE_OMIT_DISABLED)))

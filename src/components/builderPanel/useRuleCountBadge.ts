@@ -15,7 +15,7 @@ import { RULE_COUNT_LIMIT, TOTAL_RULE_COUNT_LIMIT } from '../../lib/constants'
 
 type TranslateFn = I18nContextValue['t']
 
-export interface RuleCountBadgeOptions {
+interface RuleCountBadgeOptions {
   recipe: BuilderRecipe
   substatTargets: SubstatTargetTable
   multiEditActive: boolean
@@ -31,7 +31,7 @@ export interface RuleCountBadgeOptions {
   t: TranslateFn
 }
 
-export interface RuleCountBadgeResult {
+interface RuleCountBadgeResult {
   counting: boolean
   ruleCount: number | null
   displayRuleCount: number | null

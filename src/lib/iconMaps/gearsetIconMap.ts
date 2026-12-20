@@ -77,7 +77,7 @@ const GEARSET_ICON_STEMS: Partial<Record<ArtifactSet, string>> = {
 }
 
 // Pack icon when available, else a lettered placeholder named after the set.
-export const GEARSET_ICON_MAP: Partial<Record<ArtifactSet, string>> = Object.fromEntries(
+const GEARSET_ICON_MAP: Partial<Record<ArtifactSet, string>> = Object.fromEntries(
   (Object.entries(GEARSET_ICON_STEMS) as Array<[string, string]>).map(([id, stem]) => [
     id,
     PACK_SET_ICONS[stem] ?? placeholderIconUrl(artifactSetName(Number(id) as ArtifactSetId)),

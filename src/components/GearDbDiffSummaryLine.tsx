@@ -13,7 +13,7 @@ import AutorenewIcon from '@mui/icons-material/Autorenew'
 import type { GearDbDiffHistoryLineSpec, GearDbDiffHistoryLineTranslator } from '../lib/gearDbDiffToast'
 import { formatGearDbDiffHistoryLineText } from '../lib/gearDbDiffToast'
 
-export type GearDbDiffSummaryLineProps = {
+type GearDbDiffSummaryLineProps = {
   // Localized prefix label (ex: "Gear updated:") shown before the counts.
   label: string
   // Number of items added in the diff.
@@ -31,7 +31,7 @@ export type GearDbDiffSummaryLineProps = {
 /**
  * Render a compact "added / removed / updated" line with Material glyphs.
  */
-export function GearDbDiffSummaryLine({
+function GearDbDiffSummaryLine({
   label,
   addedCount,
   removedCount,

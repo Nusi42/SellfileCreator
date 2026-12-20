@@ -69,11 +69,6 @@ export function useStatTextColor(variant: number | null | undefined, inControl =
   return (inControl ? control : text)[Number(variant)]
 }
 
-/** Full per-variant TEXT-scoped colour map (empty unless stat scope ∈ {text, everything}). */
-export function useStatTextColorMap(): ColorByVariant {
-  return use(StatColorContext).text
-}
-
 /** Full per-variant CONTROL-scoped colour map (empty unless stat scope ∈ {controls, everything}). */
 export function useStatControlColorMap(): ColorByVariant {
   return use(StatColorContext).control

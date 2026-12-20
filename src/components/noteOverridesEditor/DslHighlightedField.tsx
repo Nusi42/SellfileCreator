@@ -21,7 +21,7 @@ const FIELD_PADDING = '8px 12px'
 
 // `| undefined` on the optionals: callers pass computed values that may be
 // undefined (exactOptionalPropertyTypes).
-export interface DslHighlightedFieldProps {
+interface DslHighlightedFieldProps {
   value: string
   onChange: (next: string) => void
   label?: string | undefined

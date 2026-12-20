@@ -13,7 +13,7 @@ import { normalizeGearInspectorSortWeight, GEAR_INSPECTOR_SORT_WEIGHT_DEFAULT } 
 import { STATUS_CHIP_BORDER_RADIUS_PX } from '../lib/constants'
 import { useI18n } from '../lib/i18n'
 
-export type GearInspectorSortWeightControlsProps = {
+type GearInspectorSortWeightControlsProps = {
   // Human label for aria strings (e.g., "SPD").
   label: string
   // Whether the controls are interactive; disabled state also affects visuals.

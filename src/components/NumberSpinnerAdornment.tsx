@@ -5,7 +5,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import type { SxProps } from '@mui/system'
 import type { Theme } from '@mui/material/styles'
 
-export interface NumberSpinnerAdornmentProps {
+interface NumberSpinnerAdornmentProps {
   ariaLabel: string
   disabled?: boolean
   onStep: (delta: number) => void

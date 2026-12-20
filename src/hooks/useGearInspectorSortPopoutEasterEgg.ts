@@ -13,7 +13,7 @@ import { easingSnappy, easingSlam, easingGlitch, animateAll, clamp01 } from '../
  * - Animations are driven via WAAPI (compositor-friendly) so they stay smoother under load.
  * - Overlay strings are intentionally hardcoded (not localized) per request.
  */
-export type GearInspectorSortPopoutEasterEggVariant =
+type GearInspectorSortPopoutEasterEggVariant =
   | 'stopSign'
   | 'microConfirm'
   | 'rowYeet'

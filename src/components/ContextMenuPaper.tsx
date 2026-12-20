@@ -17,7 +17,7 @@ export type ContextMenuPaperGuardToken = {
   readonly __contextMenuPaperGuardToken: 'ContextMenuPaperGuardToken'
 }
 
-export interface ContextMenuPaperProps extends PaperProps {
+interface ContextMenuPaperProps extends PaperProps {
   onRequestClose: () => void
   closeLabel: string
   overlay?: React.ReactNode

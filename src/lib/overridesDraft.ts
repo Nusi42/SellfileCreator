@@ -64,7 +64,7 @@ import {
 /** One override block located in a note, with its absolute span and per-domain index
  *  (the Nth marker of that domain — the same ordering NoteDialog's marker resolutions
  *  and `data-question-index` stamps use, since both scan the text in document order). */
-export type OverrideBlockRef = {
+type OverrideBlockRef = {
   domain: OverridesDomain
   indexInDomain: number
   from: number
@@ -293,7 +293,7 @@ const toDraftOption = (
   }
 }
 
-export type OverridesBlockParse = {
+type OverridesBlockParse = {
   // null when the text is not a recognized override marker at all.
   draft: OverridesBlockDraft | null
   // Structural + string diagnostics, spans relative to rawBlock.

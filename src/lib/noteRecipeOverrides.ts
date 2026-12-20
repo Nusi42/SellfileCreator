@@ -125,11 +125,6 @@ export const NOTE_RECIPE_OVERRIDES_LAYOUT_COLUMNS_DEFAULT = NOTE_OVERRIDES_LAYOU
 export const NOTE_RECIPE_OVERRIDES_QUESTION_KEYWORDS = NOTE_OVERRIDES_QUESTION_KEYWORDS
 /** @see NOTE_OVERRIDES_FALLBACK_KEYWORDS */
 export const NOTE_RECIPE_OVERRIDES_FALLBACK_KEYWORDS = NOTE_OVERRIDES_FALLBACK_KEYWORDS
-/**
- * Shared group-type map (now includes slider/range keywords from the shared module).
- * @see NOTE_OVERRIDES_GROUP_TYPE_MAP
- */
-export const NOTE_RECIPE_OVERRIDES_GROUP_TYPE_MAP = NOTE_OVERRIDES_GROUP_TYPE_MAP
 /** All surface keywords that denote a group type (derived from the shared map). */
 export const NOTE_RECIPE_OVERRIDES_GROUP_TYPE_KEYWORDS = (
   Object.keys(NOTE_OVERRIDES_GROUP_TYPE_MAP) as readonly string[]
@@ -444,7 +439,7 @@ export type RecipeOverridesSelectorBlock = {
 }
 
 // A single answer option for a question.
-export type NoteQuestionOption = {
+type NoteQuestionOption = {
   id: string
   label: string
   // Optional second string rendered as the value column in two-column layouts.
@@ -489,19 +484,19 @@ export type NoteQuestionOption = {
 }
 
 // Selector blocks that apply when no options are selected.
-export type NoteQuestionFallback = {
+type NoteQuestionFallback = {
   blocks: RecipeOverridesSelectorBlock[]
   safeguardBlocks: SafeguardOverridesSelectorBlock[]
 }
 
 // Selector blocks that apply when a group has no selections.
-export type NoteQuestionGroupFallback = {
+type NoteQuestionGroupFallback = {
   blocks: RecipeOverridesSelectorBlock[]
   safeguardBlocks: SafeguardOverridesSelectorBlock[]
 }
 
 // Group metadata for a single question.
-export type NoteQuestionGroup = {
+type NoteQuestionGroup = {
   id: string
   type: NoteQuestionGroupType
   options: NoteQuestionOption[]
@@ -564,7 +559,7 @@ export type NoteRecipeOverridesAnswers = Record<string, string[]>
 
 // Split a question prompt into its title (first line) and optional subtext (remainder).
 // SSOT for the card header AND the saved-set tooltip so both show the same title-only text.
-export type QuestionPromptParts = { title: string; subtext: string | null }
+type QuestionPromptParts = { title: string; subtext: string | null }
 export const splitQuestionPrompt = (prompt: string): QuestionPromptParts => {
   // Locate the first newline to split title/subtext.
   const splitIndex = prompt.indexOf('\n')
@@ -586,7 +581,7 @@ export const normalizeOptionLabelText = (value: string): string => (
 // Selector blocks applied in source order.
 export type RecipeOverridesInstructions = RecipeOverridesSelectorBlock[]
 
-export type RecipeOverridesResolution = {
+type RecipeOverridesResolution = {
   questions: NoteQuestionDefinition[]
   instructions: RecipeOverridesInstructions
   // Cross-domain: safeguard instructions emitted by recipe-overrides questions.
@@ -627,10 +622,10 @@ export const recipeAnswersSelectingToken = (
 //
 // A single safeguard slider, addressed by the recipe option's directive token (= the
 // slider's `id=TOKEN`). The caller builds this map once from the safeguard resolution.
-export type CrossDomainSliderTarget = { questionId: string; defaultNum: number }
+type CrossDomainSliderTarget = { questionId: string; defaultNum: number }
 // One resolved write: store `value` into the safeguard question's answer (a raw string,
 // exactly as if the user dragged the slider there — persist-on-select, not an overlay).
-export type CrossDomainSliderWrite = { questionId: string; value: string }
+type CrossDomainSliderWrite = { questionId: string; value: string }
 
 /**
  * SSOT for resolving a recipe option's cross-domain slider directives into concrete
@@ -872,7 +867,7 @@ export const dropDefaultSafeguardOverridesAnswers = (
 // not intent, so a repair only makes sense in response to an actual user change.
 
 /** One reverse write emitted per (source safeguard option × target recipe question). */
-export type CrossDomainRecipeOptionWrite = {
+type CrossDomainRecipeOptionWrite = {
   questionId: string
   /** Recipe option to select (`set`); null for a bare deselect. */
   selectId: string | null
@@ -990,7 +985,7 @@ export const applyRecipeOptionWrites = (
 }
 
 // Recipe impact summary for Apply Tags flow.
-export type RecipeOverridesExportModeResolution = {
+type RecipeOverridesExportModeResolution = {
   instructions: RecipeOverridesInstructions
   modes: SellfileExportMode[]
   overriddenIndices: number[]
@@ -2092,7 +2087,7 @@ export function collectRecipeOverridesDiagnostics(
   const absoluteOffset = blockStart + (strippedPos >= 0 ? strippedPos : 0)
 
   // Wrap the selector block parser in a closure that captures diags/offset.
-  // The generic infrastructure (parseGroupBlocks, parseSelectorBlockList, etc.)
+  // The generic infrastructure (parseGroupBlocks etc.)
   // stays unchanged — it just calls this closure as its `parseSelectorBlock` callback.
   const diagSelectorBlock = (c: TokenCursor): RecipeOverridesSelectorBlock | null =>
     parseRecipeSelectorBlock(c, diags, absoluteOffset)
@@ -2520,7 +2515,7 @@ const getOptionQuestionScopeId = (optionId: string): string => {
 }
 
 // Apply exclusions so mutually exclusive options cannot co-exist.
-export const applyQuestionExclusions = (
+const applyQuestionExclusions = (
   selection: string[],
   options: NoteQuestionOption[],
   preferredId?: string,
@@ -2549,7 +2544,7 @@ export const applyQuestionExclusions = (
 }
 
 // Apply set/unset directives emitted by selected options.
-export const applyQuestionDirectives = (
+const applyQuestionDirectives = (
   selection: string[],
   options: NoteQuestionOption[],
   preferredId?: string,
@@ -3599,23 +3594,6 @@ export const buildRecipeOverridesExportModeResolution = (
     }
   })
   return { instructions, modes, overriddenIndices }
-}
-
-// Apply recipe overrides by cloning only the recipes that change mode.
-export const applyRecipeOverridesExportModeOverrides = (
-  recipes: readonly BuilderRecipe[],
-  modes: readonly SellfileExportMode[],
-): BuilderRecipe[] => {
-  let mutated = false
-  const next = recipes.map((recipe, idx) => {
-    const nextMode = modes[idx] ?? recipe.exportMode
-    if (nextMode === recipe.exportMode) return recipe
-    const clone = cloneBuilderRecipe(recipe)
-    clone.exportMode = nextMode
-    mutated = true
-    return clone
-  })
-  return mutated ? next : recipes.slice()
 }
 
 // Apply recipe overrides across a recipe list.

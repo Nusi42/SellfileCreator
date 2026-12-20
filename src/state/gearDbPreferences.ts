@@ -36,7 +36,6 @@ const persistEndpointGearStore = createLocalStorageStore<boolean>({
   serialize: (value) => (value ? '1' : '0'),
 })
 
-export const usePersistEndpointGearPreference = createLocalStorageStateHook(persistEndpointGearStore)
 // Non-React snapshot for the ACTIVE account (autosave payload builder).
 export const getPersistEndpointGearPreferenceSnapshot = (): boolean => persistEndpointGearStore.getSnapshot()
 
@@ -73,7 +72,6 @@ const restoreCustomGearStore = createLocalStorageStore<boolean>({
   serialize: (value) => (value ? '1' : '0'),
 })
 
-export const useRestoreCustomGearPreference = createLocalStorageStateHook(restoreCustomGearStore)
 // Non-React snapshot for the ACTIVE account (startup restore gate).
 export const getRestoreCustomGearPreferenceSnapshot = (): boolean => restoreCustomGearStore.getSnapshot()
 

@@ -23,20 +23,20 @@ import { registerDsimCallbacks, clearDsimCallbacks } from '../lib/wasmWorkerSlot
 // Run count per config. Higher than the old 2000 for tighter percentages; the
 // round-robin scheduler keeps the UI responsive despite the larger total because
 // all configs advance in lockstep slices rather than one config running to the end.
-export const NOTE_SIM_RUNS = 2500 as const
+const NOTE_SIM_RUNS = 2500 as const
 
 // Runs advanced per config per round-robin round. Each round, every config runs this
 // many runs and then ALL 18 columns update together, so the table refines simultaneously
 // rather than block-by-block. 500 → ~5 update rounds across the full 2500-run budget
 // (leanest: fewest snapshots/merges, coarser stepping, fastest to final numbers).
-export const NOTE_SIM_SLICE_RUNS = 500 as const
+const NOTE_SIM_SLICE_RUNS = 500 as const
 
 // Delay before a user-driven (re)start actually sends to the worker. Set just above the
 // pipeline debounce (PIPELINE_DEBOUNCE_MS = 200 in App.tsx) so a user override edit — which
 // also triggers the rule-cache pipeline — coalesces into a single post-pipeline start instead
 // of starting a run that the pipeline immediately pauses and discards. Mid-run re-enables
 // (already past the pipeline) bypass this and start immediately.
-export const NOTE_SIM_START_DEBOUNCE_MS = 300 as const
+const NOTE_SIM_START_DEBOUNCE_MS = 300 as const
 
 // Dragon + Fire Knight sub-set for boost configs (Ice Golem / Spider excluded there).
 const NOTE_SIM_DUNGEONS_FK_DRAGON: readonly DungeonId[] = ['dragon', 'fireKnight'] as const
@@ -47,7 +47,7 @@ const NOTE_SIM_DUNGEONS_ALL: readonly DungeonId[] = ['dragon', 'fireKnight', 'ic
 
 // A single simulation configuration: one dungeon stage+boost combination.
 // The hook runs all NOTE_SIM_CONFIGS sequentially through a single worker.
-export type DungeonNoteConfig = {
+type DungeonNoteConfig = {
   // Stable key used to look up results in the result map.
   id: string
   // Per-dungeon stage selections; dragon, fireKnight, and optionally iceGolem.
@@ -67,7 +67,7 @@ export type DungeonNoteConfig = {
 }
 
 // Results map keyed by config id.
-export type DungeonNoteSimResults = Map<string, DungeonSimSpotlightResults>
+type DungeonNoteSimResults = Map<string, DungeonSimSpotlightResults>
 
 // ─── Hardcoded 6 configs ─────────────────────────────────────────────────────
 
@@ -195,7 +195,7 @@ type UseDungeonNoteSimulatorParams = {
   throttleMs?: number
 }
 
-export type UseDungeonNoteSimulatorResult = {
+type UseDungeonNoteSimulatorResult = {
   // Final/latest results per config id. With round-robin, all configs are populated together.
   resultsByConfig: DungeonNoteSimResults
   // Always NOTE_SIM_CONFIGS.length (6) — exposed so components can compute progress.

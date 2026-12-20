@@ -52,7 +52,7 @@ export type GearInspectorGridNormalizedPreset = {
   weights: Partial<Record<StatVariant, number>>
 }
 
-export type GearInspectorGridNormalizedPresetOverwrite = {
+type GearInspectorGridNormalizedPresetOverwrite = {
   // Optional: when omitted, the existing preset icon stays unchanged.
   iconId?: MetasetIconId | undefined
   variants: StatVariant[]
@@ -79,7 +79,7 @@ type GearInspectorGridNormalizedOverlayLibraryState = {
 
 // Public composed state: exactly the union of the two sub-states above. Kept as a single exported
 // type (and single `.state` shape from the hook) so consumers stay unchanged after the storage split.
-export type GearInspectorGridNormalizedOverlayState =
+type GearInspectorGridNormalizedOverlayState =
   GearInspectorGridNormalizedOverlayAppliedState & GearInspectorGridNormalizedOverlayLibraryState
 
 // Classic substats plus the accessory-only ones — hydration

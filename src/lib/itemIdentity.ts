@@ -68,12 +68,12 @@ type IdentityGearInspectorItemLike = {
   previewExtras?: IdentityPreviewExtrasLike
 } | null | undefined
 
-export type ArtifactIdentityLike = {
+type ArtifactIdentityLike = {
   id?: unknown
   gearInspectorItem?: IdentityGearInspectorItemLike
 } | null | undefined
 
-export type TestItemIdentityLike = {
+type TestItemIdentityLike = {
   itemId?: unknown
   previewExtras?: IdentityPreviewExtrasLike
 } | null | undefined

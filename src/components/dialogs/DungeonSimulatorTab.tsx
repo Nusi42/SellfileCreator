@@ -250,7 +250,7 @@ const resolveSingleBoostSet = (entries: ArtifactSetSelectionEntry[]): ArtifactSe
   return last ?? null
 }
 
-export type DungeonSimulatorTabProps = {
+type DungeonSimulatorTabProps = {
   rules: HsfRuleWithRecipe[]
   substatTargets: SubstatTargetTable
   // Provide the shared stat color map so the popover can match other UI.

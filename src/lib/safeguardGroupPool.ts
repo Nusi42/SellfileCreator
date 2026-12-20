@@ -42,7 +42,7 @@ export type SafeguardGroupFeeder = {
   appearance: NameAppearance | undefined
 }
 
-export type SafeguardGroupPool = {
+type SafeguardGroupPool = {
   // Pool rows in group order, shaped exactly like a member's own candidate list so the flyout
   // renders them through the same component. `isWithinQuota` here means "kept by the group".
   candidates: SafeguardCandidateOut[]

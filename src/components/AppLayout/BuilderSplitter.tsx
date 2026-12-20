@@ -30,7 +30,7 @@ import {
 export const BUILDER_SPLITTER_TOP_VAR = '--builder-splitter-top-height'
 export const BUILDER_SPLITTER_BOTTOM_VAR = '--builder-splitter-bottom-height'
 
-export type BuilderSplitterProps = {
+type BuilderSplitterProps = {
   /**
    * Current committed split ratio, or null when the user has not dragged in this builder mode.
    * Null is the natural-height default; the drag needs a concrete start value, so the caller

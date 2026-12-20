@@ -19,7 +19,7 @@ import { createLocalStorageStateHook, createLocalStorageStore } from './localSto
 // (state/rememberableViewPreference.ts), not by the active account. It is NOT account-scoped.
 export const RULES_FILTER_OPEN_STORAGE_KEY = 'sellfileCreator.rulesFilter.open.v2'
 export const RULES_FILTER_STATE_STORAGE_KEY = 'sellfileCreator.rulesFilter.state.v3'
-export const RULES_FILTER_COLLAPSED_STORAGE_KEY = 'sellfileCreator.rulesFilter.collapse.v3'
+const RULES_FILTER_COLLAPSED_STORAGE_KEY = 'sellfileCreator.rulesFilter.collapse.v3'
 const RULES_FILTER_SYNC_STORAGE_KEY = 'sellfileCreator.rulesFilter.sync.v1'
 
 export const RULES_FILTER_PREVIEW_MODES = Object.freeze(['rules', 'gearInspector'] as const)
@@ -360,6 +360,3 @@ export const useRulesFilterSyncPreference = (): [boolean, (next: boolean | ((pre
   return useFilterSync()
 }
 
-export function setRulesFilterSyncPreference(sync: boolean) {
-  filterSyncStore.set(Boolean(sync))
-}

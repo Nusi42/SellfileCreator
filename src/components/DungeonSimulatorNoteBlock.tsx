@@ -105,7 +105,7 @@ const NOTE_SIM_NARROW_TABLE_WIDTH_PX = 240 as const
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export type DungeonSimulatorNoteBlockProps = Record<string, unknown>
+type DungeonSimulatorNoteBlockProps = Record<string, unknown>
 
 export default function DungeonSimulatorNoteBlock(_props: DungeonSimulatorNoteBlockProps) {
   // Consume context before any conditional returns to satisfy the Rules of Hooks.

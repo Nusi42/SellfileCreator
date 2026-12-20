@@ -74,7 +74,7 @@ export class SerializeError extends Error {}
  *  decodes (\\ \" \n \t \r) are produced; everything else passes through verbatim.
  *  Literal newlines are always escaped so a multi-line prompt can never trip the
  *  premature-string-close heuristic in overridesDiagnostics. */
-export const escapeDslString = (value: string): string => (
+const escapeDslString = (value: string): string => (
   value
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
@@ -466,10 +466,10 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
 /** Cross-domain block keyword by the DRAFT's own domain (a recipe option's cross
  *  blocks target safeguards, and vice versa). Alias of the parser SSOT so emission
  *  can never fork from the grammar/highlighter spelling. */
-export const OVERRIDES_CROSS_KEYWORD: Record<OverridesDomain, string> = NOTE_OVERRIDES_CROSS_KEYWORDS
+const OVERRIDES_CROSS_KEYWORD: Record<OverridesDomain, string> = NOTE_OVERRIDES_CROSS_KEYWORDS
 
 /** Emit one `@selector { operations }` block (without any cross-domain keyword). */
-export function serializeDraftSelectorBlock(block: DraftSelectorBlock): string {
+function serializeDraftSelectorBlock(block: DraftSelectorBlock): string {
   // A block with zero operations would be silently dropped on re-parse — refuse it.
   if (block.operations.length === 0) throw new SerializeError('selector block has no operations')
   const selector = block.domain === 'recipe'

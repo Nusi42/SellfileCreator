@@ -64,8 +64,12 @@ export default [
       import: importPlugin,
     },
     settings: {
-      // Enable TypeScript path/resolution for eslint-plugin-import
-      'import/resolver': { typescript: {} },
+      // TypeScript-aware module resolution for eslint-plugin-import-x (it reads only
+      // `import-x/*` settings, whatever name the plugin is registered under).
+      'import-x/resolver': { typescript: {} },
+      // Extensions import-x lists, parses and ignores files by; its default is JS only,
+      // which leaves every TS source out of no-unused-modules.
+      'import-x/extensions': ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'],
     },
     rules: {
       // Defer unused var checks to TS-aware rule; allow underscore-prefixed
@@ -93,21 +97,25 @@ export default [
   {
     files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     rules: {
-      // FileEnumerator was removed in ESLint 10; import-x will implement an alternative.
-      // suppressMissingFileEnumeratorAPIWarning silences the deprecation notice in the meantime.
       'import/no-unused-modules': ['error', {
         unusedExports: true,
         missingExports: true,
-        // Entry points that are consumed outside the module graph (bundler, test runner, workers).
+        // Entry points that are consumed outside the module graph (bundler, test runner, workers)
+        // and ambient declaration files, which declare modules instead of exporting.
         ignoreExports: [
           'src/main.tsx',
           'src/workers/dungeonSimulatorWorker.ts',
           'src/workers/ruleCacheWorker.ts',
-          'src/types/static-assets.d.ts',
+          'src/types/*.d.ts',
+          'tests/**/*.test.{ts,tsx}',
+          'tests/setup/wasm-warmup.ts',
+          // Also loaded at runtime by scripts/test/* from the compiled output, which the rule cannot see.
+          'tests/integration/*.runner.ts',
           'src/lib/prismDynamicOverrides.ts',
           'src/lib/prismEbnf.ts',
+          // Generated mirror of the Rust domain constants: emits every constant, used or not.
+          'src/lib/generated/**',
         ],
-        suppressMissingFileEnumeratorAPIWarning: true,
       }],
     },
   },

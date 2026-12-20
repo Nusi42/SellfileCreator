@@ -4,14 +4,14 @@ import type { useI18n } from '../lib/i18n'
 type RegisterRuntimeCatalog = ReturnType<typeof useI18n>['registerRuntimeCatalog']
 type Translator = ReturnType<typeof useI18n>['t']
 
-export interface UseRuntimeCatalogLoaderParams {
+interface UseRuntimeCatalogLoaderParams {
   registerRuntimeCatalog: RegisterRuntimeCatalog
   setToastOpen: (open: boolean) => void
   setToastMsg: (msg: string) => void
   t: Translator
 }
 
-export interface UseRuntimeCatalogLoaderResult {
+interface UseRuntimeCatalogLoaderResult {
   handleRuntimeCatalog: (file: File) => Promise<void>
 }
 

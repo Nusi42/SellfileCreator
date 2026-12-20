@@ -24,10 +24,10 @@ import { hasEllipsisOverflow, pickEllipsisTarget } from '../lib/ellipsis'
  * Why: Many tooltips share the same multi-line/bullet requirements and we want
  * a single implementation that enforces consistent spacing, width, and delay.
  */
-export type TooltipHoverIntent = 'auto' | 'informational' | 'interactive'
+type TooltipHoverIntent = 'auto' | 'informational' | 'interactive'
 
 // Inspect the rendered child tree so hover timing can respond to interactive controls even when nested.
-export function hasPrimaryPointerHandler(node: React.ReactNode): boolean {
+function hasPrimaryPointerHandler(node: React.ReactNode): boolean {
   const stack: React.ReactNode[] = [node]
   while (stack.length > 0) {
     const current = stack.pop()
@@ -54,7 +54,7 @@ export function hasPrimaryPointerHandler(node: React.ReactNode): boolean {
   return false
 }
 
-export interface MarkdownTooltipProps extends Omit<TooltipProps, 'title'> {
+interface MarkdownTooltipProps extends Omit<TooltipProps, 'title'> {
   // Plain markdown string (default path). Useful for i18n copy.
   markdown?: string
   // Optional JSX renderer for rich/structured content (builder diff previews, set descriptions, etc.).
@@ -257,7 +257,7 @@ export function renderMarkdownTooltipContent(markdown: string, options?: { maxWi
   )
 }
 
-export function MarkdownTooltip({
+function MarkdownTooltip({
   markdown,
   render,
   maxWidth,

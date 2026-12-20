@@ -150,7 +150,7 @@ const MYTHIC_TEXT_SHADOW_CSS = `rgba(var(--mui-palette-background-paperChannel) 
 export const GRID_CARD_FOCUS_PULSE_DURATION_MS = 1500
 // Match-change pulse fires once when a card's keep/sell outcome changes.
 // Single forward pass, shorter than the focus double-pulse.
-export const GRID_CARD_MATCH_CHANGE_PULSE_MS = 700
+const GRID_CARD_MATCH_CHANGE_PULSE_MS = 700
 // Enter animation plays when a card first appears in the filtered result set.
 // Exported so GearInspectorItemsGrid can clear the entering-ID set after this window.
 export const GRID_CARD_ENTER_ANIMATION_MS = 220
@@ -269,7 +269,7 @@ const measureMatchingRowContentWidth = (node: HTMLElement): number => {
   return Math.max(0, node.clientWidth - paddingLeft - paddingRight)
 }
 
-export type MatchingRecipeEntry = {
+type MatchingRecipeEntry = {
   recipeIdx: number
   label: string
   textColor: string | null
@@ -2116,7 +2116,7 @@ function useGearInspectorGridCardContentReady(rowId: number | null, priorityBase
   return ready
 }
 
-export function enqueueGearInspectorGridCardReveal(priorityBase: number, priorityOrder: number, run: () => void): () => void {
+function enqueueGearInspectorGridCardReveal(priorityBase: number, priorityOrder: number, run: () => void): () => void {
   if (typeof window === 'undefined') {
     run()
     return () => {}
@@ -2142,7 +2142,7 @@ export function enqueueGearInspectorGridCardReveal(priorityBase: number, priorit
   }
 }
 
-export function scheduleGearInspectorGridCardRevealFlush() {
+function scheduleGearInspectorGridCardRevealFlush() {
   if (gearInspectorGridCardRevealScheduled) return
   if (typeof window === 'undefined') {
     flushGearInspectorGridCardRevealQueue()
@@ -2168,7 +2168,7 @@ const shouldPruneRevealTask = (task: GearInspectorGridCardRevealTask): boolean =
 )
 
 // Mutates the queue in place so stale rows never dominate the backlog; returns the number of discarded tasks.
-export const pruneOffscreenRevealTasks = (): number => {
+const pruneOffscreenRevealTasks = (): number => {
   if (gearInspectorGridCardRevealQueue.length < GRID_CARD_REVEAL_PRUNE_THRESHOLD) {
     return 0
   }
@@ -2251,7 +2251,7 @@ function getGearInspectorCardHeight(
   return height
 }
 
-export type GearInspectorGridCardSizing = {
+type GearInspectorGridCardSizing = {
   // Fixed height used for the card container so layout stays stable.
   cardHeightPx: number
   // Minimum width needed for icon + stats columns before scaling.
@@ -2318,7 +2318,7 @@ const typographySizeToPx = (value: string | number | undefined, htmlFontSize: nu
   return Number.isFinite(numeric) ? numeric : 0
 }
 
-export function getGearInspectorGridCardColumnHeights(theme: Theme, gridColumnCount: number): GridCardColumnHeights {
+function getGearInspectorGridCardColumnHeights(theme: Theme, gridColumnCount: number): GridCardColumnHeights {
   // Both columns feed into card height + virtualization, so we translate theme typography to raw px once.
   const htmlFontSize = Number(theme.typography.htmlFontSize) || DEFAULT_HTML_FONT_SIZE_PX
   const summaryFontSizePx = CARD_SUMMARY_FONT_SIZE_REM * htmlFontSize
@@ -2348,7 +2348,7 @@ export function getGearInspectorGridCardColumnHeights(theme: Theme, gridColumnCo
   }
 }
 
-export type GearInspectorGridLayoutMetrics = {
+type GearInspectorGridLayoutMetrics = {
   accordionSpacingPx: number
   cardHeightPx: number
   cardStyleColumnCount: number

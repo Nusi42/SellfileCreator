@@ -27,7 +27,7 @@ import type { RefObject } from 'react'
 
 import { getCurrentSideBySideZoom } from '../lib/sideBySideZoom'
 
-export type SplitterDragAxis = 'horizontal' | 'vertical'
+type SplitterDragAxis = 'horizontal' | 'vertical'
 
 /**
  * Split a container extent at `ratio`, honouring both absolute px floors.
@@ -72,7 +72,7 @@ let splitterDragActive = false
 /** True while any splitter drag gesture is in flight. */
 export const isSplitterDragActive = (): boolean => splitterDragActive
 
-export type UseSplitterDragOptions = {
+type UseSplitterDragOptions = {
   /** 'horizontal' = handle moves left/right (resizes columns); 'vertical' = up/down (rows). */
   axis: SplitterDragAxis
   /** Current committed ratio — the drag start reference. */
@@ -102,7 +102,7 @@ export type UseSplitterDragOptions = {
   usableExtentPx?: number | null
 }
 
-export type SplitterDragHandlers = {
+type SplitterDragHandlers = {
   handleMouseDown: (e: React.MouseEvent) => void
 }
 

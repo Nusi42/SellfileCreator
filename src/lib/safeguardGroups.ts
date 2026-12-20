@@ -24,7 +24,6 @@
  * one produces a new array that the normalizer then repairs.
  */
 import {
-  areSafeguardCountModesEqual,
   cloneSafeguardGroupSettings,
   cloneSafeguardRule,
   createSafeguardGroupId,
@@ -42,7 +41,7 @@ import type { SafeguardGroupEntryIn } from './wasm/generated/rust-types/Safeguar
 import type { SafeguardGroupsOut } from './wasm/generated/rust-types/SafeguardGroupsOut'
 
 /** Re-exported so consumers type against the resolver's output without reaching into wasm/. */
-export type SafeguardGroups = SafeguardGroupsOut
+type SafeguardGroups = SafeguardGroupsOut
 
 /** Sentinel `runStarts[i]` value for an ungrouped entry. */
 export const SAFEGUARD_GROUP_NO_RUN = -1
@@ -572,4 +571,3 @@ export const remapSafeguardGroupIds = (
 
 // Kept for callers that only need to compare chips (re-exported through the facade so
 // consumers do not import scope helpers from two modules).
-export { areSafeguardCountModesEqual }

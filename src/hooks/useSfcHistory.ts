@@ -32,7 +32,7 @@ export type SfcSnapshot = {
   selectedSafeguardRuleIdx: number | null
 }
 
-export type DescribeNextChangeOptions = {
+type DescribeNextChangeOptions = {
   force?: boolean
   writeMode?: 'append' | 'replace'
 }

@@ -63,7 +63,7 @@ const CANDIDATE_LIST_MAX_HEIGHT_PX = 380
 const SKELETON_ROW_COUNT = 6
 // Font size for the match-source (name) column. measureMatchSourceCellWidth measures candidate
 // names at exactly this size, so the two must stay in lockstep — hence the shared constant.
-export const FONT_SIZE_MATCH_SOURCE_REM = 0.68
+const FONT_SIZE_MATCH_SOURCE_REM = 0.68
 // Width of the feeder-ordinal column ("·3" — which group member fed a pooled row). SSOT for both
 // the rendered cell and the spacer that reserves its place while the group view is off, so
 // toggling the view never changes the row width.
@@ -72,7 +72,7 @@ const FEEDER_ORDINAL_CELL_WIDTH_PX = 28
 // A very long recipe name truncates to ellipsis rather than dwarfing the stat columns; this is
 // the width the column used to take unconditionally, so nothing ever grows past what it was.
 const MATCH_SOURCE_MAX_SUBSTAT_CELLS = 4
-export type StatCellWidths = {
+type StatCellWidths = {
   // Width for the mainstat column — widest label across all variants, no roll glyph.
   mainstatCellWidthPx: number
   // Width for each substat column — widest label + circled-4 roll glyph across all variants.
@@ -87,7 +87,7 @@ export type StatCellWidths = {
 // Iterates every StatVariant in STAT_VARIANTS_PRIORITY so the result covers all possible labels.
 // Exported so SafeguardBuilderPanel can size the popover consistently.
 // Result is stable per language/theme; call inside useMemo([t, theme]) to avoid repeated work.
-export function measureStatCellWidths(
+function measureStatCellWidths(
   t: ReturnType<typeof useI18n>['t'],
   theme: Theme,
 ): StatCellWidths {
@@ -222,12 +222,12 @@ type CandidateListItem =
 // ruleByVariant: contrast-adapted stat-button color for rule-selected substats.
 // dimByVariant:  neutral gray tinted 20% toward the stat color for non-rule substats.
 // null entries mean "use text.secondary via sx fallback" (stat-button colors off or no color).
-export type PrecomputedSubstatColors = {
+type PrecomputedSubstatColors = {
   ruleByVariant: ReadonlyMap<StatVariant, string | null>
   dimByVariant: ReadonlyMap<StatVariant, string | null>
 }
 
-export type SafeguardCandidateRankListProps = {
+type SafeguardCandidateRankListProps = {
   // Scored candidates from detection snapshot or live preview, sorted by rank ascending.
   // When undefined: show skeleton rows (detection in progress or not yet run).
   candidates: SafeguardCandidateOut[] | undefined

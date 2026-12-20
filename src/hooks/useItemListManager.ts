@@ -72,7 +72,7 @@ export type ItemMutationOp<TItem> =
 
 // ── param / result types ──────────────────────────────────────────────────────
 
-export type UseItemListManagerParams<TItem, TDraft> = {
+type UseItemListManagerParams<TItem, TDraft> = {
   /** The live item list. */
   items: TItem[]
   /** Apply a mutation to the item list (via setState or a wrapped transition). */
@@ -150,7 +150,7 @@ export type UseItemListManagerParams<TItem, TDraft> = {
   ) => { next: TItem[]; newIndices: number[] } | null
 }
 
-export type UseItemListManagerResult<TItem, TDraft> = {
+type UseItemListManagerResult<TItem, TDraft> = {
   /** Currently selected index array (multi-select aware). */
   selectedIndices: number[]
   /** Programmatically update the selection (wraps internal applySelection). */

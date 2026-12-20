@@ -33,7 +33,7 @@ import {
   GEAR_INSPECTOR_SORT_KEY_SAFEGUARD_BUCKET_RANK,
 } from '../lib/gearInspectorSort'
 
-export const SORT_PRESETS_STORAGE_KEY = 'sellfileCreator.sortPresets.v1'
+const SORT_PRESETS_STORAGE_KEY = 'sellfileCreator.sortPresets.v1'
 
 export type SortPreset = {
   id: string
@@ -322,8 +322,6 @@ const presetsStore = createLocalStorageStore<SortPreset[]>({
 })
 
 export const useSortPresetsPreference = createLocalStorageStateHook(presetsStore)
-
-export const getSortPresetsSnapshot = (): readonly SortPreset[] => presetsStore.getSnapshot()
 
 /**
  * Structural equality between two sort states, used to decide whether a pinned sort

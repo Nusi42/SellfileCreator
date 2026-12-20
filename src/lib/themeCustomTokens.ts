@@ -80,7 +80,7 @@ export const APP_CSS_VAR = {
 // AppAlphas is typed as a record of every APP_CSS_VAR key → number.
 // TypeScript enforces that both schemes have exactly the same keys as APP_CSS_VAR:
 // adding a CSS var without a corresponding alpha entry is a compile error.
-export type AppAlphas = { [K in keyof typeof APP_CSS_VAR]: number }
+type AppAlphas = { [K in keyof typeof APP_CSS_VAR]: number }
 
 export const APP_SCHEME_ALPHAS: { readonly dark: AppAlphas; readonly light: AppAlphas } = {
   dark: {
@@ -210,7 +210,7 @@ export const SCHEME_ALPHA_STYLES = (() => {
 // reach CSS not driven by the MUI palette. They are emitted as :root CSS variables from
 // main.tsx (driven by the themeCustomization hook) and consumed with a fallback so an
 // unset value preserves the prior behavior.
-export const APP_CUSTOM_VALUE_VAR = {
+const APP_CUSTOM_VALUE_VAR = {
   scrollbarThumb: '--app-scrollbar-thumb', // fallback: palette divider
   // Reuses the existing --font-code convention (FONT_FAMILY_MONO and the MD editor read it
   // with a JetBrains-Mono fallback). Setting it here overrides every code/markdown surface
@@ -339,7 +339,7 @@ export const FLOATING_LAYER_SHADOW = `0 4px 14px ${CUSTOM_TOKENS.floatingShadowC
 export const TOOLTIP_SHADOW =
   `0 0 4px ${CUSTOM_TOKENS.tooltipBorderShadowColor}, 0 2px 10px ${CUSTOM_TOKENS.floatingShadowColor}, ${GOLD_INSET_SHADOW}`
 
-export type ThemeCustomTokens = typeof CUSTOM_TOKENS
+type ThemeCustomTokens = typeof CUSTOM_TOKENS
 
 // ─── Plain numeric alpha constants ───────────────────────────────────────────
 // These are used with JS color functions (alpha(), ensureContrastOnBg()) where CSS custom
@@ -432,7 +432,7 @@ export function resolveControlSurface(theme: Theme, mode: SchemeMode): string {
   return selected ? compositeOnBase(paper, selected) : paper
 }
 
-export type ContrastSurfaceScheme = {
+type ContrastSurfaceScheme = {
   paper: string
   successMain: string
   errorMain: string

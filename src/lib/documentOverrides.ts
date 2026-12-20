@@ -29,8 +29,8 @@ import { recipesForRuleBuild, recipeNamesForExport } from './ruleCacheHelpers'
 
 // Resolution result types are inferred from the resolvers so this module never
 // restates (and risks drifting from) their shapes.
-export type RecipeOverridesResolution = ReturnType<typeof resolveRecipeOverridesTags>
-export type NoteSafeguardOverridesResolution = ReturnType<typeof resolveNoteSafeguardOverridesTags>
+type RecipeOverridesResolution = ReturnType<typeof resolveRecipeOverridesTags>
+type NoteSafeguardOverridesResolution = ReturnType<typeof resolveNoteSafeguardOverridesTags>
 
 export type DocumentOverridesInput = {
   // Raw note text (nullable) — the gate below normalizes it for the parsers.
@@ -65,7 +65,7 @@ export type OverrideAppliedDocumentSlices = {
   substatTargets: SubstatTargetTable
 }
 
-export type DocumentOverridesView = {
+type DocumentOverridesView = {
   // Raw resolutions — App consumes their instruction lists for UI (chips, diagnostics).
   recipeOverridesResolution: RecipeOverridesResolution
   safeguardOverridesResolution: NoteSafeguardOverridesResolution

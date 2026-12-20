@@ -5,7 +5,7 @@
  */
 const RECIPE_NAME_COLOR_DIRECTIVE_PATTERN = /^\s*(#\s*)?\[\s*#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\s*\]/
 
-export type RecipeNameDecoration = {
+type RecipeNameDecoration = {
   displayName: string
   resolvedColor: string
   hasExplicitColor: boolean
@@ -21,4 +21,3 @@ export function parseRecipeNameDirectives(rawName: string | undefined, fallbackC
   return { displayName, resolvedColor: `#${match[2].toUpperCase()}`, hasExplicitColor: true }
 }
 
-export { RECIPE_NAME_COLOR_DIRECTIVE_PATTERN }

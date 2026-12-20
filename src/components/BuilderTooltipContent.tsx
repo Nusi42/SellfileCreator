@@ -17,7 +17,7 @@ import { compareArtifactSets, compareVariants, type ArtifactSetId, type StatVari
 import { TINT } from '../lib/colorTints'
 import { useSubstatFgAdapter } from '../lib/themeContrastHooks'
 
-export interface BuilderTooltipContentProps {
+interface BuilderTooltipContentProps {
   text: string
   colorizeStats?: boolean
   substatColors?: SubstatColorMap

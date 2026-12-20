@@ -18,7 +18,7 @@ export const GEAR_INSPECTOR_NORMALIZED_PRESET_COUNT = 9 as const
 export type GearInspectorNormalizedPresetId =
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
-export type GearInspectorNormalizedPresetDefinition = {
+type GearInspectorNormalizedPresetDefinition = {
   // Optional icon/glyph to represent the preset.
   // Note: 'none' renders as the numeric id on the preset button (see `formatGearInspectorNormalizedPresetButtonLabel`).
   iconId: MetasetIconId

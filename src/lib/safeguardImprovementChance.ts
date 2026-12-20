@@ -11,12 +11,10 @@ import type { SafeguardRule } from './safeguards'
 import {
   computeImprovementChanceWithLoadedWasm,
   type ImprovementChanceWasmEntry,
-  type ImprovementChanceWasmDebug,
 } from './wasm/wasmRuleEngine'
 
 // Re-export WASM types under the names consumed by tests, scripts, and earlier callers.
-export type SafeguardImprovementChanceEntry = ImprovementChanceWasmEntry
-export type SafeguardImprovementChanceDebug = ImprovementChanceWasmDebug
+type SafeguardImprovementChanceEntry = ImprovementChanceWasmEntry
 
 // Build artifact-id keyed improvement-chance entries from the WASM engine.
 // Precondition: artifact rows must already be stored in WASM state via storeArtifactRows.

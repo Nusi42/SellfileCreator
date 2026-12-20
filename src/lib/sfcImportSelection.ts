@@ -4,14 +4,14 @@ import type { SafeguardRule } from './safeguards'
 
 // Section toggles shared by Shift-load import and autosave restore prompts.
 // Why: both flows enforce the same metaset dependency constraints.
-export type MetasetDependentSelection = {
+type MetasetDependentSelection = {
   recipes: boolean
   safeguards: boolean
   metasets: boolean
 }
 
 // Keep issue IDs explicit so UI copy can map to localized strings.
-export type MetasetDependencyIssue = 'recipesRequireMetasets' | 'safeguardsRequireMetasets'
+type MetasetDependencyIssue = 'recipesRequireMetasets' | 'safeguardsRequireMetasets'
 
 // Read recipe-level metaset references without mutating source arrays.
 // Why: import dialogs need deterministic validation based on incoming payloads.

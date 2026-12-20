@@ -9,7 +9,7 @@ import { SCROLLING_TOOLTIP_HIDE_MS } from '../lib/constants'
  * The hook also nudges Popper.js positioning once scrolling stops so tooltip
  * placement remains accurate.
  */
-export type TooltipScrollGuardReturn = void
+type TooltipScrollGuardReturn = void
 
 export function useTooltipScrollGuard(): TooltipScrollGuardReturn {
   const hideTipsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -54,4 +54,3 @@ export function useTooltipScrollGuard(): TooltipScrollGuardReturn {
   }, [])
 }
 
-export default useTooltipScrollGuard

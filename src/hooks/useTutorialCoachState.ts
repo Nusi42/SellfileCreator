@@ -275,7 +275,7 @@ const cloneSafeguardRule = (rule: SafeguardRule): SafeguardRule => ({
   },
 })
 
-export type UseTutorialCoachStateParams = {
+type UseTutorialCoachStateParams = {
   hsf: HsfFile | null
   setHsf: Dispatch<SetStateAction<HsfFile | null>>
   customRecipes: BuilderRecipe[]
@@ -324,7 +324,7 @@ export type UseTutorialCoachStateParams = {
   suppressInitialHelpOpen?: boolean
 }
 
-export type UseTutorialCoachStateResult = {
+type UseTutorialCoachStateResult = {
   helpOpen: boolean
   setHelpOpen: Dispatch<SetStateAction<boolean>>
   helpFirstRunMode: boolean

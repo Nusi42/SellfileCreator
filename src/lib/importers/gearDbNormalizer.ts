@@ -182,7 +182,7 @@ export type GearDbLastUsedRow = {
   // keep both spellings for round trip safety.
 }
 
-export type StatSource = 'main' | 'substat' | 'ascension'
+type StatSource = 'main' | 'substat' | 'ascension'
 
 export type ChampionLocation = 'collection' | 'vault' | 'reserveVault'
 
@@ -247,7 +247,7 @@ export type NormalizedGearArtifact = {
   isLocked: boolean
 }
 
-export type NormalizeOptions = {
+type NormalizeOptions = {
   source?: 'artifacts' | 'inbox'
   championLookup?: ReadonlyMap<number, ChampionLookupRecord>
   lastUseLocalTimestamp?: string | null

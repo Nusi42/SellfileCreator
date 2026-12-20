@@ -98,7 +98,7 @@ export const RECIPE_OVERRIDES_TOKEN_COLORS: Record<string, string> = {
 // styles.css references these exact names; the generator below defines them. A
 // token/colour with no published var falls back to its raw hex at the use site.
 export const noteTokVar = (tokenClass: string): string => `--note-tok-${tokenClass}`
-export const noteColorVar = (name: string): string => `--note-color-${name}`
+const noteColorVar = (name: string): string => `--note-color-${name}`
 
 // SX selector map for the view-mode markdown Box: colour each `<span data-color>`
 // via its per-scheme var, falling back to the raw hex if the vars aren't mounted.

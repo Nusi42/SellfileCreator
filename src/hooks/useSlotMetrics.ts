@@ -7,7 +7,7 @@ import { artifactTypeIconList } from '../components/artifactTypeIcons'
 /** Icon fontSize="small" renders at 20px (matches artifactTypeIcons sizeFor('small')). */
 const SLOT_ICON_SIZE_PX = 20
 
-export type SlotMetrics = {
+type SlotMetrics = {
   labelFlexBasis: string | undefined
   contentWidthPx: string | undefined
   iconGapCss: string

@@ -248,7 +248,7 @@ function buildEntry(
  * Merge explicit artifact sets with metaset-derived sets so fingerprints and
  * rule generation see a single resolved list.
  */
-export function mergeRecipeArtifactSets(recipe: BuilderRecipe, metasets: readonly Metaset[]): BuilderRecipe {
+function mergeRecipeArtifactSets(recipe: BuilderRecipe, metasets: readonly Metaset[]): BuilderRecipe {
   // Resolve sets against metasets and explicit exclusions before caching.
   const resolved = resolveArtifactSetSelections({
     selections: recipe.artifactSets,

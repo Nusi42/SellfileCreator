@@ -5,7 +5,7 @@ import { APP_EDGE_GAP_PX, SIDE_BY_SIDE_TARGET_WIDTH_PX } from '../lib/constants'
 import { APP_ZOOM_CSS_VAR, resolveSideBySideZoom } from '../lib/sideBySideZoom'
 import type { ResolveSideBySideZoomOptions } from '../lib/sideBySideZoom'
 
-export type AutoSideBySideZoomState = {
+type AutoSideBySideZoomState = {
   zoom: number
   forceSideBySide: boolean
   // Width (CSS px, pre-zoom) the forced canvas should render at — widens beyond the target when the
@@ -13,7 +13,7 @@ export type AutoSideBySideZoomState = {
   canvasWidthPx: number
 }
 
-export type UseAutoSideBySideZoomOptions = {
+type UseAutoSideBySideZoomOptions = {
   // When this ref reads true, page zoom / side-by-side fit are fully suppressed: the #root zoom is
   // cleared and the hook reports forceSideBySide:false. Used in simple (express) mode where only the
   // centered note dialog is shown — it fills the viewport via its own CSS (NOTE_DIALOG_SIMPLE_PAPER_SX)
@@ -27,7 +27,7 @@ export type UseAutoSideBySideZoomOptions = {
   settingsRef?: MutableRefObject<ResolveSideBySideZoomOptions>
 }
 
-export type AutoSideBySideZoom = AutoSideBySideZoomState & {
+type AutoSideBySideZoom = AutoSideBySideZoomState & {
   // Forces an immediate re-evaluation; call after mutating suppressedRef.current.
   reevaluate: () => void
 }

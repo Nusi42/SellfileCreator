@@ -29,7 +29,7 @@ import { getTabActiveAccountId, setTabActiveAccountId } from './activeAccountSes
 export const ACCOUNTS_REGISTRY_KEY = 'sellfileCreator.accounts.v1'
 // One-shot carry for the shift-switch merge flow: written just before the reload, consumed
 // (and removed) by the target account's session right after restore — see App.tsx.
-export const ACCOUNT_MERGE_CARRY_KEY = 'sellfileCreator.accountMergeCarry.v1'
+const ACCOUNT_MERGE_CARRY_KEY = 'sellfileCreator.accountMergeCarry.v1'
 
 // Every app key lives under this prefix; scoped keys are rewritten under the account prefix.
 const APP_KEY_PREFIX = 'sellfileCreator.'
@@ -133,7 +133,7 @@ const LEGACY_MIGRATION_EXTRA_KEYS: readonly string[] = ['sellfileCreator.autosav
 // ---------------------------------------------------------------------------
 
 // How an account came to exist — informational (shown in tooltips/debug), not behavioral.
-export type SfcAccountOrigin = 'legacy' | 'helper' | 'manual'
+type SfcAccountOrigin = 'legacy' | 'helper' | 'manual'
 
 export type SfcAccount = {
   // Internal SFC id. Immutable; storage namespace hangs off it.
@@ -166,7 +166,7 @@ export type SfcAccount = {
   lastActiveAt: string
 }
 
-export type SfcAccountRegistry = {
+type SfcAccountRegistry = {
   activeAccountId: string
   accounts: SfcAccount[]
 }
@@ -537,7 +537,7 @@ const resolveHelperLaunchParam = (registry: SfcAccountRegistry): string | null =
 }
 
 // Run-once bootstrap; every public API funnels through here.
-export const ensureAccountsInitialized = (): void => {
+const ensureAccountsInitialized = (): void => {
   if (initialized) return
   initialized = true
   // Load or migrate. A throwing/absent storage yields a volatile in-memory registry —
@@ -576,7 +576,7 @@ export const __resetAccountsForTests = (): void => {
 // Read API
 // ---------------------------------------------------------------------------
 
-export const getAccountRegistry = (): SfcAccountRegistry => {
+const getAccountRegistry = (): SfcAccountRegistry => {
   ensureAccountsInitialized()
   // Non-null: ensureAccountsInitialized always seeds a registry (possibly in-memory only).
   return registryCache!
@@ -762,7 +762,7 @@ export const switchAccount = (id: string): void => {
 // Shift-switch merge carry (one-shot, global key)
 // ---------------------------------------------------------------------------
 
-export type AccountMergeCarry = {
+type AccountMergeCarry = {
   // Display name of the SOURCE account, used to label the import dialog.
   fromDisplayName: string
   // The source document serialized with the regular .sfc writer — the target session
@@ -798,7 +798,7 @@ export const takeAccountMergeCarry = (): AccountMergeCarry | null => {
 
 // Params stamped onto every outbound JSON-RPC request. RSL Helper ignores unknown params
 // today (confirmed harmless); once it consumes them it can route sellfiles per account.
-export type AccountRpcParams = {
+type AccountRpcParams = {
   // The game's Player ID — only present when the active account is bound to one.
   // (`playerName`, not `name`, because uploadSellfile already uses `name` for the filename.)
   playerId?: string
@@ -817,7 +817,7 @@ export const buildAccountRpcParams = (): AccountRpcParams => {
 }
 
 // An inbound packet's optional identity stamp — either half may be present alone.
-export type InboundAccountStamp = {
+type InboundAccountStamp = {
   // `undefined` is explicit so exactOptionalPropertyTypes callers can pass through
   // possibly-absent command fields verbatim.
   playerId?: string | null | undefined
@@ -825,7 +825,7 @@ export type InboundAccountStamp = {
 }
 
 // Verdicts for an inbound stamp — see classifyInboundAccountStamp.
-export type InboundAccountVerdict = 'attribute' | 'match' | 'bound' | 'mismatch'
+type InboundAccountVerdict = 'attribute' | 'match' | 'bound' | 'mismatch'
 
 /**
  * Classify an inbound packet's identity stamp against the ACTIVE account. RSL Helper may

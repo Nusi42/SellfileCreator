@@ -18,7 +18,6 @@ import { snapshotSafeguardRules, snapshotMetasets } from './historySnapshotUtils
 import { normalizeGearInspectorSortWeight, GEAR_INSPECTOR_SORT_WEIGHT_DEFAULT } from '../lib/gearInspectorSort'
 import { KEEP_OVERRIDE_COUNT_MODE_PER_RULE } from '../lib/keepOverrideScope'
 
-export type { SafeguardsRulesDescriptorMode }
 
 type RuleChangeSummary = {
   added: SafeguardRule[]

@@ -9,24 +9,9 @@
  * Keeping it out of MUI's mode key is deliberate — MUI only understands light/dark/system, and
  * coupling RSLH into that path previously broke the dark theme.
  */
-import { RSLH_ENABLED_KEY, THEME_MODE_KEY } from '../lib/constants'
+import { RSLH_ENABLED_KEY } from '../lib/constants'
 import { getSimpleMode } from '../lib/runtimeConfig'
-import { createLocalStorageStateHook, createLocalStorageStore } from './localStorageStore'
-
-// MUI mode is only ever light/dark here (parser rejects anything else → dark fallback).
-const FALLBACK: 'dark' | 'light' = 'dark'
-
-const parseThemeMode = (raw: string | null): 'dark' | 'light' =>
-  raw === 'dark' || raw === 'light' ? raw : FALLBACK
-
-const themeModeStore = createLocalStorageStore<'dark' | 'light'>({
-  key: THEME_MODE_KEY,
-  fallback: FALLBACK,
-  parse: parseThemeMode,
-  serialize: (value) => value,
-})
-
-export const useThemeModePreference = createLocalStorageStateHook(themeModeStore)
+import { createLocalStorageStore } from './localStorageStore'
 
 // ─── RSLH flag (additive; does not touch MUI's dark/light path) ─────────────────
 // Default-on under ?simple (opened from RSL Helper): the streamlined entry should land in the

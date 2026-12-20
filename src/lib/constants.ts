@@ -1,13 +1,3 @@
-/**
- * Centralized app-wide constants.
- *
- * Why: These values are used in multiple places and must remain consistent.
- * Centralizing avoids drift and clarifies intent without changing behavior.
- */
-import {
-  DYNAMIC_OVERRIDES_PRESET_FILE_EXTENSION,
-  DYNAMIC_OVERRIDES_PRESET_FILE_EXTENSION_BARE,
-} from './filenames'
 import {
   ACCESSORY_NO_SET_ID as GENERATED_ACCESSORY_NO_SET_ID,
   SUBSTAT_MAX_ROLLS_PER_SLOT as GENERATED_SUBSTAT_MAX_ROLLS_PER_SLOT,
@@ -27,24 +17,22 @@ import {
 
 // Typography scale rooted at 16px (browser default). Why: collapse the UI to
 // predictable tiers while keeping markdown legibility and badge sizing.
-export const FONT_SIZE_HTML_BASE_PX = 16
+const FONT_SIZE_HTML_BASE_PX = 16
 export const FONT_SIZE_DISPLAY_REM = 2
 export const FONT_SIZE_BASE_PX = 15
 export const FONT_SIZE_BASE_REM = FONT_SIZE_BASE_PX / FONT_SIZE_HTML_BASE_PX
-export const FONT_SIZE_TITLE_PX = 18
+const FONT_SIZE_TITLE_PX = 18
 export const FONT_SIZE_TITLE_REM = FONT_SIZE_TITLE_PX / FONT_SIZE_HTML_BASE_PX
 export const FONT_SIZE_HEADER_META_PX = 10
-export const FONT_SIZE_HEADER_META_REM = FONT_SIZE_HEADER_META_PX / FONT_SIZE_HTML_BASE_PX
 // Subtitle size for the "for RSL Helper" tagline in the app header and help dialog.
 export const FONT_SIZE_APP_SUBTITLE_PX = 14
 export const FONT_SIZE_SECONDARY_PX = 12
 export const FONT_SIZE_SECONDARY_REM = FONT_SIZE_SECONDARY_PX / FONT_SIZE_HTML_BASE_PX
-export const FONT_SIZE_BADGE_PX = 10
 export const FONT_SIZE_MARKDOWN_PX = 16
 
 export const SMALL_BUTTON_HEIGHT_PX = 28
 // Shared width for compact header action buttons so labels align across panels.
-export const COMPACT_HEADER_ACTION_BUTTON_WIDTH_PX = 92
+const COMPACT_HEADER_ACTION_BUTTON_WIDTH_PX = 92
 // Shared baseline sizing for compact header actions (with or without chevrons).
 export const COMPACT_HEADER_ACTION_BUTTON_BASE_SX = {
   // Compact horizontal padding keeps labels readable without widening the button.
@@ -105,10 +93,6 @@ export const EXPORT_BUTTON_MAX_WIDTH_PX = 320
 // label inside the bounded action row, so useFittingLabel leaves room for it when sizing
 // the label. ~28px icon button + 1px gap.
 export const EXPORT_CHEVRON_RESERVED_PX = 29
-// Minimum width reserved for the scrollable control-group area (Filter/Sort/Diff + filter
-// panel) to the left of the pinned export action group. Caps how wide the action group's
-// label may grow so it never consumes the whole header; below this the controls scroll.
-export const EXPORT_SCROLL_MIN_WIDTH_PX = 160
 export const SELLFILE_BUTTON_HEIGHT_PX = SMALL_BUTTON_HEIGHT_PX + 8
 export const BUILDER_STATUS_CHIP_HEIGHT_PX = 22
 export const STATUS_CHIP_BORDER_RADIUS_PX = 8
@@ -258,8 +242,6 @@ export const GLYPH_PER_SLOT = '⬡'      // hexagon — grid cell / slot
 export const GLYPH_PER_FACTION = '⚑'   // black flag — faction banner
 export const GLYPH_PER_MAIN_STAT = '♦'  // diamond suit — primary/gem stat (distinct from ★ rank)
 export const GLYPH_PER_SET = '⚙'       // gear/cog — set mechanics
-export const GLYPH_PER_SUBSTAT = '✦'   // 4-pointed star — secondary stat sparkle
-export const GLYPH_FOR_ALL = '∀'        // "every" indicator for empty (any) selections
 // Ignore-option chip glyphs — shown on the three ignore toggle chips.
 export const GLYPH_IGNORE_PREVIOUS = '»'    // right double angle — skip/bypass previous safeguard results
 export const GLYPH_IGNORE_COLLECTION = '♛'  // crown — ignore gear on collection champions
@@ -270,9 +252,6 @@ export const GLYPH_REWORK_REWORKED = '⟳'         // clockwise arrows — only 
 export const GLYPH_REWORK_NOT_REWORKED = '⊙'     // circled dot — only gear that was never reworked
 export const GLYPH_WEIGHT_BY_RANK = '⚖'  // scales (no VS-16) — shown in main-stat subgroup when weightMainStatByRank is on
 export const GLYPH_IMPROVEMENT_CHANCE = '↑'     // up arrow — improvement-chance threshold chip
-// Substat match chip glyphs — one per mode option.
-export const GLYPH_SUBSTAT_ANY = '∨'   // logical or — any one selected substat qualifies
-export const GLYPH_SUBSTAT_ALL = '∧'   // logical and — all selected substats must be present
 // Keep-mode milestone glyphs — shown in recipe chip summary when Milestone Thresholds active.
 export const GLYPH_KEEP_MODE_EARLY = '☀'  // sun — early-phase keep mode
 export const GLYPH_KEEP_MODE_LATE = '☽'   // crescent moon — late-phase keep mode
@@ -315,7 +294,6 @@ export const ROLL_BADGE_TRANSLATE_OVERFLOW_FACTOR = 1.5
 // rightmost button. Must stay ≥ the badge overhang plus ~1px sub-pixel slack.
 export const BUILDER_SECTION_GRID_BADGE_PAD_PX = 4
 
-export const RECIPE_CHIP_BORDER_RADIUS_PX = 8
 export const RECIPE_CHIP_VERTICAL_PADDING_PX = 3
 export const RECIPE_CHIP_CONTROL_BUTTON_SIZE_PX = 26
 // Horizontal pointer offset (from the chip list's left edge) past which a drag drop JOINS the
@@ -345,7 +323,7 @@ export const GRID_COLUMN_GAP_PX = 8
 export const APP_EDGE_GAP_PX = 8
 // Comfortable width of a single builder/preview panel in side-by-side. The two-panel canvas width
 // below is derived from this so the relationship stays explicit — change this and the canvas follows.
-export const SIDE_BY_SIDE_PANEL_WIDTH_PX = 1116
+const SIDE_BY_SIDE_PANEL_WIDTH_PX = 1116
 // Forced side-by-side renders a fixed-width canvas of exactly this width and shrinks it with CSS
 // zoom so both panels fit. The zoom is computed dynamically (viewport / target, capped at 1) — see
 // lib/sideBySideZoom.ts. This is BOTH the canvas width the papers render at native scale AND the
@@ -359,7 +337,7 @@ export const SIDE_BY_SIDE_TARGET_HEIGHT_PX = 1000
 // Native fluid side-by-side (100vw panels, no zoom) turns on at this width. It equals the zoom canvas
 // width so the two layouts meet exactly: below it the canvas zooms down; at/above it the panels grow
 // fluidly with the viewport. (Same value, named separately because @media literals read clearer.)
-export const SIDE_BY_SIDE_BREAKPOINT_PX = SIDE_BY_SIDE_TARGET_WIDTH_PX
+const SIDE_BY_SIDE_BREAKPOINT_PX = SIDE_BY_SIDE_TARGET_WIDTH_PX
 // The native fluid layout only applies when the viewport fits the canvas in BOTH dimensions — the
 // same `raw ≥ 1` condition resolveSideBySideZoom uses to hand off from the zoom path. The media query
 // therefore gates on width AND height, so a wide-but-short window stays in the zoom path (which fits
@@ -456,7 +434,6 @@ export const PERSISTENT_RULE_CACHE_MAX_MULTIPLIER = 1.25
 // chips section stretch toward the viewport bottom whenever the wide
 // side-by-side layout is active.
 export const BUILDER_RECIPE_CHIPS_DEFAULT_MAX_HEIGHT_PX = 300
-export const BUILDER_RECIPE_CHIPS_EMPTY_MIN_HEIGHT_PX = 340
 // 0: papers now fill to the viewport bottom edge (no bottom border, no Container pb in SBS).
 export const BUILDER_RECIPE_CHIPS_SIDE_BY_SIDE_BOTTOM_INSET_PX = 0
 export const BUILDER_RECIPE_CHIPS_SIDE_BY_SIDE_SAFE_GAP_PX = 12
@@ -476,8 +453,6 @@ export const BUILDER_SPLITTER_MIN_TOP_PX = 120
 // split can never leave less room than the automatic measurement path already guarantees.
 export const BUILDER_SPLITTER_MIN_BOTTOM_PX = BUILDER_SAFEGUARD_CHIPS_MIN_HEIGHT_PX
 
-// Shared UI transitions
-export const UI_BG_TRANSITION = 'background-color 220ms ease-in-out 60ms'
 // Immediate hover-danger background transition (no delay) used for red-tint
 // highlights like Delete/Reset hover. Kept separate so general fades can
 // remain slightly delayed while danger cues feel snappy.
@@ -513,25 +488,6 @@ export const DYNAMIC_OVERRIDES_PRESET_POPOVER_CLOSE_DELAY_MS = 180
 
 // File picker accept strings
 export const GEAR_DB_FILE_EXTENSIONS = ['.db', '.sqlite', '.sqlite3'] as const
-const IMPORTABLE_FILE_EXTENSIONS = [
-  '.hsf',
-  '.sfc',
-  '.sfr',           // legacy; accepted for backward-compat
-  '.hsfc',
-  '.gearsets',
-  '.gearsets.json',
-  '.l10n',
-  '.l10n.json',
-  '.i18n.json',
-  // Saved dynamic-override sets. Sourced from filenames.ts so this list can never
-  // name a suffix the exporter and the file router have moved on from.
-  DYNAMIC_OVERRIDES_PRESET_FILE_EXTENSION,
-  DYNAMIC_OVERRIDES_PRESET_FILE_EXTENSION_BARE,
-  ...GEAR_DB_FILE_EXTENSIONS,
-  'application/json',
-] as const
-export const ACCEPT_HSF = IMPORTABLE_FILE_EXTENSIONS.join(',')
-export const ACCEPT_SFC = ACCEPT_HSF
 export const ACCEPT_SFC_FILE_DIALOG = '.sfc,.sfr'
 export const ACCEPT_HSF_OR_DB_FILE_DIALOG = [
   '.hsf',
@@ -557,9 +513,6 @@ export const MENU_RATING_ROW_WIDTH_PX = 5 * MENU_CONTROL_HEIGHT_PX + 4 * 4
 // Fixed label width for header context menu items. Ensures translations (e.g., German)
 // wrap instead of expanding the menu paper width.
 export const MENU_LABEL_WIDTH_PX = 176
-// Final Sell toggles clamp to this width range so translations stay on one line.
-export const FINAL_SELL_BUTTON_MIN_WIDTH_PX = 104
-export const FINAL_SELL_BUTTON_WIDTH_PX = 138
 // Shared max width for long button labels that should ellipsize instead of growing indefinitely.
 // Widened so lengthy translations (e.g., German merged-sellfile export) can render without truncation
 // while staying inside the available header space.
@@ -567,9 +520,6 @@ export const LONG_LABEL_BUTTON_MAX_WIDTH_PX = 420
 // Maximum width for the filter header notice above the Sellfile Preview controls.
 // Why: Let lengthy translations stay on one line without squeezing the surrounding controls.
 export const FILTER_HEADER_LABEL_MAX_WIDTH_PX = 460
-// Maximum width for the container that holds the filter header notice + toggle buttons.
-// Why: Provide enough room for the notice and keep the button group aligned even with long strings.
-export const FILTER_HEADER_CONTAINER_MAX_WIDTH_PX = 540
 // Compact max width for color chip buttons inside the Manage Colors dialog. Keeps the swatch +
 // label on one line without letting long translations (e.g., German “Hintergrund”) stretch the row.
 export const COLOR_FIELD_BUTTON_MAX_WIDTH_PX = 144
@@ -714,10 +664,6 @@ export const BUILDER_DIRTY_NUDGE_IDLE_MS = 300 * 1000
 // While in the attention phase, how often to replay a suite effect burst
 export const BUILDER_DIRTY_ATTENTION_INTERVAL_MS = 5 * 1000
 
-// Final-sell level milestones and defaults
-// Why: These values are used in multiple places (UI, merge/export, SFC defaults)
-// and must remain consistent. Centralizing avoids drift and keeps intent clear.
-export const FINAL_SELL_LEVEL_MILESTONES = [0, 4, 8, 12, 16] as const
 export const FINAL_SELL_DEFAULT_LEVELS = [0, 4, 8, 12] as const
 
 // Sets order toggle sizing (kept consistent across builder and dialog)
@@ -760,14 +706,9 @@ export const MENU_MAX_HEIGHT_METASETS_PX = 400
 // stays stable while adding/removing entries. Each row is the small text field
 // plus spacing for chips/buttons, which is roughly the small button height
 // with an extra 20px cushion for gutters.
-export const METASETS_ROW_HEIGHT_PX = SMALL_BUTTON_HEIGHT_PX + 20
-export const METASETS_DIALOG_VISIBLE_ROWS = 10
+const METASETS_ROW_HEIGHT_PX = SMALL_BUTTON_HEIGHT_PX + 20
+const METASETS_DIALOG_VISIBLE_ROWS = 10
 export const METASETS_DIALOG_LIST_HEIGHT_PX = METASETS_ROW_HEIGHT_PX * METASETS_DIALOG_VISIBLE_ROWS
-// Max/fixed heights for Sets section in the Select menu
-// Use a smaller height for the compact icon grid to avoid large empty areas,
-// and a taller height for list modes to show more items while keeping the
-// header controls stationary when toggling modes.
-export const MENU_MAX_HEIGHT_SETS_ICONS_PX = 200
 export const MENU_MAX_HEIGHT_SETS_LIST_PX = 300
 
 // Rolls flyout (Gear Inspector substat filter) lists every substat: 11 classic + 8 anomalous,
@@ -796,7 +737,6 @@ export const MENU_MAX_HEIGHT_EXTRA_BUFFER = 90
 // Builder and Metasets dialog.
 // Slightly wider to accommodate 15 icon columns plus scrollbar gutter
 export const SETS_MENU_WIDTH_PX = 540
-export const SETS_TOOLTIP_MAX_WIDTH_PX = SETS_MENU_WIDTH_PX
 
 // Marks the README version the user has seen. When APP_VERSION differs,
 // the app shows the README on startup to highlight current behavior.
@@ -864,9 +804,6 @@ export const GEAR_DB_PERSIST_ENDPOINT_GEAR_KEY = resolveAccountScopedKey(ACCOUNT
 // Whether custom ("manual") Gear Inspector pieces auto-reload at startup (default ON) —
 // per account, edited from the account manager dialog. Resolved for the ACTIVE account.
 export const RESTORE_CUSTOM_GEAR_KEY = resolveAccountScopedKey(ACCOUNT_BASE_KEY_RESTORE_CUSTOM_GEAR)
-// Sellfile export: pushes now route through `/hsf/` so receivers can distinguish
-// payload classes (future uploads can use their own prefixes without guessing).
-export const SELLFILE_PUSH_PATH_SEGMENT = 'hsf'
 // Debounce window (ms) before auto-apply saves changes to the selected recipe.
 // Matches the builder's pacing so rapid edits don't spam apply calls while
 // still feeling responsive.
@@ -883,7 +820,6 @@ export const RARITY_AUTO_LABEL = 'Auto'
 export const RULES_TABLE_SHOW_SLOT_ICONS_KEY = 'sellfileCreator.rulesTable.slotIcons.v2'
 export const RULES_TABLE_SHOW_SET_ICONS_KEY = 'sellfileCreator.rulesTable.setIcons.v2'
 export const RULES_TABLE_SHOW_FACTION_ICONS_KEY = 'sellfileCreator.rulesTable.factionIcons.v1'
-export const GEAR_INSPECTOR_PREVIEW_LAYOUT_KEY = 'sellfileCreator.gearInspector.previewLayout.v1'
 export const GEAR_INSPECTOR_GRID_COLUMNS_KEY = 'sellfileCreator.gearInspector.grid.columns.v1'
 export const GEAR_INSPECTOR_GRID_SHOW_FIRST_MATCH_KEY = 'sellfileCreator.gearInspector.grid.showFirstMatch.v1'
 export const GEAR_INSPECTOR_GRID_SHOW_MATCH_RECIPE_INDEX_KEY = 'sellfileCreator.gearInspector.grid.showMatchRecipeIndex.v1'
@@ -1046,17 +982,6 @@ export const FILTER_TOGGLE_BUTTON_WIDTH_PX = 86
 // Expressed in theme spacing units to integrate with MUI spacing scale.
 export const FILTER_CHIP_TOP_MARGIN = 0.5
 
-// Unified dimming for compact filter chips in the Rules filter panel
-// Why: Keep these helper chips visually secondary to the primary toggle
-// controls, while still readable. Centralized to maintain consistency.
-export const FILTER_CHIP_OPACITY = 0.75
-
-// Rules table virtualization overscan
-// Why: The HSF rules table renders a window of rows around the viewport.
-// Overscan is the buffer of off-screen rows rendered above/below the view.
-// Smaller during fast scrolling to reduce per-frame work; larger when idle
-// for smoother edges with fewer pop-ins.
-export const RULES_TABLE_OVERSCAN_FAST = 4
 export const RULES_TABLE_OVERSCAN_IDLE = 20
 
 // Rules table row height (single-line mode)
@@ -1126,37 +1051,6 @@ export const RULES_TABLE_HOVER_PROPAGATION_MS = 32
 // the range without the badge flickering on short, repeated scrolls.
 export const RULES_TABLE_SCROLL_HINT_HIDE_MS = 360
 
-// Tooltip keywords
-// Why: Keep UI-only keyword lists with other UI constants. These power
-// simple highlighting inside set/tooltips and do not affect rule logic.
-export const BUFF_KEYWORDS = [
-  'Block Debuffs',
-  'Unkillable',
-  'Block Damage',
-  'Stone Skin',
-  'Protected',
-  'Shield',
-] as const
-
-export const DEBUFF_KEYWORDS = [
-  'Hex',
-  'Sleep',
-  'Stun',
-  'Freeze',
-  'Provoke',
-  'Fear',
-  'True Fear',
-  'Weaken',
-  'Poison',
-  'Decrease ATK',
-  'Decrease DEF',
-  'Decrease SPD',
-  'Decrease ACC',
-  'Decrease C.RATE',
-  'Block Buffs',
-  'Block Active Skills',
-] as const
-
 // Temporary easter‑egg trigger chance for the circled "42" overlay in the Builder
 // Why: Keep the probability adjustable in one place while we iterate on UX.
 // Only used by the BuilderPanel; isolated here to avoid magic numbers in UI code.
@@ -1215,11 +1109,6 @@ export const GEAR_INSPECTOR_RESULT_ROW_MIN_HEIGHT_PX = 36
 // Chosen to balance long names without forcing the row to wrap unexpectedly.
 export const GEAR_INSPECTOR_RECIPE_CHIP_MAX_WIDTH_PX = 520
 
-// Fixed dimensions for the Gear dialog so its layout remains predictable.
-// Width is trimmed below the previous 1120px cap for a tighter footprint; height
-// keeps the content scrollable without overwhelming shorter displays.
-export const GEAR_INSPECTOR_DIALOG_WIDTH_PX = 920
-export const GEAR_INSPECTOR_DIALOG_HEIGHT_PX = 780
 // Virtualization heuristics keep the Gear Inspector responsive even with many expanded rows.
 export const GEAR_INSPECTOR_VIRTUAL_OVERSCAN_PX = 320
 export const GEAR_INSPECTOR_ROW_ESTIMATE_COMPACT_PX = 180
@@ -1227,9 +1116,6 @@ export const GEAR_INSPECTOR_ROW_ESTIMATE_EXPANDED_PX = 420
 // Shared inline icon size for Gear Inspector compact chips (preview + safeguards).
 // Keeps slot/set/faction icons from hitting the chip border while staying recognizable.
 export const GEAR_INSPECTOR_COMPACT_ICON_SIZE_PX = 16
-// Extra padding applied to compact chips that render icons; tuned high right now
-// while validating spacing. Reduce once the desired inset is confirmed visually.
-export const GEAR_INSPECTOR_COMPACT_ICON_LEFT_PADDING_PX = 5
 
 // Champion avatars share sizing across the Gear Inspector grid and filters so rarity borders stay consistent.
 export const CHAMPION_ICON_BASE_SIZE = Object.freeze({ width: 26, height: 26 })

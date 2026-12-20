@@ -20,13 +20,13 @@ import { mixRgb, parseCssColorToRgb, rgbToCss } from './colorUtils'
 import { STALENESS_TIER_MINUTES } from './constants'
 
 /** How stale an unsaved document is. Ordered fresh → critical. */
-export type StalenessTier = 'fresh' | 'aging' | 'stale' | 'critical'
+type StalenessTier = 'fresh' | 'aging' | 'stale' | 'critical'
 
 /**
  * The ramp's colour anchors, resolved from the live theme. Callers pass the
  * palette values so this module stays free of MUI imports (and testable).
  */
-export interface StalenessRampAnchors {
+interface StalenessRampAnchors {
   /** Tier 0 — the neutral dot the badge has always worn (text.secondary). */
   neutral: string
   /** Tier 1/2 anchor — theme warning.main. */

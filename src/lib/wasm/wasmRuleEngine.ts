@@ -9,9 +9,7 @@ import initRuleEngineWasm, {
   auto_rarity_includes_mythical_for_code_value as autoRarityIncludesMythicalForCodeWasmValueBinding,
   auto_rarity_roll_levels_for_code_value as autoRarityRollLevelsForCodeWasmValueBinding,
   build_hsf_rules_runtime_value as buildHsfRulesRuntimeWasmValueBinding,
-  build_final_sell_rules_value as buildFinalSellRulesWasmValueBinding,
   build_safeguard_rules_value as buildSafeguardRulesWasmValueBinding,
-  combinations_i32_fast_flat as combinationsI32FastFlatWasmBinding,
   collect_safeguard_candidates_value as collectSafeguardCandidatesWasmValueBinding,
   collect_and_compute_safeguard_protection_value as collectAndComputeSafeguardProtectionWasmValueBinding,
   evaluate_and_collect_safeguard_protection_value as evaluateAndCollectSafeguardProtectionWasmValueBinding,
@@ -31,9 +29,7 @@ import initRuleEngineWasm, {
   finalize_generated_rules_value as finalizeGeneratedRulesWasmValueBinding,
   find_obsolete_value as findObsoleteRuleEngineWasmValueBinding,
   hash_safeguard_combination_value as hashSafeguardCombinationWasmValueBinding,
-  intro_assignments_for_combo_fast_flat as introAssignmentsForComboFastFlatWasmBinding,
   safeguard_count_key_value as safeguardCountKeyValueWasmBinding,
-  safeguard_bucket_key_value as safeguardBucketKeyValueWasmValueBinding,
   safeguard_item_key_value as safeguardItemKeyValueWasmValueBinding,
   safeguard_groups_value as safeguardGroupsValueWasmBinding,
   merge_safeguard_injected_rules_value as mergeSafeguardInjectedRulesWasmValueBinding,
@@ -41,7 +37,6 @@ import initRuleEngineWasm, {
   prepare_hsf_builder_recipe_value as prepareHsfBuilderRecipeWasmValueBinding,
   resolve_safeguard_rules_with_metasets_value as resolveSafeguardRulesWithMetasetsWasmValueBinding,
   resolve_auto_rarity_code_for_builder_value as resolveAutoRarityCodeForBuilderWasmValueBinding,
-  permutations_i32_fast_flat as permutationsI32FastFlatWasmBinding,
   sort_safeguard_combination_value as sortSafeguardCombinationWasmValueBinding,
   sort_safeguard_substats_value as sortSafeguardSubstatsWasmValueBinding,
   score_safeguard_candidates_value as scoreSafeguardCandidatesWasmValueBinding,
@@ -98,15 +93,8 @@ import type { SafeguardGroupEntryIn } from './generated/rust-types/SafeguardGrou
 import type { SafeguardGroupsOut } from './generated/rust-types/SafeguardGroupsOut'
 import type { SafeguardCollectedCandidateOut } from './generated/rust-types/SafeguardCollectedCandidateOut'
 import type { SafeguardCollectedSnapshotOut } from './generated/rust-types/SafeguardCollectedSnapshotOut'
-import type { ImprovementChanceDebug } from './generated/rust-types/ImprovementChanceDebug'
 import type { ImprovementChancePerfDiag } from './generated/rust-types/ImprovementChancePerfDiag'
-import type { ImprovementChanceRuleEntry } from './generated/rust-types/ImprovementChanceRuleEntry'
 import type { ImprovementChanceEntry } from './generated/rust-types/ImprovementChanceEntry'
-// Input wire structs — generated from `#[derive(TS)]` on the Rust input types.
-// The projection helpers (toWasmArtifactStoreInput, etc.) now return these
-// generated types directly, so a Rust field rename forces tsc errors at every
-// helper return position.
-import type { SafeguardWasmSubstatRawIn } from './generated/rust-types/SafeguardWasmSubstatRawIn'
 import type { SafeguardWasmArtifactRawIn } from './generated/rust-types/SafeguardWasmArtifactRawIn'
 import type { SafeguardWasmCandidateFastIn } from './generated/rust-types/SafeguardWasmCandidateFastIn'
 import type { SafeguardCollectRowFastIn } from './generated/rust-types/SafeguardCollectRowFastIn'
@@ -115,14 +103,6 @@ import type { TestItemRaw } from './generated/rust-types/TestItemRaw'
 import type { SafeguardWasmArtifactIn } from './generated/rust-types/SafeguardWasmArtifactIn'
 export type { SafeguardWasmArtifactIn }
 
-// Input-wire types — pure mirrors of the Rust `*RawIn` / `*FastIn` / `*Input`
-// structs in rule_engine_core + rule_engine_wasm.  The hand-written variants
-// that used to live here were replaced with aliases to the ts-rs generated
-// types so a Rust rename forces tsc errors at every projection helper return
-// position (validated by Phase D's rename test).  Every nullable field is
-// emitted by ts-rs as `T | null` (matching the hand-written contract), so the
-// "force the helper to acknowledge every field" protection is preserved.
-export type WasmSubstatStoreInput = SafeguardWasmSubstatRawIn
 export type WasmArtifactStoreInput = SafeguardWasmArtifactRawIn
 
 // Compact row passed to store_artifact_rows_value.  The Rust side
@@ -214,32 +194,6 @@ const assertWasmInitializedSync = (): void => {
   if (!wasmInitialized) {
     throw new Error('WASM rule engine is not initialized. Call warmupWasmRuleEngine() first.')
   }
-}
-
-// Decode flat wasm int arrays into fixed-width rows without JSON parse costs.
-// This helper is fail-closed so malformed wasm payloads surface immediately.
-const unflattenI32Rows = (flat: Int32Array, rowWidth: number): number[][] => {
-  if (!Number.isFinite(rowWidth) || rowWidth < 0) {
-    throw new Error(`Invalid wasm row width: ${String(rowWidth)}`)
-  }
-  if (rowWidth === 0) {
-    if (flat.length === 0) return [[]]
-    throw new Error('WASM row decoder received non-empty payload for zero-width rows.')
-  }
-  if (flat.length % rowWidth !== 0) {
-    throw new Error('WASM row decoder received a payload with mismatched row width.')
-  }
-  const rowCount = Math.floor(flat.length / rowWidth)
-  const rows: number[][] = new Array(rowCount)
-  for (let row = 0; row < rowCount; row += 1) {
-    const start = row * rowWidth
-    const values: number[] = new Array(rowWidth)
-    for (let col = 0; col < rowWidth; col += 1) {
-      values[col] = flat[start + col] ?? 0
-    }
-    rows[row] = values
-  }
-  return rows
 }
 
 // Keep conversion helpers branch-free on hot paths: if callers already prepared
@@ -817,14 +771,7 @@ export const collectAndComputeSafeguardProtectionWithLoadedWasm = (params: {
   throw new Error('WASM safeguard combined collector/detector returned an invalid payload.')
 }
 
-// Improvement-chance result types — pure mirrors of the Rust output structs.
-// The generated rust-types/ files are imported above; the public names below
-// are kept as aliases so external consumers (worker, UI overlays) don't have
-// to be retyped.  Drift is impossible because `cargo test` regenerates the
-// underlying .ts files when the Rust struct changes (`#[derive(TS)]`).
-export type ImprovementChanceWasmDebug = ImprovementChanceDebug
-export type ImprovementChanceWasmPerfDiag = ImprovementChancePerfDiag
-export type ImprovementChanceWasmRuleEntry = ImprovementChanceRuleEntry
+type ImprovementChanceWasmPerfDiag = ImprovementChancePerfDiag
 export type ImprovementChanceWasmEntry = ImprovementChanceEntry
 
 // Output shape for the combined evaluate+collect WASM call.
@@ -1061,28 +1008,6 @@ export const buildSafeguardRulesWithLoadedWasm = (params: {
   )
   if (Array.isArray(result)) return result as HsfRuleWithRecipe[]
   throw new Error('WASM safeguard rule builder returned an invalid payload.')
-}
-
-// Final-sell HSF remainder generation runs in Rust so merge.ts no longer owns
-// level/type/set expansion loops.
-// Payload is a JSON-stringified { remainder, allKnownSetIds } wrapper so the
-// Rust side activates BuildFinalSellRulesInWire's deny_unknown_fields gate.
-// FinalSellRemainderIn is strict-deserialized too, so any drift in the TS
-// FinalSellRemainderConfig shape fails fast at the boundary.
-export const buildFinalSellRulesWithLoadedWasm = (params: {
-  finalSellRemainder: FinalSellRemainderConfig | null | undefined
-  allKnownSetIds: number[]
-}): HsfRuleWithRecipe[] => {
-  assertWasmInitializedSync()
-  // Build the wrapper payload — remainder may be null/undefined when no
-  // final-sell expansion is requested; the wrapper's Option<...> handles both.
-  const payloadJson = JSON.stringify({
-    remainder: params.finalSellRemainder ?? null,
-    allKnownSetIds: params.allKnownSetIds,
-  })
-  const result = buildFinalSellRulesWasmValueBinding(payloadJson)
-  if (Array.isArray(result)) return result as HsfRuleWithRecipe[]
-  throw new Error('WASM final-sell rule builder returned an invalid payload.')
 }
 
 // Custom-rule batch flattening + total-limit gating runs in Rust so merge.ts
@@ -1546,26 +1471,6 @@ const toWasmSafeguardItemKeyArtifact = (artifact: SafeguardKeyArtifactInput): {
   }
 }
 
-// Project NormalizedGearArtifact → the wire shape SafeguardWasmBucketKeyArtifactIn
-// declares (slot, set, faction, mainStat).  mainStat is emitted as a plain
-// number when present so serde immediately matches the Variant(i64) branch of
-// the untagged SafeguardWasmMainStatRawIn enum (skipping the failed object-try).
-// Keep this in lockstep with SafeguardWasmBucketKeyArtifactIn.
-const toWasmSafeguardGroupKeyArtifact = (artifact: SafeguardKeyArtifactInput): {
-  slot: number
-  set: number
-  faction: number
-  mainStat?: number
-} => {
-  const mainVariant = artifact.mainStat?.variant
-  return {
-    slot: artifact.slot,
-    set: artifact.set,
-    faction: artifact.faction ?? 0,
-    ...(mainVariant != null ? { mainStat: mainVariant } : {}),
-  }
-}
-
 // Safeguard item-key derivation runs in Rust so TS reuses DB-id-first
 // semantics used by candidate collection.
 //
@@ -1616,20 +1521,6 @@ export const resolveSafeguardGroupsWithLoadedWasm = (
     throw new Error('WASM safeguard groups helper returned an invalid payload.')
   }
   return resolved as SafeguardGroupsOut
-}
-
-// Safeguard bucket-key derivation runs in Rust so TS reuses accessory faction
-// normalization used by candidate collection.
-//
-// PERF NOTE (hot path): same considerations as getSafeguardItemKeyWithLoadedWasm
-// — see the projection comment above.  Payload is ~40–60 bytes per call.
-export const getSafeguardGroupKeyWithLoadedWasm = (artifact: SafeguardKeyArtifactInput): string => {
-  assertWasmInitializedSync()
-  // Project to the minimal shape SafeguardWasmBucketKeyArtifactIn declares.
-  const projected = toWasmSafeguardGroupKeyArtifact(artifact)
-  const key = safeguardBucketKeyValueWasmValueBinding(JSON.stringify(projected))
-  if (typeof key === 'string') return key
-  throw new Error('WASM safeguard bucket-key helper returned an invalid payload.')
 }
 
 // Safeguard expected-bucket generation uses this helper so bucket-key logic is
@@ -1780,72 +1671,6 @@ export const buildHsfRulesRuntimeWithLoadedWasm = (params: {
     rules: result.rules as HsfRule[],
     limitHit: result.limitHit === true,
   }
-}
-
-// Synchronous helper for intro assignment combinatorics.
-// Callers must warm wasm first; this helper now fails closed.
-export const getIntroAssignmentsForComboWithLoadedWasm = (params: {
-  count: number
-  baseSlots: number
-  additionLevels: ReadonlyArray<number> | Int32Array
-  forcedBase: ReadonlyArray<number> | Int32Array
-}): number[][] => {
-  // Sync callers must warm wasm first.
-  assertWasmInitializedSync()
-  // Guard invalid numeric inputs before array conversion.
-  if (!Number.isFinite(params.count) || !Number.isFinite(params.baseSlots)) {
-    throw new Error('Invalid intro assignment input: count/baseSlots must be finite.')
-  }
-  // Zero count yields one empty assignment row.
-  if (params.count <= 0) return [[]]
-  // Normalize both vectors once to avoid repeated Number coercions.
-  const count = Math.max(0, Math.floor(params.count))
-  const additionLevels = toFlooredI32(params.additionLevels)
-  const forcedBase = toFlooredI32(params.forcedBase)
-  // Run combinatorics in wasm and return flattened integer rows.
-  const flat = introAssignmentsForComboFastFlatWasmBinding(
-    count,
-    Math.floor(params.baseSlots),
-    additionLevels,
-    forcedBase,
-  )
-  // Rehydrate fixed-width rows where width === artifact count.
-  return unflattenI32Rows(flat, count)
-}
-
-// Synchronous numeric combinations helper for builder combinatorics.
-export const getCombinationsI32WithLoadedWasm = (values: number[], pick: number): number[][] => {
-  // Sync callers must warm wasm first.
-  assertWasmInitializedSync()
-  // Reject NaN/Infinity pick values before integer flooring.
-  if (!Number.isFinite(pick)) {
-    throw new Error('Invalid combinations input: pick must be finite.')
-  }
-  // Pick <= 0 means one empty combination by convention.
-  if (pick <= 0) return [[]]
-  // Picking more than input length cannot produce combinations.
-  if (pick > values.length) return []
-  // Convert once to contiguous i32 payload for wasm binding.
-  const width = Math.max(0, Math.floor(pick))
-  const payload = toFlooredI32(values)
-  // Let wasm enumerate combinations in deterministic index order.
-  const flat = combinationsI32FastFlatWasmBinding(payload, width)
-  // Decode flat result into rows of length `pick`.
-  return unflattenI32Rows(flat, width)
-}
-
-// Synchronous numeric permutations helper for builder combinatorics.
-export const getPermutationsI32WithLoadedWasm = (values: number[]): number[][] => {
-  // Sync callers must warm wasm first.
-  assertWasmInitializedSync()
-  // Empty/singleton vectors have exactly one permutation.
-  if (values.length <= 1) return [values.slice()]
-  // Convert once to contiguous i32 payload for wasm.
-  const payload = toFlooredI32(values)
-  // Execute permutation backtracking in wasm.
-  const flat = permutationsI32FastFlatWasmBinding(payload)
-  // Rehydrate rows where width equals input length.
-  return unflattenI32Rows(flat, payload.length)
 }
 
 // Compute improvement-chance entries for all non-maxed artifacts in stored rows.

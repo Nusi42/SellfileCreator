@@ -83,7 +83,7 @@ export interface MultiEditRollPatchEntry {
 
 export type MultiEditRollPatch = Record<number, MultiEditRollPatchEntry>
 
-export interface MultiEditTargetPatchEntry {
+interface MultiEditTargetPatchEntry {
   value?: SubstatRollTargetEntry | null | undefined
 }
 
@@ -133,13 +133,13 @@ export interface MultiEditFieldCommit<T, K extends BuilderFieldKey = BuilderFiel
   patch?: MultiEditFieldPatch<K> | null | undefined
 }
 
-export type MultiEditUpdateFn = <K extends BuilderFieldKey>(
+type MultiEditUpdateFn = <K extends BuilderFieldKey>(
   key: K,
   commit: MultiEditFieldCommit<BuilderFieldValue<K>, K>,
 ) => void
 
-export type MultiEditResetFn = (key: BuilderFieldKey) => void
-export type MultiEditResetAllFn = () => void
+type MultiEditResetFn = (key: BuilderFieldKey) => void
+type MultiEditResetAllFn = () => void
 
 export interface MultiEditDraftHandle {
   state: MultiEditDraftState

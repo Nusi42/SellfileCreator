@@ -12,7 +12,7 @@
 import { PREVIEW_MODE_STORAGE_KEY, BUILDER_MODE_STORAGE_KEY } from '../lib/constants'
 import { createLocalStorageStateHook, createLocalStorageStore } from './localStorageStore'
 
-export type PreviewMode = 'rules' | 'gearInspector'
+type PreviewMode = 'rules' | 'gearInspector'
 export type BuilderMode = 'recipe' | 'safeguard'
 
 // Preview mode — default 'rules' (the Sellfile Preview). Only 'gearInspector' is a valid

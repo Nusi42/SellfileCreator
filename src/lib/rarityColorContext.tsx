@@ -84,11 +84,6 @@ export function RarityPaletteProvider({
   return <RarityColorContext value={value}>{children}</RarityColorContext>
 }
 
-/** The active raw rarity palette (defaults unless user-edited). */
-export function useRarityPalette(): RarityColors {
-  return use(RarityColorContext).palette
-}
-
 /**
  * Raw active palette colour for a rarity accent (borders / chart fills / gear-card frames / rarity
  * glyph icons). NOT scope-gated — these accents are ALWAYS coloured (matching v1.0.26, where rarity

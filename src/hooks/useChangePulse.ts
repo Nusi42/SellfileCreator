@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 // Duration of the pulse animation in milliseconds.
 // Callers pass their own constant so each use site can tune timing independently.
-export type UseChangePulseDurationMs = number
+type UseChangePulseDurationMs = number
 
 // Returns true for `durationMs` after each change in `value`.
 // On first mount the previous value is initialised to the current value, so no

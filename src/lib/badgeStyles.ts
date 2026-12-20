@@ -39,17 +39,3 @@ export const warningBadgeSx: SxProps<Theme> = (theme) => ({
   },
 })
 
-// Use for inline warning indicators that are not full MUI badges.
-export const buildWarningBadgeIndicatorSx = (theme: Theme) => ({
-  // Render the exclamation mark in the bubble.
-  content: '"!"',
-  // Float the bubble above the host element.
-  position: 'absolute',
-  top: -6,
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  // Keep the bubble decorative and non-interactive.
-  pointerEvents: 'none',
-  // Reuse the base warning bubble styling.
-  ...buildWarningBadgeBase(theme),
-})

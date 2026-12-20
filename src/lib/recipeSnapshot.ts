@@ -119,7 +119,7 @@ const canonicalizeUnknown = (value: unknown): unknown => {
   return undefined
 }
 
-export type BuilderRecipeSnapshot = Record<string, unknown>
+type BuilderRecipeSnapshot = Record<string, unknown>
 
 export function buildCanonicalRecipeSnapshot(recipe: BuilderRecipe): BuilderRecipeSnapshot {
   const entries: SnapshotEntry[] = []

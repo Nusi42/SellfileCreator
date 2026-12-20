@@ -287,7 +287,7 @@ const MIXED_TOGGLE_GROUP_OVERRIDES = (mixedBorderColor: string, mixedTextColor: 
 
 // ── component ────────────────────────────────────────────────────────────────
 
-export type SafeguardBuilderPanelProps = {
+type SafeguardBuilderPanelProps = {
   /** Tags already used across recipes AND safeguards, plus the app-known ones. */
   tagVocabulary: TagVocabulary
   rule: SafeguardRule
@@ -2333,7 +2333,7 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                 flex: 1,
                 minWidth: 0,
                 px: 1.5,
-                // Info tone mirrors safeguardActivationColor: persistent watch, not a gap alarm.
+                // Info tone mirrors resolveSafeguardActivationTextColor: persistent watch, not a gap alarm.
                 '&.Mui-selected': {
                   bgcolor: muiTheme.vars?.palette.info.main ?? muiTheme.palette.info.main,
                   borderColor: muiTheme.vars?.palette.info.main ?? muiTheme.palette.info.main,

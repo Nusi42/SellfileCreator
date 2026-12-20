@@ -95,5 +95,3 @@ test('faction filter hides Any entries and still applies selected factions', () 
   const { rules: filtered } = filterHsfRules(rules, state)
   assert.deepEqual(filtered.map(r => r.Faction), [2])
 })
-
-export const __rulesFilterRarityTestMarker = true

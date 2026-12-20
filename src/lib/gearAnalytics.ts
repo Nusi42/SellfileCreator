@@ -13,7 +13,6 @@ import {
 import { isAccessorySlot, isDegenerateImprovChance } from './gearInspectorDomain'
 import { hasAnomalousSubstat } from './anomalousAccessories'
 import {
-  artifactTypeNames,
   artifactTypeI18nKey,
   rarityRankValueI18nKey,
   statVariantI18nKey,
@@ -23,8 +22,6 @@ import {
   ANOMALOUS_SUBSTAT_VARIANTS,
   StatVariant,
   labelOfVariant,
-  rarityCodeFromRankValue,
-  rarityNames,
   artifactSetNames,
 } from './types'
 import { ACCESSORY_NO_SET_ID } from './constants'
@@ -136,7 +133,7 @@ export function isGearAnalyticsDimActive(dim: GearAnalyticsDim): boolean {
  * SSOT for both binning (binOfImprovementChance) and chip/bar labels (improvementChanceBinLabel).
  * Each bin i covers [edges[i], edges[i+1]); the final bin is closed at 100 so a 100% value lands in it.
  */
-export const IMPROVEMENT_CHANCE_BIN_EDGES: readonly number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+const IMPROVEMENT_CHANCE_BIN_EDGES: readonly number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
 /** Number of histogram bins (one fewer than the edge count). */
 export const IMPROVEMENT_CHANCE_BIN_COUNT = IMPROVEMENT_CHANCE_BIN_EDGES.length - 1
@@ -224,7 +221,7 @@ export function rangeToImprovChanceBins(min: number, max: number): Set<number> {
  * from the histogram/filter. Excludes items with no matching safeguard and the degenerate
  * +16/100% case — mirroring the Gear Inspector grid overlay and sort behavior (SSOT).
  */
-export function rowImprovementChanceBin(
+function rowImprovementChanceBin(
   row: GearInspectorPreviewRow,
   chanceByArtifactId: ReadonlyMap<number, { chancePercent: number; hasMatchingSafeguard: boolean }>,
 ): number | null {
@@ -365,67 +362,6 @@ export function countByRarity(rows: readonly GearInspectorPreviewRow[]): Map<num
     map.set(rarity, (map.get(rarity) ?? 0) + 1)
   }
   return map
-}
-
-/** Max number of unique sets shown in a donut/pie before bucketing into "other". */
-const SET_DONUT_TOP_N = 15
-
-/**
- * Returns the set IDs that fall into the "others" bucket in the Sets donut —
- * i.e. all set IDs beyond the top SET_DONUT_TOP_N by item count.
- * Used by the cross-filter to resolve the synthetic -1 "others" bucket into
- * real set IDs so items in those sets are included when "others" is selected.
- */
-export function getOtherSetIds(rows: readonly GearInspectorPreviewRow[]): ReadonlySet<number> {
-  // Tally counts per set, sort descending — mirrors the logic in countBySet.
-  const raw = new Map<number, number>()
-  for (const row of rows) {
-    const set = Number(row.artifact.set)
-    raw.set(set, (raw.get(set) ?? 0) + 1)
-  }
-  const sorted = Array.from(raw.entries()).sort(([, a], [, b]) => b - a)
-  // Return the set IDs beyond the top-N window.
-  return new Set(sorted.slice(SET_DONUT_TOP_N).map(([id]) => id))
-}
-
-/**
- * Count rows by set ID. Returns the top N sets by count plus a synthetic
- * "other" entry (id=-1, count=remaining total) if more sets exist.
- */
-export function countBySet(
-  rows: readonly GearInspectorPreviewRow[],
-  opts?: {
-    /** Display label for set ID -99 (ACCESSORY_NO_SET_ID = no-set accessories). */
-    noSetLabel?: string
-    /** Label factory for the "others" bucket; receives the count of bucketed sets. */
-    othersLabel?: (n: number) => string
-  },
-): Array<{ id: number; label: string; count: number }> {
-  // Tally all sets first.
-  const raw = new Map<number, number>()
-  for (const row of rows) {
-    const set = Number(row.artifact.set)
-    raw.set(set, (raw.get(set) ?? 0) + 1)
-  }
-  // Sort by count descending, then by set name for determinism.
-  const sorted = Array.from(raw.entries()).sort(([, a], [, b]) => b - a)
-  const top = sorted.slice(0, SET_DONUT_TOP_N)
-  const rest = sorted.slice(SET_DONUT_TOP_N)
-  const result = top.map(([id, count]) => ({
-    id,
-    // Use caller-supplied label for the no-set bucket; fall back to name table then numeric ID.
-    label: (id === ACCESSORY_NO_SET_ID && opts?.noSetLabel)
-      ? opts.noSetLabel
-      : (artifactSetNames[id] ?? String(id)),
-    count,
-  }))
-  // Aggregate remaining sets into a single "others" bucket (id=-1).
-  if (rest.length > 0) {
-    const otherCount = rest.reduce((s, [, c]) => s + c, 0)
-    const label = opts?.othersLabel ? opts.othersLabel(rest.length) : `Others (${rest.length})`
-    result.push({ id: -1, label, count: otherCount })
-  }
-  return result
 }
 
 /** Per-set outcome breakdown — one entry per set ID in the filtered row set. */
@@ -693,17 +629,6 @@ export function computeGearAnalyticsKpis(rows: readonly GearInspectorPreviewRow[
 }
 
 // ── Label helpers (re-exported for component use) ─────────────────────────────
-
-/** Human-readable name for a slot ID. */
-export function slotLabel(slot: number): string {
-  return artifactTypeNames[slot] ?? String(slot)
-}
-
-/** Human-readable name for a rarity RankValue (1-6). */
-export function rarityLabel(rarity: number): string {
-  // Convert RankValue to RarityCode then look up the display name.
-  return rarityNames[rarityCodeFromRankValue(rarity as 1 | 2 | 3 | 4 | 5 | 6)] ?? String(rarity)
-}
 
 /** Human-readable label for a StatVariant (delegates to existing labelOfVariant). */
 export const statLabel: (v: StatVariantLike) => string = labelOfVariant

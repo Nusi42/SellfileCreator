@@ -28,7 +28,7 @@ const BUILDER_SPLITTER_MIN_RATIO = 0.05
 const BUILDER_SPLITTER_MAX_RATIO = 0.95
 
 /** null = never dragged in this mode; the top paper uses its natural content height. */
-export type BuilderSplitterRatio = number | null
+type BuilderSplitterRatio = number | null
 
 /** One entry per builder mode; a missing entry is the natural-height default. */
 type BuilderSplitterRatios = Partial<Record<BuilderMode, number>>

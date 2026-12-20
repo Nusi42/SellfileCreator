@@ -35,7 +35,7 @@ import type { ImprovementChanceWasmEntry } from './wasm/wasmRuleEngine'
 // Tri-state for handling explicit "Any" fields in rules.
 export type AnyMode = 'off' | 'include' | 'only'
 
-export type SubstatMatchMode = 'all' | 'any'
+type SubstatMatchMode = 'all' | 'any'
 
 // Compact tri-state toggle used for simple boolean fields in filters.
 // 'any' leaves the field unfiltered; 'yes' matches true/enabled; 'no' matches false/disabled.
@@ -46,7 +46,7 @@ export type GearInspectorChaosFilterMode = 'any' | 'notRerolled' | 'rerolled'
 export type GearInspectorGlyphFilterMode = 'any' | 'on' | 'off' | 'selected'
 export type GearInspectorRollWildcardMode = 'off' | 'any'
 
-export const GEAR_INSPECTOR_LAST_USE_PRESETS = ['never', 'recent7', 'recent30', 'recent90', 'older90'] as const
+const GEAR_INSPECTOR_LAST_USE_PRESETS = ['never', 'recent7', 'recent30', 'recent90', 'older90'] as const
 export type GearInspectorLastUsePreset = typeof GEAR_INSPECTOR_LAST_USE_PRESETS[number]
 
 export type GearInspectorLastUseCustomFilter = {
@@ -55,12 +55,12 @@ export type GearInspectorLastUseCustomFilter = {
   maxDays: number
 }
 
-export type GearInspectorLastUseFilter = {
+type GearInspectorLastUseFilter = {
   presets: GearInspectorLastUsePreset[]
   custom: GearInspectorLastUseCustomFilter
 }
 
-export type RuleSourceLabelMap = Record<string, readonly string[]>
+type RuleSourceLabelMap = Record<string, readonly string[]>
 
 export const GEAR_INSPECTOR_ROLL_COUNT_VALUES = [0, 1, 2, 3, 4, 5] as const
 export type GearInspectorRollCountValue = typeof GEAR_INSPECTOR_ROLL_COUNT_VALUES[number]
@@ -76,7 +76,7 @@ export type GearInspectorRollFilterRow = {
   counts: GearInspectorRollCountSet
 }
 
-export type GearInspectorRollWildcardFilter = {
+type GearInspectorRollWildcardFilter = {
   mode: GearInspectorRollWildcardMode
   counts: GearInspectorRollCountSet
 }
@@ -93,7 +93,7 @@ export const createDefaultGearInspectorRollsState = (): GearInspectorRollFilterS
   perStat: [],
 })
 
-export type GearInspectorLevelRange = {
+type GearInspectorLevelRange = {
   min: number
   max: number
 }
@@ -101,7 +101,7 @@ export type GearInspectorLevelRange = {
 export const GEAR_INSPECTOR_LEVEL_MIN = 0
 export const GEAR_INSPECTOR_LEVEL_MAX = 16
 
-export const DEFAULT_GEAR_INSPECTOR_LEVEL_RANGE: GearInspectorLevelRange = Object.freeze({
+const DEFAULT_GEAR_INSPECTOR_LEVEL_RANGE: GearInspectorLevelRange = Object.freeze({
   min: GEAR_INSPECTOR_LEVEL_MIN,
   max: GEAR_INSPECTOR_LEVEL_MAX,
 })
@@ -801,7 +801,7 @@ export function filterHsfRules<T extends HsfRule>(
   return { rules: filtered, matchingRecipeIndices, recipeRuleCounts }
 }
 
-export type GearInspectorFilterRowMatch = {
+type GearInspectorFilterRowMatch = {
   keep: boolean
   recipeIdx: number | null
   recipeName?: string | null
@@ -814,7 +814,7 @@ export type GearInspectorFilterRow = {
   matchingRecipeIndices?: number[]
 }
 
-export interface FilterGearInspectorItemsOptions {
+interface FilterGearInspectorItemsOptions {
   recipeNames?: Array<string | null | undefined>
   recipeTags?: Array<string[] | null | undefined>
   specialRuleLabels?: RuleSourceLabelMap
@@ -843,7 +843,7 @@ function computeGearCompanionKey(artifact: NormalizedGearArtifact): string | nul
   return `${setId}:${slotId}`
 }
 
-export interface FilterGearInspectorItemsResult<T extends GearInspectorFilterRow> {
+interface FilterGearInspectorItemsResult<T extends GearInspectorFilterRow> {
   items: T[]
   matchingRecipeIndices: Set<number>
   /** Populated in context mode (Matched or Unmatched active); maps artifact ID → display group. */
@@ -1410,7 +1410,7 @@ export const determineGearInspectorSourceCategory = (artifact: NormalizedGearArt
 
 const GEAR_INSPECTOR_DISABLED_ANY_FIELDS = ['main', 'level', 'slots', 'rank', 'rarity'] as const
 
-export type GearInspectorIncompatibleAnyField = typeof GEAR_INSPECTOR_DISABLED_ANY_FIELDS[number]
+type GearInspectorIncompatibleAnyField = typeof GEAR_INSPECTOR_DISABLED_ANY_FIELDS[number]
 
 /**
  * Gear Inspector mode hides the "Any" toggles for select fields, so the sellfile preview's
@@ -1576,7 +1576,7 @@ const RECENT_PRESET_PRIORITY = new Map(
  * UI expose toggle-like affordances without pushing duplicated predicates into
  * the core filter logic.
  */
-export const sanitizeGearInspectorLastUsePresets = (
+const sanitizeGearInspectorLastUsePresets = (
   rawPresets: Iterable<GearInspectorLastUsePreset>,
 ): GearInspectorLastUsePreset[] => {
   const base = new Set<GearInspectorLastUsePreset>()
@@ -1644,7 +1644,7 @@ export const normalizeGearInspectorLastUseFilter = (
   }
 }
 
-export const isGearInspectorLastUseFilterActive = (value?: RulesFilterState['gearInspectorLastUse']): boolean => {
+const isGearInspectorLastUseFilterActive = (value?: RulesFilterState['gearInspectorLastUse']): boolean => {
   const filter = normalizeGearInspectorLastUseFilter(value)
   if (filter.presets.length > 0) return true
   if (!filter.custom.enabled) return false

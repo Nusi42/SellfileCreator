@@ -39,7 +39,7 @@ function maxPayloadBytes(pixelCount: number): number {
  * Encodes `message` into the LSBs of the R channel in `data` (mutates in-place).
  * Messages longer than the image can hold are silently truncated.
  */
-export function encodeSteg(data: Uint8ClampedArray, message: string): void {
+function encodeSteg(data: Uint8ClampedArray, message: string): void {
   const msgBytes   = new TextEncoder().encode(message)
   const maxBytes   = maxPayloadBytes(data.length / 4)
   const payloadLen = Math.min(msgBytes.length, maxBytes)
@@ -57,52 +57,6 @@ export function encodeSteg(data: Uint8ClampedArray, message: string): void {
       px++
     }
   }
-}
-
-/**
- * Reads back the message encoded by `encodeSteg`.
- * Returns `null` if no valid fingerprint is found.
- */
-export function decodeSteg(data: Uint8ClampedArray): string | null {
-  const pixelCount = data.length / 4
-  // Need at least 32 pixels for the 4-byte header.
-  if (pixelCount < 32) return null
-
-  // Reconstruct the big-endian 32-bit length from pixels 0–31.
-  let msgLen = 0
-  for (let i = 0; i < 32; i++) msgLen = (msgLen << 1) | (data[i * 4]! & 1)
-  msgLen = msgLen >>> 0  // coerce to unsigned 32-bit
-
-  if (msgLen === 0 || msgLen > maxPayloadBytes(pixelCount)) return null
-
-  const msgBytes = new Uint8Array(msgLen)
-  for (let b = 0; b < msgLen; b++) {
-    let byte = 0
-    for (let bit = 7; bit >= 0; bit--) {
-      const px = (4 + b) * 8 + (7 - bit)
-      byte |= (data[px * 4]! & 1) << bit
-    }
-    msgBytes[b] = byte
-  }
-
-  try {
-    return new TextDecoder().decode(msgBytes)
-  } catch {
-    return null
-  }
-}
-
-/** Returns a copy of `source` with `message` steg-encoded in the pixel data. */
-export function encodeStegOnCanvas(source: HTMLCanvasElement, message: string): HTMLCanvasElement {
-  const off  = document.createElement('canvas')
-  off.width  = source.width
-  off.height = source.height
-  const ctx  = off.getContext('2d')!
-  ctx.drawImage(source, 0, 0)
-  const imageData = ctx.getImageData(0, 0, off.width, off.height)
-  encodeSteg(imageData.data, message)
-  ctx.putImageData(imageData, 0, 0)
-  return off
 }
 
 /**

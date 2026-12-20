@@ -49,7 +49,7 @@ const norm = (hue: number): number => ((hue % 360) + 360) % 360
  * that arc's NEARER edge (ties go clockwise). Merging first is what makes the result stable:
  * stepping out of one band can never land inside another.
  */
-export const avoidReservedHues = (hue: number, reserved: readonly number[]): number => {
+const avoidReservedHues = (hue: number, reserved: readonly number[]): number => {
   const current = norm(hue)
   if (reserved.length === 0) return current
   // Forbidden arcs as [start, end] on an unwrapped 0–720 axis so wrap-around merges cleanly.
@@ -86,7 +86,7 @@ export const labelHueOf = (key: string, reserved: readonly number[] = []): numbe
 }
 
 /** The raw (pre-adaptation) hex colour of a label — for swatches, never for text. */
-export const labelBaseColorOf = (key: string, reserved: readonly number[] = []): string => (
+const labelBaseColorOf = (key: string, reserved: readonly number[] = []): string => (
   hslToHex(labelHueOf(key, reserved), LABEL_BASE_SATURATION, LABEL_BASE_LIGHTNESS)
 )
 

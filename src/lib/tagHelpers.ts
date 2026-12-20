@@ -153,7 +153,7 @@ export function mergeTagList(base: readonly string[], additions: readonly string
   return next
 }
 
-export interface TagPresenceSummary {
+interface TagPresenceSummary {
   total: number
   all: string[]
   common: string[]

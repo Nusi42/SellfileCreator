@@ -9,7 +9,7 @@ import type { JSX } from 'react'
 import { TextField } from '@mui/material'
 import { NumberSpinnerAdornment, HIDE_NATIVE_NUMBER_SPINNER_SX } from '../NumberSpinnerAdornment'
 
-export interface OverridesNumberFieldProps {
+interface OverridesNumberFieldProps {
   value: number
   onChange: (next: number) => void
   label?: string

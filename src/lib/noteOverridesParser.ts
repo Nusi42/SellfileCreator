@@ -16,7 +16,7 @@ import { statVariantToKey, type StatVariantLike } from './types'
 
 // ── Token types ───────────────────────────────────────────────────────────────
 
-export type TokenKind = 'word' | 'string' | 'symbol'
+type TokenKind = 'word' | 'string' | 'symbol'
 
 /** A character range in the source text flagged as structurally erroneous. */
 export type DiagnosticSpan = { from: number; to: number; message: string }
@@ -339,7 +339,7 @@ export const stripCommentWrapper = (raw: string): string => (
 )
 
 /** Collapse whitespace to keep IDs stable across formatting tweaks. */
-export const normalizeQuestionText = (value: string): string => (
+const normalizeQuestionText = (value: string): string => (
   value.trim().replace(/\s+/g, ' ')
 )
 
@@ -655,7 +655,7 @@ export const normalizeQuestionToken = (raw: string): string | null => {
 }
 
 /** DJB2 hash for stable short IDs. */
-export const hashString = (value: string): string => {
+const hashString = (value: string): string => {
   let hash = 5381
   for (let i = 0; i < value.length; i += 1) {
     hash = ((hash << 5) + hash) + value.charCodeAt(i)
@@ -667,18 +667,18 @@ export const hashString = (value: string): string => {
 // Token grammar for question tokens — mirrors TAG_TOKEN_REGEX from tagHelpers.
 const QUESTION_TOKEN_REGEX = TAG_TOKEN_REGEX
 
-export const isQuestionKeyword = (token: Token | null): boolean => (
+const isQuestionKeyword = (token: Token | null): boolean => (
   Boolean(token && token.kind === 'word'
     && (NOTE_OVERRIDES_QUESTION_KEYWORDS as readonly string[]).includes(token.value.toLowerCase()))
 )
 
-export const isFallbackKeyword = (token: Token | null): boolean => (
+const isFallbackKeyword = (token: Token | null): boolean => (
   Boolean(token && token.kind === 'word'
     && (NOTE_OVERRIDES_FALLBACK_KEYWORDS as readonly string[]).includes(token.value.toLowerCase()))
 )
 
 /** Derive group type from the shared keyword map. Returns null for unknown keywords. */
-export const parseGroupType = (raw: string): NoteQuestionGroupType | null => (
+const parseGroupType = (raw: string): NoteQuestionGroupType | null => (
   NOTE_OVERRIDES_GROUP_TYPE_MAP[raw.toLowerCase()] ?? null
 )
 
@@ -777,7 +777,7 @@ export const skipAssignmentValue = (cursor: TokenCursor): void => {
 // ── Marker options parser ─────────────────────────────────────────────────────
 
 /** Resolved marker layout options: card-width multiplier + option-grid column count. */
-export type QuestionMarkerOptions = { columns: number; optionColumns: number }
+type QuestionMarkerOptions = { columns: number; optionColumns: number }
 
 /**
  * Integer-valued marker keys parsed inside `[ … ]`, mapped to the QuestionMarkerOptions field
@@ -786,7 +786,7 @@ export type QuestionMarkerOptions = { columns: number; optionColumns: number }
  * Typed as a `string`-indexable record so a lookup on an arbitrary token yields the field or
  * `undefined` (unknown keys fall through and are skipped).
  */
-export const NOTE_OVERRIDES_MARKER_INT_KEYS: Record<string, keyof QuestionMarkerOptions> = {
+const NOTE_OVERRIDES_MARKER_INT_KEYS: Record<string, keyof QuestionMarkerOptions> = {
   [NOTE_OVERRIDES_MARKER_COLUMNS_KEY]: 'columns',
   [NOTE_OVERRIDES_MARKER_OPTION_COLUMNS_KEY]: 'optionColumns',
 }
@@ -1030,7 +1030,7 @@ export const parseTagSelector = (
 // ── Generic question-parsing types ────────────────────────────────────────────
 
 /** A selector + operation pair, parameterized over the domain-specific types. */
-export type OverridesSelectorBlock<S, O> = {
+type OverridesSelectorBlock<S, O> = {
   selector: S
   operations: O[]
 }
@@ -1126,7 +1126,7 @@ export const collectSelectorTokensAndOpenBlock = (cursor: TokenCursor): Token[] 
 }
 
 /** Read comma/space-separated token IDs into a sink array until a structural keyword is hit. */
-export function readTokenList(cursor: TokenCursor, sink: string[]): void {
+function readTokenList(cursor: TokenCursor, sink: string[]): void {
   while (true) {
     const token = cursor.peek()
     if (!token) break
@@ -1152,7 +1152,7 @@ export function readTokenList(cursor: TokenCursor, sink: string[]): void {
  *  readTokenList deliberately breaks on. Malformed pairs are skipped (so downstream tokens are
  *  not mis-consumed) and, when `diags` is supplied, surfaced as syntax diagnostics so a typo
  *  like `setval x=y` or a bare `setval x` is flagged instead of silently dropped. */
-export function readValueAssignmentList(
+function readValueAssignmentList(
   cursor: TokenCursor,
   sink: OverridesSetValueDirective[],
   diags?: DiagnosticSpan[],
@@ -1215,7 +1215,7 @@ export function readValueAssignmentList(
 
 /** Prefix categories for list-mutation assignment fields. */
 export type ListTokenPrefix = 'none' | 'add' | 'remove' | 'addExcluded'
-export type PrefixedToken = { prefix: ListTokenPrefix; value: string }
+type PrefixedToken = { prefix: ListTokenPrefix; value: string }
 
 // Parse a raw token string into a prefix category and the bare name.
 // `+-` is only meaningful for gearsets (add as excluded entry); for other
@@ -1324,7 +1324,7 @@ const parseSliderMarks = (cursor: TokenCursor): SliderMark[] => {
  *  `diags`/`blockOffset` (optional) collect diagnostics for enumerated params whose value
  *  is outside the accepted set (e.g. `toggleside=ab`), which would otherwise silently fall
  *  back to a default instead of being surfaced as a typo. */
-export const parseSliderParams = (cursor: TokenCursor, diags?: DiagnosticSpan[], blockOffset = 0): SliderParams => {
+const parseSliderParams = (cursor: TokenCursor, diags?: DiagnosticSpan[], blockOffset = 0): SliderParams => {
   // Defaults: slider from 0 to 10 in steps of 1 with default 1.
   let min = 0; let max = 10; let step = 1; let def = 1
   let marks: SliderMark[] | undefined
@@ -1390,7 +1390,7 @@ export const parseSliderParams = (cursor: TokenCursor, diags?: DiagnosticSpan[],
  *   Called after consuming the domain keyword and `@`; returns a parsed block (stored in `crossBlocks`)
  *   or null. Any word token immediately followed by `@` triggers this handler instead of the normal skip.
  */
-export function parseGroupBlocks<S, O>(
+function parseGroupBlocks<S, O>(
   cursor: TokenCursor,
   parseSelectorBlock: (cursor: TokenCursor) => OverridesSelectorBlock<S, O> | null,
   parseCrossBlock?: (cursor: TokenCursor) => unknown | null,
@@ -1452,23 +1452,6 @@ export function parseGroupBlocks<S, O>(
   return { blocks, fallbackBlocks, crossBlocks, crossFallbackBlocks }
 }
 
-/** Parse a list of `@selector { ... }` blocks until a closing `}`. */
-export function parseSelectorBlockList<S, O>(
-  cursor: TokenCursor,
-  parseSelectorBlock: (cursor: TokenCursor) => OverridesSelectorBlock<S, O> | null,
-): OverridesSelectorBlock<S, O>[] {
-  const blocks: OverridesSelectorBlock<S, O>[] = []
-  while (true) {
-    const token = cursor.peek()
-    if (!token) break
-    if (token.kind === 'symbol' && token.value === '}') { cursor.next(); break }
-    if (!cursor.consumeSymbol('@')) { cursor.next(); continue }
-    const block = parseSelectorBlock(cursor)
-    if (block) blocks.push(block)
-  }
-  return blocks
-}
-
 /** Internal variant that also collects cross-domain blocks. */
 function parseSelectorBlockListWithCross<S, O>(
   cursor: TokenCursor,
@@ -1499,7 +1482,7 @@ function parseSelectorBlockListWithCross<S, O>(
  * Parse a single option block (single/multi) or slider group following the group-type keyword.
  * `parseSelectorBlock` is the caller-supplied function for the operation-specific block content.
  */
-export function parseOverridesOptionBlock<S, O>(
+function parseOverridesOptionBlock<S, O>(
   cursor: TokenCursor,
   optionIndex: number,
   groupType: NoteQuestionGroupType,
@@ -1696,7 +1679,7 @@ export function parseOverridesOptionBlock<S, O>(
 }
 
 /** Build a stable question id from prompt + option labels/group types. */
-export const buildQuestionKey = (
+const buildQuestionKey = (
   prompt: string,
   options: Array<{ label: string; groupType: NoteQuestionGroupType }>,
 ): string => {

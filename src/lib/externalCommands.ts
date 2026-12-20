@@ -70,13 +70,13 @@ export type GearDbRawSnapshotCommand = {
 // phase 2) — either half may arrive alone; absent from pre-stamping Helper versions, in
 // which case the dispatcher attributes the data to the active SFC account (see
 // lib/accounts.ts classifyInboundAccountStamp).
-export type GearDbArtifactsCommand = {
+type GearDbArtifactsCommand = {
   kind: 'gearDbArtifacts'
   artifacts: GearDbArtifactRow[]
   playerId?: string | null
   playerName?: string | null
 }
-export type GearDbChampionsCommand = {
+type GearDbChampionsCommand = {
   kind: 'gearDbChampions'
   champions: GearDbChampionRow[]
   // Inverse of the per-champion artifacts slot map: artifactId → championId.
@@ -86,13 +86,13 @@ export type GearDbChampionsCommand = {
   playerId?: string | null
   playerName?: string | null
 }
-export type GearDbInboxArtifactsCommand = {
+type GearDbInboxArtifactsCommand = {
   kind: 'gearDbInboxArtifacts'
   inboxArtifacts: GearDbArtifactRow[]
   playerId?: string | null
   playerName?: string | null
 }
-export type GearDbLastUsedCommand = {
+type GearDbLastUsedCommand = {
   kind: 'gearDbLastUsed'
   lastUsed: GearDbLastUsedRow[]
   playerId?: string | null
@@ -102,7 +102,7 @@ export type GearDbLastUsedCommand = {
 // companion `artifacts` packet) on every gear move, while `champions` is only re-sent
 // when a *champion* changes. Carrying only the equip mapping, it updates cID without
 // touching champion metadata, so a gear move no longer waits for a champions packet.
-export type GearDbEquippedCommand = {
+type GearDbEquippedCommand = {
   kind: 'gearDbEquipped'
   // Same inverse mapping as the champions command: artifactId → championId.
   equippedByArtifact: Map<number, number>
@@ -306,19 +306,6 @@ export function normalizeExternalEvent(name: string, payload: unknown): External
 
   // Unknown commands are ignored to keep the parser strict.
   return null
-}
-
-export function normalizeExternalCommand(raw: unknown): ExternalCommand | null {
-  // Legacy HTTP payloads ship the command name on the root object.
-  if (!isObject(raw)) return null
-  // Use a case-insensitive lookup to locate the command name.
-  const lookup = createCaseInsensitiveLookup(raw as UnknownRecord)
-  // Accept the historic field names used by earlier integrations.
-  const typeRaw = extractString(lookup.get('type', 'command', 'action'))
-  // Ignore payloads without a recognizable command name.
-  if (!typeRaw) return null
-  // Delegate to the shared event parser to keep behavior aligned.
-  return normalizeExternalEvent(typeRaw, raw)
 }
 
 type ArtifactLogStatBlock = {

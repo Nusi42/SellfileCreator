@@ -10,7 +10,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography }
 const UNIFORM_CHOICE_BUTTON_PROPS = { color: 'primary', variant: 'contained' } as const
 
 /** One choice: its label and what proceeding with it does (closing is the caller's job). */
-export type UniformChoice = { label: string; onClick: () => void }
+type UniformChoice = { label: string; onClick: () => void }
 
 export default function UniformChoiceDialog({ open, onClose, title, body, choices }: {
   open: boolean

@@ -24,7 +24,7 @@ const DEFAULT_BUILDER_PANEL_COLLAPSED: BuilderPanelCollapsedSections = Object.fr
 )
 
 // Exported so autosave/restore logic can create default snapshots without re-declaring them.
-export const cloneDefaultBuilderPanelCollapsed = (): BuilderPanelCollapsedSections => ({ ...DEFAULT_BUILDER_PANEL_COLLAPSED })
+const cloneDefaultBuilderPanelCollapsed = (): BuilderPanelCollapsedSections => ({ ...DEFAULT_BUILDER_PANEL_COLLAPSED })
 
 /**
  * True while EITHER substat sub-group is open. Both builder panels gate their substat
@@ -35,11 +35,11 @@ export const isAnySubstatSectionExpanded = (collapsed: BuilderPanelCollapsedSect
   !collapsed.substats || !collapsed.substatsAnomalous
 
 // Exported for equality checks in autosave signature computation.
-export const builderPanelCollapsedEquals = (a: BuilderPanelCollapsedSections, b: BuilderPanelCollapsedSections): boolean =>
+const builderPanelCollapsedEquals = (a: BuilderPanelCollapsedSections, b: BuilderPanelCollapsedSections): boolean =>
   BUILDER_PANEL_COLLAPSIBLE_SECTION_IDS.every((k) => Boolean(a[k]) === Boolean(b[k]))
 
 // Exported so useAutosaveRestore can parse the raw JSON value from autosave payload.
-export const parseBuilderPanelCollapsedFromRaw = (raw: unknown): BuilderPanelCollapsedSections => {
+const parseBuilderPanelCollapsedFromRaw = (raw: unknown): BuilderPanelCollapsedSections => {
   const next = cloneDefaultBuilderPanelCollapsed()
   if (!raw || typeof raw !== 'object') return next
   const rec = raw as Record<string, unknown>
@@ -92,14 +92,6 @@ const builderSafeguardCollapsedStore = createLocalStorageStore<BuilderPanelColla
 export const useBuilderRecipeCollapsedPreference = createLocalStorageStateHook(builderRecipeCollapsedStore)
 export const useBuilderSafeguardCollapsedPreference = createLocalStorageStateHook(builderSafeguardCollapsedStore)
 
-// Imperative writers for restore — mirror the pattern used by rulesFilterPersistence.ts.
-// These update the underlying store directly so both App-level hooks and panel hooks react.
-export function setBuilderRecipeCollapsed(value: BuilderPanelCollapsedSections): void {
-  builderRecipeCollapsedStore.update((prev) => builderPanelCollapsedEquals(prev, value) ? prev : { ...value })
-}
-export function setBuilderSafeguardCollapsed(value: BuilderPanelCollapsedSections): void {
-  builderSafeguardCollapsedStore.update((prev) => builderPanelCollapsedEquals(prev, value) ? prev : { ...value })
-}
 // Resets both builder panels to defaults, called by the pre-dialog reset useLayoutEffect.
 export function resetBuilderCollapsedPreferences(): void {
   builderRecipeCollapsedStore.set(cloneDefaultBuilderPanelCollapsed())

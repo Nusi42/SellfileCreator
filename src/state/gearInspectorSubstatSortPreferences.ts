@@ -7,7 +7,6 @@
 import { useCallback } from 'react'
 import {
   GEAR_INSPECTOR_GROUPING_DEFAULT_STATE,
-  isDefaultGearInspectorGroupingState,
   normalizeGearInspectorGroupingState,
   type GearInspectorGroupingState,
   GEAR_INSPECTOR_SORT_KEY_LAST_USAGE,
@@ -28,7 +27,7 @@ import { ANOMALOUS_SUBSTAT_VARIANTS, StatVariant, STAT_VARIANTS_PRIORITY } from 
 import { GEAR_INSPECTOR_SUBSTAT_SORT_KEY } from '../lib/constants'
 import { createLocalStorageStore } from './localStorageStore'
 
-export type GearInspectorSubstatWeightMap = Partial<Record<StatVariant, number>>
+type GearInspectorSubstatWeightMap = Partial<Record<StatVariant, number>>
 
 export type GearInspectorSubstatSortState = {
   // Priority list: earlier entries win; missing stats are treated as 0.
@@ -65,23 +64,6 @@ export const DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE: GearInspectorSubstatSort
   grouping: GEAR_INSPECTOR_GROUPING_DEFAULT_STATE,
   excludeGlyphs: true,
 })
-
-export const isDefaultGearInspectorSubstatSortState = (state: GearInspectorSubstatSortState | null | undefined): boolean => {
-  // Restore/autosave stores omit default values. Keep a single SSOT predicate so callers don’t
-  // re-encode “default” logic (and drift when defaults change).
-  if (!state) return true
-  const weights = state.weights ?? {}
-  return (state.priorities?.length ?? 0) === 0
-    && state.direction === DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE.direction
-    && (state.flipped?.length ?? 0) === 0
-    && state.normalized === DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE.normalized
-    && Object.keys(weights).length === 0
-    && state.normalizedUseActiveOverlay === DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE.normalizedUseActiveOverlay
-    && state.normalizedSourceIncludeCustom === DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE.normalizedSourceIncludeCustom
-    && (state.normalizedSourcePresetIds?.length ?? 0) === 0
-    && isDefaultGearInspectorGroupingState(state.grouping)
-    && state.excludeGlyphs === DEFAULT_GEAR_INSPECTOR_SUBSTAT_SORT_STATE.excludeGlyphs
-}
 
 // Guardrail: only allow known, UI-visible sort keys into the persisted lists.
 // Why: prevents old/invalid localStorage values from leaking into sorting logic.

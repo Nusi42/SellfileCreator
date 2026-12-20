@@ -20,11 +20,9 @@ export const DEV_LANGUAGES = [
   'empty',
 ] as const
 
-export const SUPPORTED_LANGUAGES = [...PRODUCTION_LANGUAGES, ...DEV_LANGUAGES] as const
-
 export type ProductionLanguage = (typeof PRODUCTION_LANGUAGES)[number]
 export type DevLanguage = (typeof DEV_LANGUAGES)[number]
-export type Language = (typeof SUPPORTED_LANGUAGES)[number]
+export type Language = ProductionLanguage | DevLanguage
 
 export const DEFAULT_LANGUAGE: ProductionLanguage = 'en-US'
 

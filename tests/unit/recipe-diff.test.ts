@@ -76,5 +76,3 @@ test('lockedMinRequiredRolls changes invalidate rule fingerprints', () => {
     'dirty check should flag locked minimum roll edits',
   )
 })
-
-export const __recipeDiffTestMarker = true

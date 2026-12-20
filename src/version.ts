@@ -20,7 +20,7 @@ const HOST_VERSION: string = typeof __HOST_VERSION__ !== 'undefined' ? __HOST_VE
  *  An embedded build reads `1.0.50/v0.4.1`: the host's release pins this creator's commit,
  *  so our own `-dev` adds nothing, and a host dev build keeps its own `-dev`.
  *  Files and the update check use APP_VERSION. */
-export const APP_VERSION_LABEL: string = HOST_VERSION
+const APP_VERSION_LABEL: string = HOST_VERSION
   ? `${APP_VERSION.replace(/-dev$/, '')}/v${HOST_VERSION}`
   : APP_VERSION;
 

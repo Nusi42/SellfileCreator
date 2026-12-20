@@ -17,7 +17,7 @@ import { useI18n } from '../../lib/i18n'
 import { PRODUCTION_LANGUAGES } from '../../lib/i18n/types'
 import type { DraftLocalizedText } from '../../lib/overridesDraftTypes'
 
-export interface LocalizedStringFieldProps {
+interface LocalizedStringFieldProps {
   label: string
   value: DraftLocalizedText
   onChange: (next: DraftLocalizedText) => void

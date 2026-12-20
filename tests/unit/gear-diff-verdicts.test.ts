@@ -107,5 +107,3 @@ test('joinFlipsToRows annotates current rows and drops flips with no current row
   assert.equal(diffRow.beforeMatch, KEEP)
   assert.equal(diffRow.afterMatch, SELL)
 })
-
-export const __gearDiffVerdictsTestMarker = true

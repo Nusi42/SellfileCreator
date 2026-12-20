@@ -132,19 +132,6 @@ export function normalizeGearInspectorSetForSlot(slot: ArtifactTypeId, setId: un
   return defaultFallback as ArtifactSetId
 }
 
-/**
- * Clamp a raw slot identifier to a Gear Inspector-friendly value.
- * Accepts 0 (any slot) and artifact/accessory numeric IDs.
- */
-export function normalizeGearInspectorSlot(value: unknown): ArtifactTypeId | null {
-  const num = Number(value)
-  if (!Number.isFinite(num)) return null
-  const int = Math.floor(num)
-  if (int === GEAR_INSPECTOR_ANY_SLOT_ID) return int as ArtifactTypeId
-  if (int >= ArtifactType.Helmet && int <= ArtifactType.Banner) return int as ArtifactTypeId
-  return null
-}
-
 /** Accessory slots carry faction; artifact slots always force faction 0. */
 export function normalizeGearInspectorFaction(slot: ArtifactTypeId, value: unknown): FactionId {
   if (!isAccessorySlot(slot)) return 0 as FactionId

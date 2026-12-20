@@ -50,7 +50,7 @@ export type GearArtifactSnapshot = {
 }
 
 // Diff classification used by the endpoint toast.
-export type GearDbDiffKind = 'added' | 'removed' | 'updated'
+type GearDbDiffKind = 'added' | 'removed' | 'updated'
 
 /**
  * Per-item diff entry emitted by the Gear DB snapshot comparer.
@@ -66,7 +66,7 @@ export type GearDbDiffEntry = {
 /**
  * Summary wrapper for diff output so callers can show counts or totals.
  */
-export type GearDbDiffSummary = {
+type GearDbDiffSummary = {
   entries: GearDbDiffEntry[]
   addedCount: number
   removedCount: number

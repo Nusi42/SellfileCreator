@@ -18,12 +18,6 @@ export const snapshotBuilderRecipe = (recipe: BuilderRecipe): BuilderRecipe => (
   cloneBuilderRecipe(recipe)
 )
 
-// snapshotBuilderRecipes clones a list of recipes in one pass.
-export const snapshotBuilderRecipes = (recipes: readonly BuilderRecipe[]): BuilderRecipe[] => (
-  // Reuse the per-recipe clone to keep behavior consistent.
-  recipes.map((recipe) => cloneBuilderRecipe(recipe))
-)
-
 // snapshotMetasets clones metasets so name/icon changes do not rewrite history.
 export const snapshotMetasets = (metasets: readonly Metaset[]): Metaset[] => (
   // Use the shared clone helper to detach the sets arrays.

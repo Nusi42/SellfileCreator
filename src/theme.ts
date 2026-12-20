@@ -402,6 +402,3 @@ export function makeTheme(colorBlindMode: ColorBlindMode, custom: ThemeCustomiza
   })
 }
 
-// Default theme for environments that import the default export directly.
-const theme = makeTheme('normal')
-export default theme

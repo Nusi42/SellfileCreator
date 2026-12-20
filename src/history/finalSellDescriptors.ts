@@ -42,7 +42,7 @@ export const createFinalSellChangeDescriptor = (params: {
   }
 }
 
-export function isFinalSellActive(recipe: FinalSellRemainderConfig): boolean {
+function isFinalSellActive(recipe: FinalSellRemainderConfig): boolean {
   const hasTypes = Boolean(recipe.artifacts || recipe.accessories)
   const levels = normalizeLevels(recipe.levels)
   return hasTypes && levels.length > 0

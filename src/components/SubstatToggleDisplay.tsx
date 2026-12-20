@@ -30,7 +30,7 @@ const LOCK_TOGGLE_HIT_SIZE_PX = ROLL_BADGE_SIZE_PX + (ROLL_BADGE_HOVER_GUTTER_PX
 const LOCK_TOGGLE_OFFSET_X_PX = ROLL_BADGE_HOVER_GUTTER_PX
 const LOCK_TOGGLE_OFFSET_Y_PX = ROLL_BADGE_HOVER_GUTTER_PX / 2
 
-export interface SubstatToggleIndicatorState {
+interface SubstatToggleIndicatorState {
   wildcard: boolean
   min?: number
   max?: number
@@ -39,7 +39,7 @@ export interface SubstatToggleIndicatorState {
   tooltip?: string
 }
 
-export interface SubstatToggleDisplayProps {
+interface SubstatToggleDisplayProps {
   label: string
   // Optional tint for the stat-name label (adapted substat colour); undefined ⇒ inherit theme colour.
   labelColor?: string | undefined

@@ -34,5 +34,3 @@ test('importing metasets satisfies recipe and safeguard dependency checks', () =
   })
   assert.deepEqual(issues, [])
 })
-
-export const __sfcImportSelectionTestMarker = true

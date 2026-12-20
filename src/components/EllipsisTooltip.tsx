@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef } from 'react'
 import { Box } from '@mui/material'
 import { hasEllipsisOverflow, pickEllipsisTarget } from '../lib/ellipsis'
 
-export { hasEllipsisOverflow, pickEllipsisTarget } from '../lib/ellipsis'
 
 // EllipsisTooltip applies a native OS tooltip (`title`) only when text is actually truncated.
 // Why: Native tooltips are only desired for "expand the ellipsis" behavior; everything else should use MarkdownTooltip.

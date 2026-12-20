@@ -6,7 +6,7 @@
  * React-free on purpose: the stores that use it are exercised by node:test unit tests.
  */
 
-export type ListenerSet = {
+type ListenerSet = {
   // Register a listener; returns the unsubscribe (the useSyncExternalStore `subscribe` shape).
   subscribe: (listener: () => void) => () => void
   // Invoke every registered listener in registration order.

@@ -102,14 +102,3 @@ export const artifactSetDescriptions: Record<string, ArtifactSetDescription> = {
   "Provoke": { pieces: 4, text: "30% chance to place {debuff:Provoke} for 1 turn when attacking" },
 }
 
-export function tooltipForSet(name: string): string | undefined {
-  const d = artifactSetDescriptions[name]
-  if (!d) return undefined
-  const pfx = typeof d.pieces === 'number' ? `${d.pieces}-piece` : String(d.pieces)
-  const main = `${pfx}: ${d.text}`
-  if (d.byPieces) {
-    const parts = Object.keys(d.byPieces).map(n => `${n}: ${d.byPieces![Number(n)]}`)
-    return `${main} | ${parts.join("; ")}`
-  }
-  return main
-}

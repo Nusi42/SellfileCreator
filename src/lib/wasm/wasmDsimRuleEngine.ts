@@ -15,7 +15,6 @@
 import initDsimRuleEngineWasm, {
   configure_value as configureDsimRuleEngineWasmValueBinding,
   evaluate_value as evaluateDsimRuleEngineWasmValueBinding,
-  version as dsimRuleEngineWasmVersionBinding,
 } from './generated/rule_engine_dsim.js'
 import type { HsfRuleWithRecipe } from '../merge'
 import type { SellfileExportMode } from '../hsfBuilder'
@@ -84,8 +83,3 @@ export const evaluateDsimRuleEngineItemsWithLoadedWasm = (params: {
   throw new Error('dsim WASM evaluate returned an invalid payload.')
 }
 
-// Version string for diagnostics — confirms the lean dsim binary is loaded, not the full pipeline one.
-export const getDsimWasmRuleEngineVersion = async (): Promise<string> => {
-  await warmupDsimWasmRuleEngine()
-  return dsimRuleEngineWasmVersionBinding()
-}

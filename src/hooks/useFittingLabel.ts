@@ -15,7 +15,7 @@
 import * as React from 'react'
 import { measureTextWidth } from '../lib/domMeasurements'
 
-export interface FittingLabelOptions {
+interface FittingLabelOptions {
   // Ordered widest → narrowest. The first tier that fits within budget is chosen.
   tiers: readonly string[]
   // Space (CSS px) taken by the icon + the button's own paddings (label can't use it).
@@ -30,7 +30,7 @@ export interface FittingLabelOptions {
   viewportRef: React.RefObject<HTMLElement | null>
 }
 
-export interface FittingLabelResult {
+interface FittingLabelResult {
   // The chosen tier text, or null when nothing fits (render icon-only).
   text: string | null
   // The width (CSS px) the FULL tier wants: full-label text + reservedPx. The caller caps

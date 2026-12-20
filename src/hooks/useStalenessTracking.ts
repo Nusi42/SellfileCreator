@@ -54,7 +54,7 @@ function readPersistedStamps(now: number): StalenessSinceRecord {
   }
 }
 
-export interface StalenessTracking {
+interface StalenessTracking {
   /** When the SFC went dirty (epoch ms), or null while it is saved. */
   sfcDirtySince: number | null
   /** When the HSF export went stale (epoch ms), or null while it is current. */

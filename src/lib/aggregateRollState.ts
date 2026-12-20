@@ -6,7 +6,7 @@ import { SUBSTAT_TARGET_MAX_ROLLS } from './constants'
 // normalization share a single source of truth.
 
 // Literal union must span 0..SUBSTAT_TARGET_MAX_ROLLS (the generated per-slot roll cap).
-export type AggregateRollValue = 0 | 1 | 2 | 3 | 4 | 5
+type AggregateRollValue = 0 | 1 | 2 | 3 | 4 | 5
 
 export interface AggregateRollState {
   auto: boolean

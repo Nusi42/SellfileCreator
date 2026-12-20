@@ -25,10 +25,10 @@ export const NOTE_SET_ICON_TOKEN_KEYWORD = 'set'
  * Kept `g`-less: callers that scan build their own global copy via `new RegExp`, because a
  * shared /g regex carries mutable `lastIndex` and would desync between the two renderers.
  */
-export const NOTE_SET_ICON_TOKEN_PATTERN = `\\{${NOTE_SET_ICON_TOKEN_KEYWORD}:([^{}]+)\\}`
+const NOTE_SET_ICON_TOKEN_PATTERN = `\\{${NOTE_SET_ICON_TOKEN_KEYWORD}:([^{}]+)\\}`
 
 /** Fresh global matcher — one per scan, so `lastIndex` is never shared. */
-export const noteSetIconTokenRegex = (): RegExp => new RegExp(NOTE_SET_ICON_TOKEN_PATTERN, 'g')
+const noteSetIconTokenRegex = (): RegExp => new RegExp(NOTE_SET_ICON_TOKEN_PATTERN, 'g')
 
 /**
  * Resolve a token's raw name to a set id, or null when it names nothing.

@@ -12,4 +12,3 @@ export function arraysEqual<T>(left: readonly T[], right: readonly T[]): boolean
   return true
 }
 
-export type ArraysEqual = typeof arraysEqual

@@ -9,7 +9,7 @@ import { useMemo } from 'react'
 import type { BuilderRecipe } from '../../lib/hsfBuilder'
 import { splitArtifactSetSelections } from '../../lib/gearSets/selection'
 
-export interface MultiEditSummary {
+interface MultiEditSummary {
   total: number
   mainCounts: Map<number, number>
   subCounts: Map<number, { present: number; locked: number }>

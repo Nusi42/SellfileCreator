@@ -201,7 +201,7 @@ export function isLockedAggregateScopeActive<T extends Pick<BuilderRecipe, 'lock
 /**
  * Clamp and clear the locked aggregate minimum rolls requirement when invalid.
  */
-export function normalizeLockedMinRequiredRolls<T extends Pick<BuilderRecipe, 'lockedMinRequiredRolls' | 'fixedSubstatsV'>>(recipe: T): T {
+function normalizeLockedMinRequiredRolls<T extends Pick<BuilderRecipe, 'lockedMinRequiredRolls' | 'fixedSubstatsV'>>(recipe: T): T {
   try {
     const lockedCount = Array.isArray(recipe.fixedSubstatsV) ? recipe.fixedSubstatsV.length : 0
     const currentValue = (recipe as { lockedMinRequiredRolls?: number }).lockedMinRequiredRolls
@@ -220,7 +220,7 @@ export function normalizeLockedMinRequiredRolls<T extends Pick<BuilderRecipe, 'l
   }
 }
 
-export function normalizeMinRequiredRolls<T extends Pick<BuilderRecipe, 'minRequiredRolls' | 'autoMinRequiredRolls'>>(recipe: T): T {
+function normalizeMinRequiredRolls<T extends Pick<BuilderRecipe, 'minRequiredRolls' | 'autoMinRequiredRolls'>>(recipe: T): T {
   try {
     const currentValue = (recipe as { minRequiredRolls?: number }).minRequiredRolls
     const clamped = clampAggregateRollRequirement(currentValue ?? 0)

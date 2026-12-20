@@ -527,5 +527,3 @@ test('without the capability the .hsf path is unchanged: pipeline runs, uploadSe
   // The .sfc baseline belongs to the capability path only; it must stay untouched here.
   assert.equal(getSellfileLastPushSfcHashForAccount(inactive.id), null)
 })
-
-export const __backgroundAccountPushTestMarker = true

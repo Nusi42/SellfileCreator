@@ -43,7 +43,7 @@ export const REQUIRED_SUBSTAT_MIN_OPTIONS = [1, 2, 3, 4] as const
 export const EMPTY_SELECTION: readonly number[] = []
 
 // Normalize rank milestones while guarding against malformed persisted values.
-export const normalizeLevelMilestone = (value: number | null | undefined): LevelMilestone => {
+const normalizeLevelMilestone = (value: number | null | undefined): LevelMilestone => {
   if (value != null && LEVEL_MILESTONES.includes(value as LevelMilestone)) {
     return value as LevelMilestone
   }
@@ -90,14 +90,14 @@ export const SUBSTAT_MENU_VALUE_COLUMN_WIDTH_PX = 176 as const
 export const SUBSTAT_MENU_COLUMN_GAP_PX = 16 as const
 export const SUBSTAT_MENU_EXPECTATION_INPUT_WIDTH_PX = 72 as const
 export const SUBSTAT_MENU_EXPECTATION_INPUT_HEIGHT_PX = 32 as const
-export const SUBSTAT_MENU_TARGET_INPUT_COUNT = SUBSTAT_TARGET_MAX_ROLLS + 1
-export const SUBSTAT_MENU_EXPECTATION_COLUMN_GAP_PX = 8 as const
+const SUBSTAT_MENU_TARGET_INPUT_COUNT = SUBSTAT_TARGET_MAX_ROLLS + 1
+const SUBSTAT_MENU_EXPECTATION_COLUMN_GAP_PX = 8 as const
 export const SUBSTAT_MENU_EXPECTATION_SECTION_MIN_WIDTH_PX = (SUBSTAT_MENU_TARGET_INPUT_COUNT * SUBSTAT_MENU_EXPECTATION_INPUT_WIDTH_PX)
   + (SUBSTAT_MENU_EXPECTATION_COLUMN_GAP_PX * SUBSTAT_MENU_TARGET_INPUT_COUNT)
   + CLEAR_ICON_BUTTON_SIZE_PX
   + SUBSTAT_MENU_EXPECTATION_COLUMN_GAP_PX
-export const SUBSTAT_MENU_ROW_HORIZONTAL_PADDING_PX = 16 as const
-export const SUBSTAT_MENU_SECTION_GAP_PX = 12 as const
+const SUBSTAT_MENU_ROW_HORIZONTAL_PADDING_PX = 16 as const
+const SUBSTAT_MENU_SECTION_GAP_PX = 12 as const
 export const SUBSTAT_MENU_WIDTH_PX = MENU_LABEL_WIDTH_PX
   + Math.max(
     SUBSTAT_MENU_EXPECTATION_SECTION_MIN_WIDTH_PX,

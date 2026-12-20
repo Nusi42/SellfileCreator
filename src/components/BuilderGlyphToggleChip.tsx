@@ -13,7 +13,7 @@ import MarkdownTooltip from './MarkdownTooltip'
  * so every such row is pixel-identical by construction — state, handlers and the optional
  * override badge come in as props rather than being closed over.
  */
-export type BuilderGlyphToggleChipProps = {
+type BuilderGlyphToggleChipProps = {
   /** The single character shown on the chip; the same glyph its rule-chip badge shows. */
   glyph: string
   /** Full name, used for the tooltip title and the accessible label. */
@@ -78,4 +78,3 @@ export function BuilderGlyphToggleChip({
   )
 }
 
-export default BuilderGlyphToggleChip

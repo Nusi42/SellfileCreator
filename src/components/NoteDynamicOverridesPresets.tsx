@@ -89,7 +89,7 @@ type DynamicOverridesPresetControllerArgs = {
 }
 
 /** What the controller hook exposes to its two render pieces. */
-export type DynamicOverridesPresetController = {
+type DynamicOverridesPresetController = {
   note: string
   presets: readonly DynamicOverridesPreset[]
   handleLoad: (preset: DynamicOverridesPreset) => void
@@ -130,7 +130,7 @@ export type DynamicOverridesPresetController = {
  * describe the same result; the merged list itself is dropped because the report
  * only ever renders counts.
  */
-export type DynamicOverridesPresetImportReport =
+type DynamicOverridesPresetImportReport =
   Omit<Extract<DynamicOverridesPresetImportOutcome, { ok: true }>, 'presets'>
   | Extract<DynamicOverridesPresetImportOutcome, { ok: false }>
 
@@ -566,7 +566,7 @@ export function DynamicOverridesPresetMenuItems({ controller }: { controller: Dy
 }
 
 /** Map an import failure reason to its catalog key — one definition for the dialog. */
-export function importFailureMessageKey(reason: DynamicOverridesPresetFileErrorReason | undefined): I18nKey {
+function importFailureMessageKey(reason: DynamicOverridesPresetFileErrorReason | undefined): I18nKey {
   // 'empty' means the document parsed but held no usable set; the others mean wrong file.
   if (reason === 'empty') return 'noteDynamicOverridesPresetsImportEmpty'
   if (reason === 'wrongKind') return 'noteDynamicOverridesPresetsImportWrongKind'

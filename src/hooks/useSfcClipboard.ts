@@ -120,7 +120,7 @@ type UseSfcClipboardParams = {
   setCopyText: Dispatch<SetStateAction<string>>
 }
 
-export type UseSfcClipboardResult = {
+type UseSfcClipboardResult = {
   insertIndexAfter: (list: BuilderRecipe[], idx: number) => number
   handlePasteText: (text: string) => boolean
   pasteAfterIndex: (idx: number) => Promise<void>

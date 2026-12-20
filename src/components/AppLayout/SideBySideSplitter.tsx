@@ -31,7 +31,7 @@ import { SPLITTER_MIN_WIDTH_PX } from '../../state/splitterPreference'
 export const SPLITTER_LEFT_VAR = '--splitter-left-width'
 export const SPLITTER_RIGHT_VAR = '--splitter-right-width'
 
-export type SideBySideSplitterProps = {
+type SideBySideSplitterProps = {
   /** Called once on mouseup with the final clamped split ratio (0.0–1.0). */
   onResize: (newRatio: number) => void
   /**

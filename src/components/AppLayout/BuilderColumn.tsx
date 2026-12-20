@@ -27,7 +27,7 @@ import { SPLITTER_LEFT_VAR } from './SideBySideSplitter'
  * Only side-by-side mode has a fixed height budget to divide, so that is the only layout where the
  * handle is interactive; stacked mode renders it as a passive gap and lets both papers grow.
  */
-export type BuilderColumnProps = {
+type BuilderColumnProps = {
   /**
    * Measures the column's total height and top offset. The preview column mirrors this height,
    * and the chips measurement derives its budget from this element's top edge — so it stays on

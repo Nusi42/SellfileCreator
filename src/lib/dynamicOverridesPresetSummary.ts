@@ -53,7 +53,7 @@ type SummarizableQuestion = {
 type AnswerMap = Record<string, string[]>
 
 /** One selected answer in a summary line: its label + whether it's the note's default. */
-export type DynamicOverridesSummaryAnswer = {
+type DynamicOverridesSummaryAnswer = {
   // Verbatim markdown label (backticks/bold preserved), or the numeric value for a slider.
   label: string
   // True when this answer matches the question's default (the user accepted the default).
@@ -237,7 +237,7 @@ const buildUnavailableLines = (
 }
 
 /** Return type of buildDynamicOverridesPresetSummary, including the row-level fallback flag. */
-export type DynamicOverridesPresetSummaryResult = {
+type DynamicOverridesPresetSummaryResult = {
   lines: DynamicOverridesSummaryLine[]
   // True when at least one answer stored in the preset is unavailable for the current note
   // (question gone or some option IDs removed). Drives the warning icon on the preset row.
@@ -301,7 +301,7 @@ export const buildDynamicOverridesPresetSummary = (
  * values are identical to the live selection — only the persistence scope differs from
  * autosave (which stores the lean, defaults-omitted map).
  */
-export type DynamicOverridesFullSelection = {
+type DynamicOverridesFullSelection = {
   recipeAnswers: NoteRecipeOverridesAnswers
   safeguardAnswers: NoteSafeguardOverridesAnswers
 }
@@ -371,7 +371,7 @@ export const snapshotDynamicOverridesFullSelection = (
 }
 
 /** A saved set's answer maps narrowed to what still applies to the current note. */
-export type DynamicOverridesAppliedAnswers = {
+type DynamicOverridesAppliedAnswers = {
   recipeAnswers: NoteRecipeOverridesAnswers
   safeguardAnswers: NoteSafeguardOverridesAnswers
 }

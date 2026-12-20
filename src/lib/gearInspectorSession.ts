@@ -75,14 +75,14 @@ const ANY_SLOT_MAIN_VARIANTS: number[] = (() => {
   return Array.from(variants).sort(compareVariants)
 })()
 
-export const baseMainVariantsForSlot = (slot: ArtifactTypeId): number[] => {
+const baseMainVariantsForSlot = (slot: ArtifactTypeId): number[] => {
   if (Number(slot) === GEAR_INSPECTOR_ANY_SLOT_ID) return [...ANY_SLOT_MAIN_VARIANTS]
   const allowed = ALLOWED_MAIN_BY_SLOT[Number(slot) as ArtifactType]
   if (!allowed || allowed.size === 0) return [...MAIN_FALLBACK_VARIANTS]
   return Array.from(allowed).sort(compareVariants)
 }
 
-export const normalizeMainVariantForSlot = (slot: ArtifactTypeId, main: number): number => {
+const normalizeMainVariantForSlot = (slot: ArtifactTypeId, main: number): number => {
   if (Number(main) === -1) return -1
   const options = baseMainVariantsForSlot(slot)
   if (options.length === 0) return -1
@@ -143,7 +143,7 @@ const subEqualsMainVariant = (subV: number, mainV?: number): boolean => {
   return sub.id === main.id
 }
 
-export type GearInspectorMath = ReturnType<typeof createGearInspectorMath>
+type GearInspectorMath = ReturnType<typeof createGearInspectorMath>
 
 const parseCompressedGearInspectorItems = (base64: string): StoredGearInspectorItem[] | null => {
   try {
@@ -156,7 +156,7 @@ const parseCompressedGearInspectorItems = (base64: string): StoredGearInspectorI
   }
 }
 
-export type GearInspectorAutosaveCompressionCache = {
+type GearInspectorAutosaveCompressionCache = {
   itemsRef: GearInspectorItem[] | null
   base64: string
   byteLength: number
@@ -761,7 +761,7 @@ export function fingerprintGearInspectorItem(item: GearInspectorItem | TestItem)
   return JSON.stringify(buildGearInspectorItemSignature(item))
 }
 
-export type DiffGearInspectorItemsOptions = {
+type DiffGearInspectorItemsOptions = {
   retainManualItems?: boolean
 }
 
@@ -897,7 +897,7 @@ export const deserializeGearInspectorItems = (
   return restored.length > 0 ? restored : null
 }
 
-export type GearInspectorAutosaveDraft = {
+type GearInspectorAutosaveDraft = {
   items: GearInspectorItem[]
   savedAt: string | null
   itemCount: number

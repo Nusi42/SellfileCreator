@@ -28,21 +28,6 @@ export const snapshotRecipeLabel = (index: number, recipe: BuilderRecipe): Recip
   return { index, name }
 }
 
-// snapshotRecipeLabels captures multiple labels from a recipe list.
-export const snapshotRecipeLabels = (
-  recipes: readonly BuilderRecipe[],
-  indices: readonly number[],
-): RecipeLabelSnapshot[] => {
-  // Normalize and capture only valid indices.
-  const snapshots: RecipeLabelSnapshot[] = []
-  for (const index of indices) {
-    const recipe = recipes[index]
-    if (!recipe) continue
-    snapshots.push(snapshotRecipeLabel(index, recipe))
-  }
-  return snapshots
-}
-
 // formatRecipeLabel mirrors the old buildRecipeLabel but defers localization.
 export const formatRecipeLabel = (snapshot: RecipeLabelSnapshot, t: TranslateFn): string => {
   // Format the base label with the localized recipe number.

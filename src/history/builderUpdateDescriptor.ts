@@ -101,7 +101,7 @@ export function describeBuilderRecipeUpdate(params: DescribeBuilderRecipeUpdateP
  * Re-uses the builder preview formatting helpers to describe what changed between
  * two recipes. Shared by the history timeline and snapshot helpers.
  */
-export function summarizeBuilderRecipeDiff(params: SummarizeBuilderRecipeDiffParams): BuilderRecipeDiffSummary {
+function summarizeBuilderRecipeDiff(params: SummarizeBuilderRecipeDiffParams): BuilderRecipeDiffSummary {
   const { previous, next, t, lang, metasets } = params
   const changed = collectChangedFields(previous, next)
   if (changed.size === 0) {
@@ -427,7 +427,7 @@ function normalizeDisplay(value: string, t: TranslateFn): string {
   return trimmed.length > 0 ? trimmed : t('historyValueEmpty')
 }
 
-export function buildRecipeLabel(index: number, recipe: BuilderRecipe, t: TranslateFn): string {
+function buildRecipeLabel(index: number, recipe: BuilderRecipe, t: TranslateFn): string {
   return formatRecipeLabelFromRecipe(index, recipe, t)
 }
 

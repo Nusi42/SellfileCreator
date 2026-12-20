@@ -13,7 +13,7 @@ type UseSfcDialogsParams = {
   onConfirmDeleteSafeguardMulti: (targets: number[] | null) => void
 }
 
-export type UseSfcDialogsResult = {
+type UseSfcDialogsResult = {
   confirmClearOpen: boolean
   setConfirmClearOpen: Dispatch<SetStateAction<boolean>>
   confirmDeleteIdx: number | null

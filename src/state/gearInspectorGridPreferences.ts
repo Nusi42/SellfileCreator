@@ -17,7 +17,7 @@ import {
 import { createLocalStorageStore } from './localStorageStore'
 
 export type GearInspectorGridColumnMode = 'large' | 'medium' | 'small'
-export type GearInspectorGridPreferenceVariant = 'gearInspector' | 'safeguards'
+type GearInspectorGridPreferenceVariant = 'gearInspector' | 'safeguards'
 
 // Gear Inspector grid DISPLAY preferences (columns, icon/line/match toggles, keep-sell
 // highlight, safeguard-rank mode). Always-persisted like theme — how the grid is DRAWN, not
@@ -138,10 +138,6 @@ const gearInspectorGridSafeguardRankModeStore = createLocalStorageStore<Safeguar
   parse: parseSafeguardRankMode,
   serialize: (value) => value,
 })
-
-// Reactive read for callers that only need the rank mode without the full preference hook.
-export const useSafeguardRankMode = (): SafeguardRankMode =>
-  gearInspectorGridSafeguardRankModeStore.useValue()
 
 // Standalone helpers for tutorial snapshot/restore — avoids passing the setter as a prop.
 export const snapshotSafeguardImprovementChance = (): boolean =>

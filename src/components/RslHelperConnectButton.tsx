@@ -33,7 +33,7 @@ import {
 // enough that the connection state reacts soon after the user stops typing.
 const RSL_HELPER_PORT_COMMIT_DEBOUNCE_MS = 800 as const
 
-export type RslHelperConnectButtonProps = {
+type RslHelperConnectButtonProps = {
   // Whether the user has toggled the connection on.
   connectEnabled: boolean
   // Whether the WebSocket is currently open and confirmed reachable.

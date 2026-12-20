@@ -237,7 +237,7 @@ export type OperationTermOption = {
 }
 
 /** Numeric widget bounds (max/step optional: minima targets are only floored at 0). */
-export type NumberValueRange = { min: number; max?: number; step?: number }
+type NumberValueRange = { min: number; max?: number; step?: number }
 
 /** Which shared app select renders the value. Single-value kinds pair with 'enum'
  *  choices; list kinds pair with 'list' (metasets: 'text' + runtime vocabulary). */
@@ -277,7 +277,7 @@ const boolOp = (field: string, labelKey: I18nKey): OperationTermOption => (
 
 // Closed vocabularies derived from the domain SSOTs (never re-spelled here).
 // Exported for the star pickers, which pair these values with STAR_VALUE_LABEL_KEYS.
-export const RANK_NUM_CHOICES = ['1', '2', '3', '4', '5', '6'] as const
+const RANK_NUM_CHOICES = ['1', '2', '3', '4', '5', '6'] as const
 // Rank values accepted by parseRankOverride ('any' only with '=').
 const RANK_VALUE_CHOICES = ['any', ...RANK_NUM_CHOICES] as const
 /** Level milestones the `lvl=` field accepts — mirrors the LevelMilestone union;
@@ -294,7 +294,7 @@ const FACTION_NAME_CHOICES = Object.values(factionNames).filter((name) => name &
 // fails to compile until its label is chosen.
 
 /** Star ranks '1'..'6' → the shared star-rank key SSOT (`star1`…`star6`). */
-export const STAR_VALUE_LABEL_KEYS: Readonly<Record<(typeof RANK_NUM_CHOICES)[number], I18nKey>> = {
+const STAR_VALUE_LABEL_KEYS: Readonly<Record<(typeof RANK_NUM_CHOICES)[number], I18nKey>> = {
   '1': starRankValueI18nKey(1), '2': starRankValueI18nKey(2), '3': starRankValueI18nKey(3),
   '4': starRankValueI18nKey(4), '5': starRankValueI18nKey(5), '6': starRankValueI18nKey(6),
 }
@@ -694,7 +694,7 @@ export function composeOperationText(field: string, value: string): string {
 /** Selector union across both grammars (the tag grammar is a structural subset). */
 export type AnyOverridesSelector = RecipeOverridesSelector | NoteTagSelector
 
-export type SelectorConnective = (typeof NOTE_OVERRIDES_LOGIC_KEYWORDS)[number]
+type SelectorConnective = (typeof NOTE_OVERRIDES_LOGIC_KEYWORDS)[number]
 export type FlatSelectorTerm = { negated: boolean; leaf: AnyOverridesSelector }
 /** Row sequence with one connective per GAP (`a and b or c`), mirroring the source
  *  token order. Mixed connectives are allowed; precedence (`and` before `or`) is the
@@ -772,7 +772,7 @@ export function flattenSelector(selector: AnyOverridesSelector): FlatSelector | 
 /** The bare selector heads (`all`, `tagged`, `untagged`, `grouped`, `ungrouped`) — the
  *  value-less condition kinds, derived from the tag-grammar SSOT so a new keyword flows
  *  into the view type, the row composer and the seed builder without a second spelling. */
-export type BareSelectorKind = Exclude<(typeof NOTE_OVERRIDES_TAG_SELECTOR_KEYWORDS)[number], 'tag'>
+type BareSelectorKind = Exclude<(typeof NOTE_OVERRIDES_TAG_SELECTOR_KEYWORDS)[number], 'tag'>
 
 export type SelectorTermView =
   | { kind: BareSelectorKind }

@@ -24,7 +24,7 @@ import type { GearDbDiffHistoryEntry, GearDbDiffToastPayload } from '../lib/gear
 import type { SubstatColorMap } from '../lib/renderColoredStatText'
 import { buildGearDbDiffSummaryLineNodes } from './GearDbDiffSummaryLine'
 
-export type GearDbHistoryMenuProps = {
+type GearDbHistoryMenuProps = {
   open: boolean
   anchorEl: HTMLElement | null
   entries: GearDbDiffHistoryEntry[]

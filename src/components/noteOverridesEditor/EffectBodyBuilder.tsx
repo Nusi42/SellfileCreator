@@ -123,7 +123,7 @@ const crossHeaderKey = (host: OverridesDomain): 'noteOverridesEditorEffectsCross
   host === 'recipe' ? 'noteOverridesEditorEffectsCrossSafeguard' : 'noteOverridesEditorEffectsCrossRecipe'
 )
 
-export interface EffectBodyBuilderProps {
+interface EffectBodyBuilderProps {
   hostDomain: OverridesDomain
   body: DraftOptionBody
   onChange: (next: DraftOptionBody) => void

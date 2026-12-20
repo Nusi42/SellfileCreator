@@ -46,23 +46,6 @@ export function getRuleRecipeIndex(rule: RuleWithRecipeMetadata | null | undefin
   return Math.floor(rawId) - 1
 }
 
-export function applyRecipeIndexMutable(rule: RuleWithRecipeMetadata, recipeIdx: number, recipeName?: string | null): void {
-  if (!rule || !Number.isFinite(recipeIdx) || recipeIdx < 0) {
-    if (rule) {
-      delete (rule as { RecipeID?: number }).RecipeID
-      delete (rule as { RecipeName?: string }).RecipeName
-    }
-    return
-  }
-  rule.RecipeID = recipeIdForIndex(recipeIdx)
-  const nextName = sanitizeName(recipeName ?? rule.RecipeName)
-  if (nextName) {
-    rule.RecipeName = nextName
-  } else if ('RecipeName' in rule) {
-    delete (rule as { RecipeName?: string }).RecipeName
-  }
-}
-
 export function cloneRuleWithRecipeIndex(rule: HsfRuleWithRecipe, recipeIdx: number, recipeName?: string | null): HsfRuleWithRecipe {
   if (!Number.isFinite(recipeIdx) || recipeIdx < 0) {
     const clone = { ...rule }

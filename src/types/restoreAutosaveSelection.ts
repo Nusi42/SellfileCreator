@@ -28,7 +28,7 @@ export const RESTORE_SELECTION_DEFAULT: RestoreSelection = {
  * gear sets are session data that live outside the SFC body, so they never affect
  * whether the restored document is preset-identical.
  */
-export const RESTORE_SFC_IDENTITY_KEYS: readonly RestoreOptionKey[] = [
+const RESTORE_SFC_IDENTITY_KEYS: readonly RestoreOptionKey[] = [
   'recipes',
   'metasets',
   'targets',

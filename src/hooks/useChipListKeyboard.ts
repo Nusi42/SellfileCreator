@@ -26,7 +26,7 @@
 import { useCallback, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react'
 
-export type UseChipListKeyboardOptions = {
+type UseChipListKeyboardOptions = {
   /** Number of currently-visible (unfiltered) items; Ctrl+A only fires when > 0. */
   visibleCount: number
   /** Number of currently-selected items; Delete/Backspace only fires when > 0. */
@@ -60,7 +60,7 @@ export type UseChipListKeyboardOptions = {
   containerRef?: { readonly current: HTMLElement | null }
 }
 
-export type UseChipListKeyboardResult = {
+type UseChipListKeyboardResult = {
   /** True while the keyboard focus ring should be rendered. */
   showFocusRing: boolean
   /** Attach to the container's onKeyDown prop. */

@@ -858,6 +858,8 @@ If `initRuleEngineWasm()` (or `warmupWasmRuleEngine()`) rejects, the cached prom
 - ESLint:
   - Plugins: `@typescript-eslint`, `react`, `import`, `react-hooks`, `react-you-might-not-need-an-effect`
   - Key rules: `@typescript-eslint/no-explicit-any: error`, `react/jsx-no-undef: error`, `react/react-in-jsx-scope: off`, `react/prop-types: off`, `react-you-might-not-need-an-effect/*: warn`
+  - `import/no-unused-modules` (app code and tests, `eslint-plugin-import-x`): every export of `src/` and `tests/` must be imported by another module, and every module must export something. A value used only in its own file stays unexported. Entry points (`src/main.tsx`, the workers, `*.test.ts`, the warmup and runner files), ambient `.d.ts` files and the generated `src/lib/generated/**` are listed in `ignoreExports`. The rule sees static imports only: a file that scripts load at runtime from the compiled output (`tmp/tsc/...`) belongs in `ignoreExports` as well.
+  - import-x reads only `import-x/*` settings (`import-x/resolver`, `import-x/extensions`), whatever name the plugin is registered under. Without `import-x/extensions` it lists JS files only, and `no-unused-modules` checks none of the TS sources.
   - Scripts: `npm run lint`, `npm run typecheck`
 - Held-back dependencies (re-check on every dependency refresh):
   - `typescript` stays on 6.x: `typescript-eslint` 8.x peers `typescript <6.1.0`, and TS 7 no longer ships the classic compiler API that the lint/checker tooling loads.
@@ -910,7 +912,7 @@ Coding patterns adopted during the refactor (required for PRs):
 - `src/main.tsx`: App bootstrap with `ThemeProvider` and `CssBaseline`.
   - Wraps `<App />` in `AppStateProvider`, seeding with `defaultSubstatTargets()` (Substat Target Values) and `defaultMetasets()`.
 - `src/lib/constants.ts`: Centralized app-wide constants (storage keys, layout widths, UI sizes).
-  - UI helpers include `UI_BG_TRANSITION` (shared background-color transition) and file accept strings `ACCEPT_HSF`/`ACCEPT_SFC` plus the dialog-specific filters `ACCEPT_SFC_FILE_DIALOG` and `ACCEPT_HSF_OR_DB_FILE_DIALOG`.
+  - File accept strings: the dialog-specific filters `ACCEPT_SFC_FILE_DIALOG` and `ACCEPT_HSF_OR_DB_FILE_DIALOG`.
 - `src/lib/merge.ts`: Pure function to compute merged rules for preview (`computeMergedRules`).
 - `src/lib/hsfTypes.ts`: Shared HSF schema helpers (`variantToMain`, `variantToSub`, rank/rarity coverage, etc.) used across the builder, filters, and evaluator.
 - `src/lib/iconMaps/gearsetIconMap.ts`: Manually maintained map of artifact set IDs to icon asset imports. Update when Plarium adds or renames sets; do not rely on build-time regeneration.

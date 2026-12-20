@@ -40,7 +40,7 @@ const rememberLastViewStore = createLocalStorageStore<boolean>({
 export const useRememberLastViewPreference = createLocalStorageStateHook(rememberLastViewStore)
 
 // Live predicate the store factory calls to decide persist-vs-ephemeral for rememberable-view stores.
-export const shouldPersistRememberableView = (): boolean => rememberLastViewStore.getSnapshot()
+const shouldPersistRememberableView = (): boolean => rememberLastViewStore.getSnapshot()
 
 // Wire the factory's indirection to this module (predicate + reset registry) exactly once at load.
 setRememberableViewPersistGetter(shouldPersistRememberableView)

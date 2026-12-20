@@ -7,7 +7,7 @@
 import { createLocalStorageStore } from './localStorageStore'
 
 /** Maximum number of recent colors retained. */
-export const RECENT_COLORS_MAX = 6
+const RECENT_COLORS_MAX = 6
 
 const RECENT_COLORS_KEY = 'sellfileCreator.recentColors.v1'
 
@@ -15,7 +15,7 @@ const RECENT_COLORS_KEY = 'sellfileCreator.recentColors.v1'
  * Shown on first use (before the user has committed any color) so the swatch
  * row is never empty out of the box. Matches the original static preset palette.
  */
-export const RECENT_COLORS_DEFAULT: readonly string[] = [
+const RECENT_COLORS_DEFAULT: readonly string[] = [
   '#90CAF9', '#4FC3F7', '#81C784', '#E57373', '#FFB74D', '#CE93D8',
 ]
 

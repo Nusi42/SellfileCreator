@@ -2,7 +2,7 @@ import { useCallback, type Dispatch, type SetStateAction } from 'react'
 
 // Centralize non-urgent state scheduling so every heavy UI write path
 // (dialogs/tabs/grid edits) shares one transition policy.
-export const runNonUrgentStateCommit = (commit: () => void): void => {
+const runNonUrgentStateCommit = (commit: () => void): void => {
   // User-facing controls (metaset/minima/builder toggles) must reflect clicks
   // immediately; deferring the commit behind transitions made selections feel stuck.
   // Keep the central hook but run synchronously until we split urgent vs heavy work.

@@ -4,7 +4,7 @@ import { registerRuntimeGearSetsPayload } from '../lib/gearSets/runtimeStore'
 
 type Translator = ReturnType<typeof useI18n>['t']
 
-export interface UseRuntimeGearSetLoaderParams {
+interface UseRuntimeGearSetLoaderParams {
   setToastOpen: (open: boolean) => void
   setToastMsg: (msg: string) => void
   t: Translator

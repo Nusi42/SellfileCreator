@@ -11,7 +11,7 @@ import { useMemo } from 'react'
 import type { SafeguardRule } from '../../lib/safeguards'
 import { splitArtifactSetSelections } from '../../lib/gearSets/selection'
 
-export interface SafeguardMultiEditSummary {
+interface SafeguardMultiEditSummary {
   // Number of selected rules; denominates all counts.
   total: number
   // How many selected rules have each slot id.

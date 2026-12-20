@@ -19,7 +19,7 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
  * The human-readable "per slot · per set" list of a group's active chips, or the per-safeguard
  * word when none is on. Shared by the badge tooltip and the builder strip caption.
  */
-export const describeSafeguardGroupScope = (settings: SafeguardGroupSettings, t: Translate): string => {
+const describeSafeguardGroupScope = (settings: SafeguardGroupSettings, t: Translate): string => {
   const active = KEEP_OVERRIDE_SCOPE_KEYS
     .filter((scope) => settings.countMode[scope])
     .map((scope) => t(KEEP_OVERRIDE_SCOPE_LABEL_KEYS[scope]))

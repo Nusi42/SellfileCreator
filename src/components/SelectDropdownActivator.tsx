@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
 import type { MouseEvent, TouchEvent } from 'react'
 import { SETS_SELECT_DROPDOWN_ICON_HITBOX_PX } from '../lib/constants'
 
-export interface SelectDropdownActivatorProps {
+interface SelectDropdownActivatorProps {
   getDisplayNode: () => HTMLElement | null
   widthPx?: number | undefined
 }

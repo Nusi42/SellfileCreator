@@ -18,7 +18,7 @@ import {
  * Human-readable aria label for an icon option, derived from its id.
  * 'icon.swords' → "swords", 'glyph.num3' → "number 3", 'none'/'empty' verbatim.
  */
-export const glyphOptionAriaLabel = (id: MetasetIconId): string => {
+const glyphOptionAriaLabel = (id: MetasetIconId): string => {
   if (id === 'none') return 'none'
   if (id === 'empty') return 'empty'
   // Number glyphs may be multi-digit (e.g. glyph.num42) — take everything after the prefix.
@@ -27,7 +27,7 @@ export const glyphOptionAriaLabel = (id: MetasetIconId): string => {
   return raw?.replace(/[-_]/g, ' ') || id
 }
 
-export type GlyphPickerProps = {
+type GlyphPickerProps = {
   // Current selection; absent/none renders the catalog's "no icon" sentinel.
   value: MetasetIconId
   // Fired with the chosen icon id; the event is swallowed so nested menus don't close.

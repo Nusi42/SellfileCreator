@@ -59,7 +59,7 @@ import {
 } from '../state/exportPreferences'
 import { getPersistEndpointGearForAccount, setPersistEndpointGearForAccount, getRestoreCustomGearForAccount, setRestoreCustomGearForAccount } from '../state/gearDbPreferences'
 
-export type AccountSwitcherProps = {
+type AccountSwitcherProps = {
   // Serializes the current document with the regular .sfc writer; staged as the merge carry
   // when the user shift-picks a target account (offered through the shift-import dialog there).
   getMergeSfcText: () => string

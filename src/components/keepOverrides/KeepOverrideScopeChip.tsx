@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { Box, Chip } from '@mui/material'
 import { useTheme, type SxProps, type Theme } from '@mui/material/styles'
 import type { SystemStyleObject } from '@mui/system'
@@ -114,22 +114,3 @@ export function KeepOverrideScopeChip({
   )
 }
 
-type KeepOverrideScopeFieldProps = {
-  chip?: ReactNode | null
-  children: ReactNode
-}
-
-export function KeepOverrideScopeField({ chip, children }: KeepOverrideScopeFieldProps) {
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-      {/* Main field content renders first for consistent alignment. */}
-      {children}
-      {/* Optional chip sits below with inline sizing to avoid stretching. */}
-      {chip ? (
-        <Box component="span" sx={{ display: 'inline-flex' }}>
-          {chip}
-        </Box>
-      ) : null}
-    </Box>
-  )
-}

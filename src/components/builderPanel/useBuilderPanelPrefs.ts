@@ -9,7 +9,7 @@
 import { useCallback, useEffect } from 'react'
 import { useAutoApplyBuilderPreference, useAutoResetAfterInsertPreference } from '../../state/builderPreferences'
 
-export type UseBuilderPanelPrefsResult = {
+type UseBuilderPanelPrefsResult = {
   /** True when auto-apply-on-selection is enabled. */
   autoApply: boolean
   /** True when auto-reset-after-insert is enabled. */

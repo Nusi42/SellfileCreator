@@ -5,15 +5,13 @@ import type { SxProps, Theme } from '@mui/material/styles'
 // Why: keep effect keyframes, pools, and style builders centralized so UI
 // components stay visually consistent without re-declaring large CSS blocks.
 export const HIGHLIGHT_EFFECT_DURATION_MS = 1200 as const
-export const HIGHLIGHT_EFFECT_VARIANTS = 27 as const
+const HIGHLIGHT_EFFECT_VARIANTS = 27 as const
 
 const subtlePool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 const textPool = [10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 26] as const
 const crazyPool = [17, 18, 19] as const
 
-export const CRAZY_EFFECT_INDICES = crazyPool
-
-export type HighlightEffectContext = {
+type HighlightEffectContext = {
   textSelector?: string
   labelSelector?: string
 }

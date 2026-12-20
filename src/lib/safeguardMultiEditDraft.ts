@@ -31,7 +31,6 @@ import {
   type SafeguardCombination,
   type SafeguardSubstatMatch,
   type SafeguardImprovementChanceLevelThresholds,
-  cloneSafeguardCombination,
   normalizeSafeguardSubstatDependents,
   normalizeSafeguardFactionSlotScope,
   parseMainStatRankWeightFactor,
@@ -53,7 +52,7 @@ import { isAccessorySlot, slotPatchIntroducesArtifact } from './gearInspectorDom
  * Read values with extractSafeguardEditableFields; write back with
  * applyEditableFieldKeyToRule.
  */
-export type SafeguardEditableFields = {
+type SafeguardEditableFields = {
   // Appearance sub-fields tracked independently so name and fgColor each have their own mixed state.
   appearanceName: string
   appearanceFgColor: string | undefined
@@ -139,7 +138,7 @@ export type SafeguardMultiEditFieldPatch<K extends SafeguardFieldKey> =
 
 // ── field state and draft state ───────────────────────────────────────────────
 
-export interface SafeguardMultiEditFieldState {
+interface SafeguardMultiEditFieldState {
   // Current value shown in the UI (first rule's value if mixed, or staged value if dirty).
   value: unknown
   // 'common' = all rules share the same value; 'mixed' = rules differ.
@@ -181,13 +180,13 @@ export interface SafeguardMultiEditFieldCommit<T, K extends SafeguardFieldKey = 
   patch?: SafeguardMultiEditFieldPatch<K> | null | undefined
 }
 
-export type SafeguardMultiEditUpdateFn = <K extends SafeguardFieldKey>(
+type SafeguardMultiEditUpdateFn = <K extends SafeguardFieldKey>(
   key: K,
   commit: SafeguardMultiEditFieldCommit<SafeguardEditableFields[K], K>,
 ) => void
 
-export type SafeguardMultiEditResetFn = (key: SafeguardFieldKey) => void
-export type SafeguardMultiEditResetAllFn = () => void
+type SafeguardMultiEditResetFn = (key: SafeguardFieldKey) => void
+type SafeguardMultiEditResetAllFn = () => void
 
 export interface SafeguardMultiEditDraftHandle {
   state: SafeguardMultiEditDraftState
@@ -204,7 +203,7 @@ export interface SafeguardMultiEditDraftHandle {
  * Produces the flat editable projection of a SafeguardRule. Combination
  * sub-fields are lifted so multi-edit tracking stays field-granular.
  */
-export function extractSafeguardEditableFields(rule: SafeguardRule): SafeguardEditableFields {
+function extractSafeguardEditableFields(rule: SafeguardRule): SafeguardEditableFields {
   const combo = rule.combination
   return {
     appearanceName: rule.appearance?.name ?? '',
@@ -243,7 +242,7 @@ export function extractSafeguardEditableFields(rule: SafeguardRule): SafeguardEd
  * Writes one flat field value back into a SafeguardRule, routing combination
  * sub-fields into rule.combination. Does not mutate the source rule.
  */
-export function applyEditableFieldKeyToRule(
+function applyEditableFieldKeyToRule(
   rule: SafeguardRule,
   key: SafeguardFieldKey,
   value: SafeguardEditableFields[SafeguardFieldKey],
@@ -907,22 +906,3 @@ function arraysStrEqual(a: readonly string[], b: readonly string[]): boolean {
 
 // ── rule cloning ──────────────────────────────────────────────────────────────
 
-/**
- * cloneSafeguardRuleForSelection
- *
- * Creates a deep-enough clone that selection identity checks never produce
- * false positives when the same rule ID appears with different field values.
- * Delegates to the canonical cloneSafeguardCombination for the combination blob.
- */
-export function cloneSafeguardRuleForSelection(source: SafeguardRule): SafeguardRule {
-  return {
-    ...source,
-    combination: cloneSafeguardCombination(source.combination),
-    countMode: { ...source.countMode },
-    ...(source.group ? { group: cloneSafeguardGroupSettings(source.group) } : {}),
-    substats: [...(source.substats ?? [])],
-    substatWeights: { ...(source.substatWeights ?? {}) },
-    // Detach tags so selection snapshots are isolated.
-    tags: [...(source.tags ?? [])],
-  }
-}

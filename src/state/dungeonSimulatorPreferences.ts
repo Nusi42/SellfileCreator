@@ -70,7 +70,7 @@ const buildDefaultBoostMap = (): Record<DungeonBoostableId, DungeonBoostSelectio
   return map
 }
 
-export type DungeonSimulatorPreferences = {
+type DungeonSimulatorPreferences = {
   // Stage selection per dungeon.
   stages: Record<DungeonId, DungeonStageSelection>
   // Current event spotlight set.
@@ -100,7 +100,7 @@ export const sanitizeStageSelection = (
 }
 
 // Normalize any stored spotlight selection to the supported union.
-export const sanitizeEventSpotlight = (raw: unknown): EventSpotlightSelection => (
+const sanitizeEventSpotlight = (raw: unknown): EventSpotlightSelection => (
   raw === 'pinpoint' ? 'pinpoint' : 'chronophage'
 )
 

@@ -220,7 +220,7 @@ const getMeasureContext = (): CanvasRenderingContext2D | null => {
  * Compares two strings of equal length made of characters with very different proportional
  * widths: in a monospace face they measure identically, in any proportional face they do not.
  */
-export const checkMonospaceAdvance = (): string | null => {
+const checkMonospaceAdvance = (): string | null => {
   const ctx = getMeasureContext()
   // Without a canvas there is nothing to check; the ratio fallback is used instead.
   if (!ctx) return null
@@ -237,7 +237,7 @@ export const checkMonospaceAdvance = (): string | null => {
  * Asserts the monospace premise in development on first use, so a font change is caught at the
  * seam that depends on it rather than showing up later as mysteriously clipped columns.
  */
-export const monospaceAdvancePx = (): number => {
+const monospaceAdvancePx = (): number => {
   if (cachedAdvancePx !== null) return cachedAdvancePx
   const ctx = getMeasureContext()
   if (!ctx) {

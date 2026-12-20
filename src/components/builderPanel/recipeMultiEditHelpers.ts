@@ -37,7 +37,7 @@ export const applyArrayPatchCount = (
 
 // String-keyed analogue of applyArrayPatchCount (e.g. metaset-name presence).
 // SSOT for resolving how many rules carry a string token after a staged patch.
-export const applyStringArrayPatchCount = (
+const applyStringArrayPatchCount = (
   baseCount: number,
   total: number,
   patch: MultiEditArrayPatch<string> | null | undefined,

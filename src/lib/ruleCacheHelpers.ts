@@ -47,6 +47,3 @@ export function countRulesForRecipeEntry(
   }
 }
 
-export function countRulesForRecipes(recipes: readonly BuilderRecipe[], substatTargets: SubstatTargetTable): number[] {
-  return recipes.map((recipe) => countRulesForRecipeEntry(recipe, substatTargets))
-}

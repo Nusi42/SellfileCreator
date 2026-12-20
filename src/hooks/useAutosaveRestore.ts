@@ -18,16 +18,7 @@ import type { SubstatTargetTable, BuilderRecipe } from '../lib/hsfBuilder'
 import type { Metaset } from '../lib/metasets'
 import type { LogicHubDialogTab, FinalSellRemainderConfig } from '../lib/logicHub'
 import { LOGIC_HUB_DIALOG_TAB_FINAL_SELL, LOGIC_HUB_DIALOG_TABS } from '../lib/logicHub'
-import type { RulesFilterState } from '../lib/rulesFilter'
 import { canonicalize } from '../lib/canonicalize'
-// These two type-only imports back the AutosaveFilterView/AutosaveFiltersState shapes,
-// which App.tsx still constructs for its live filter snapshot. Filter/sort view state is
-// no longer restored, but the shared shape stays exported here as its single definition.
-import {
-  type RulesFilterPreviewMode,
-  type CollapsedSections,
-} from '../state/rulesFilterPersistence'
-import type { GearInspectorRecipeFilterMode } from '../types/gearInspectorRecipeFilterMode'
 import type { SafeguardRule } from '../lib/safeguards'
 import {
   NOTE_RECIPE_OVERRIDES_ANSWERS_KEY,
@@ -38,7 +29,6 @@ import {
   NOTE_SAFEGUARD_OVERRIDES_ANSWERS_KEY,
   type NoteSafeguardOverridesAnswers,
 } from '../lib/noteSafeguardOverrides'
-import type { BuilderPanelCollapsedSections } from '../state/builderPreferences'
 import type { RestoreOptionKey } from '../types/restoreAutosaveSelection'
 
 export type RestoreDraft = {
@@ -80,29 +70,13 @@ export type RestoreDraft = {
   LogicHubDialogTab?: LogicHubDialogTab
 }
 
-export type AutosaveFilterView = {
-  open: boolean
-  state: RulesFilterState
-  collapsed: CollapsedSections
-}
-
-export type AutosaveFiltersState = {
-  activeMode: RulesFilterPreviewMode
-  views: Record<RulesFilterPreviewMode, AutosaveFilterView>
-  gearInspectorRecipeFilterMode?: GearInspectorRecipeFilterMode
-  // Builder section collapse state — one entry per builder panel.
-  // Absent means all sections are expanded (defaults).
-  builderRecipeCollapsed?: BuilderPanelCollapsedSections
-  builderSafeguardCollapsed?: BuilderPanelCollapsedSections
-}
-
 type InitialAutosaveState = {
   restoreDlgOpen: boolean
   restoreDraft: RestoreDraft | null
   enabled: boolean
 }
 
-export const metasetsSignature = (mets?: Metaset[] | null): string => {
+const metasetsSignature = (mets?: Metaset[] | null): string => {
   if (!mets || mets.length === 0) return '[]'
   const copy = mets.map((m) => ({
     name: m.name,
@@ -262,7 +236,7 @@ export const substatTargetsSignature = (targets?: SubstatTargetTable | null): st
   return JSON.stringify(canonicalize(targets))
 }
 
-export const finalSellSignature = (fsr?: FinalSellRemainderConfig | null): string => {
+const finalSellSignature = (fsr?: FinalSellRemainderConfig | null): string => {
   if (!fsr) return ''
   return JSON.stringify(canonicalize(fsr))
 }

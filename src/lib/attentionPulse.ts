@@ -7,9 +7,9 @@ import { TINT } from './colorTints'
 
 // Default number of pulse cycles. At PULSE_CYCLE_MS each, two cycles read as a deliberate ~1.1s
 // blink; callers that want a "few seconds" of attention pass more iterations.
-export const ATTENTION_PULSE_DEFAULT_ITERATIONS = 2
+const ATTENTION_PULSE_DEFAULT_ITERATIONS = 2
 // Duration of a single pulse cycle.
-export const ATTENTION_PULSE_CYCLE_MS = 550
+const ATTENTION_PULSE_CYCLE_MS = 550
 
 // The keyframes: grow an expanding halo while gently scaling up, then settle back. The halo starts
 // from the primary glow tint and fades to transparent (pulseFadeOut) so it dissolves cleanly.

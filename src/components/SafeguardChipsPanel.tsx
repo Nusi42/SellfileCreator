@@ -92,7 +92,7 @@ import { deriveSeparatorDividerDecoration } from '../lib/separators'
 import { SeparatorDividerRow } from './SeparatorDividerRow'
 
 
-export type SafeguardChipsPanelProps = {
+type SafeguardChipsPanelProps = {
   // The DISPLAY rules: stored rules with the dynamic-overrides instructions already applied.
   // Read-only, for rendering. Every mutation must go through `onRulesChange`'s UPDATER form so
   // it is applied to the STORED rules instead — see the note on `onRulesChange`.
@@ -1091,7 +1091,6 @@ export default function SafeguardChipsPanel({
     : t('chipsMenuPasteAtEnd')
 
   // Pre-compute the context menu actions so no IIFE appears inside JSX.
-  // Per-chip actions mirror the structure in buildChipContextMenuActions (RecipeContextMenu.tsx).
   const ruleContextMenuActions = (() => {
     if (!ruleMenu) return {}
     const idx = ruleMenu.ruleIdx
@@ -1116,10 +1115,9 @@ export default function SafeguardChipsPanel({
       .length
     return {
       ...(isChipMenu ? {
-        // NOTE: these mirror buildChipContextMenuActions (RecipeContextMenu.tsx) rather than
-        // calling it. Routing through that helper trips react-hooks/refs — several of these
-        // handlers transitively read a ref, and the rule forbids CALLING such a function during
-        // render even though the closures only run on click. The group entries below are
+        // NOTE: built inline rather than through a shared helper. Calling one would trip
+        // react-hooks/refs — several of these handlers transitively read a ref, and the rule
+        // forbids CALLING such a function during render even though the closures only run on click. The group entries below are
         // safeguard-only additions the recipe list never receives.
         duplicate: () => handleDuplicateRule(idx),
         moveTop: { handler: () => moveRule(idx, 0, 'top'), disabled: isFirst },

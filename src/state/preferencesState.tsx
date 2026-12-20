@@ -29,9 +29,9 @@ import {
   parseColorScope,
   serializeColorScope,
 } from '../lib/colorScope'
-import { createLocalStorageStateHook, createLocalStorageStore } from './localStorageStore'
+import { createLocalStorageStore } from './localStorageStore'
 
-export type DisplayPreferencesState = {
+type DisplayPreferencesState = {
   showSlotIcons: boolean
   showSetIcons: boolean
   showFactionIcons: boolean
@@ -47,7 +47,7 @@ export type DisplayPreferencesState = {
   psychedelic: boolean
 }
 
-export type DisplayPreferenceDispatchers = {
+type DisplayPreferenceDispatchers = {
   setShowSlotIcons: (next: boolean) => void
   setShowSetIcons: (next: boolean) => void
   setShowFactionIcons: (next: boolean) => void
@@ -139,15 +139,6 @@ const autoSideBySideMinZoomStore = createLocalStorageStore<number>({
   serialize: serializeNumberPref,
 })
 
-// Convenience hooks following the project's createLocalStorageStateHook pattern.
-export const useShowSlotIconsPreference = createLocalStorageStateHook(showSlotIconsStore)
-export const useShowSetIconsPreference = createLocalStorageStateHook(showSetIconsStore)
-export const useShowFactionIconsPreference = createLocalStorageStateHook(showFactionIconsStore)
-export const useStatColorScopePreference = createLocalStorageStateHook(statColorScopeStore)
-export const useRarityColorScopePreference = createLocalStorageStateHook(rarityColorScopeStore)
-export const useSlotColorScopePreference = createLocalStorageStateHook(slotColorScopeStore)
-export const useAutoSideBySideZoomEnabledPreference = createLocalStorageStateHook(autoSideBySideZoomEnabledStore)
-export const useAutoSideBySideMinZoomPreference = createLocalStorageStateHook(autoSideBySideMinZoomStore)
 
 const PreferencesStateContext = createContext<DisplayPreferencesState | null>(null)
 const PreferencesDispatchContext = createContext<DisplayPreferenceDispatchers | null>(null)
@@ -204,6 +195,3 @@ export function useDisplayPreferenceActions(): DisplayPreferenceDispatchers {
   return ctx
 }
 
-export function useDisplayPreferencesContext(): [DisplayPreferencesState, DisplayPreferenceDispatchers] {
-  return [useDisplayPreferences(), useDisplayPreferenceActions()]
-}

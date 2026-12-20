@@ -61,7 +61,7 @@ function useSyncedScroll(
 
 // Inline side-by-side before/after diff for the preview area. Left pane shows each
 // changed row's BASELINE verdict; right pane shows its CURRENT verdict; scroll is synced.
-export function GearDiffSplitView({ diffRows, renderGrid }: GearDiffSplitViewProps) {
+function GearDiffSplitView({ diffRows, renderGrid }: GearDiffSplitViewProps) {
   const { t } = useI18n()
   const leftPaneRef = useRef<HTMLDivElement | null>(null)
   const rightPaneRef = useRef<HTMLDivElement | null>(null)

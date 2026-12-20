@@ -59,10 +59,10 @@ const NOTE_DYNAMIC_OVERRIDES_DISABLED_KEY = 'NoteRecipeOverridesDisabled'
 
 // A target identifies a single entry in Metasets/Recipes/Safeguards.
 // String → match by name (must be unique). Number → 1-based array index.
-export type PresetPatchTarget = string | number
+type PresetPatchTarget = string | number
 
 // Metaset edit ops. Field semantics mirror the SFC's Metasets[].* shape.
-export type PresetPatchMetasetEdit = {
+type PresetPatchMetasetEdit = {
   target: PresetPatchTarget
   rename?: string
   show?: boolean
@@ -76,7 +76,7 @@ export type PresetPatchMetasetEdit = {
 // Recipe edit ops. `disable` is the ergonomic shorthand for the schema
 // field SellfileVisibility = "Disabled"; `visibility` lets the patch pick
 // any of the three states explicitly.
-export type PresetPatchRecipeEdit = {
+type PresetPatchRecipeEdit = {
   target: PresetPatchTarget
   rename?: string
   disable?: boolean
@@ -85,7 +85,7 @@ export type PresetPatchRecipeEdit = {
 
 // Safeguard edit ops. `disable` maps to activation="off"; `activation` is
 // the explicit form. `requiredCount` is included as a common tweak target.
-export type PresetPatchSafeguardEdit = {
+type PresetPatchSafeguardEdit = {
   target: PresetPatchTarget
   rename?: string
   disable?: boolean
@@ -97,13 +97,13 @@ export type PresetPatchSafeguardEdit = {
 // `pattern` is a regex source string; `flags` defaults to 'g'. The patcher
 // joins array-shaped Notes into a single string with '\n' before applying
 // regex replacements and splits the result back when the input was an array.
-export type PresetPatchNoteReplaceOp = {
+type PresetPatchNoteReplaceOp = {
   pattern: string
   flags?: string
   replacement: string
 }
 
-export type PresetPatchNoteOps = {
+type PresetPatchNoteOps = {
   replace?: PresetPatchNoteReplaceOp[]
   append?: string | string[]
   prepend?: string | string[]

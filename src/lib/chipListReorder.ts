@@ -21,7 +21,7 @@ export function sanitizeDragIndices(movingIndices: number[], listLength: number)
   )).sort((a, b) => a - b)
 }
 
-export type MoveReorderResult<T> = {
+type MoveReorderResult<T> = {
   /** Reordered list with moved items spliced in at the new position. */
   next: T[]
   /** Adjusted insertion index (in the remaining array, after removed items). */
@@ -73,7 +73,7 @@ export function moveReorderItems<T>(
   return { next, insertIdx, movingItems, direction }
 }
 
-export type CopyReorderResult<T> = {
+type CopyReorderResult<T> = {
   /** List with cloned items inserted at the target position. */
   next: T[]
   /** The newly-created clones (with identities different from originals). */

@@ -12,8 +12,6 @@
  */
 import { useCallback, useState } from 'react'
 import { SLOT_TINT_STORAGE_KEY } from './constants'
-import { isAccessorySlot } from './gearInspectorDomain'
-import type { ArtifactTypeId } from './types'
 import { parseCssColorToRgb } from './colorUtils'
 
 /** The two configurable tint hues. fg-only: slot SVGs are single-fill, so no bg/alpha. */
@@ -25,22 +23,14 @@ export type SlotTints = {
 }
 
 // Subtle-but-visible pale hues. Adaptation at render keeps them legible in light & dark schemes.
-export const DEFAULT_SLOT_TINT_ARTIFACT = '#E8DFA0' // pale yellow
-export const DEFAULT_SLOT_TINT_ACCESSORY = '#A8C8E8' // pale blue
+const DEFAULT_SLOT_TINT_ARTIFACT = '#E8DFA0' // pale yellow
+const DEFAULT_SLOT_TINT_ACCESSORY = '#A8C8E8' // pale blue
 
 /** The factory defaults as a ready-to-use object — also the Reset target. */
 export const DEFAULT_SLOT_TINTS: SlotTints = Object.freeze({
   artifact: DEFAULT_SLOT_TINT_ARTIFACT,
   accessory: DEFAULT_SLOT_TINT_ACCESSORY,
 })
-
-/**
- * Pick the raw (unadapted) tint hue for a slot. Reuses `isAccessorySlot` as the SSOT for the
- * artifact-vs-accessory split — never re-classify slots here.
- */
-export function rawSlotTintFor(slot: ArtifactTypeId, tints: SlotTints): string {
-  return isAccessorySlot(slot) ? tints.accessory : tints.artifact
-}
 
 /** Accept only a valid CSS-parseable colour; fall back to the supplied default otherwise. */
 function sanitizeTint(value: unknown, fallback: string): string {

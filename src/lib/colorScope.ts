@@ -44,11 +44,6 @@ export function scopeColorsText(scope: ColorScope): boolean {
   return scope === 'text' || scope === 'everything'
 }
 
-/** True when the group colours anything at all (used by the master toggle's "any on" check). */
-export function scopeColorsAnything(scope: ColorScope): boolean {
-  return scope !== 'off'
-}
-
 /** Parse a persisted/raw value into a ColorScope, falling back to the group's default. */
 export function parseColorScope(raw: string | null, fallback: ColorScope): ColorScope {
   return raw === 'off' || raw === 'controls' || raw === 'text' || raw === 'everything' ? raw : fallback

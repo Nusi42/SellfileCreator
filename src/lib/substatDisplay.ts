@@ -19,7 +19,7 @@ import {
 } from './types'
 import { defaultSubstatTargets } from './hsfBuilder'
 
-export type TranslateFn = (key: string) => string
+type TranslateFn = (key: string) => string
 
 type ThresholdKind = 'gte' | 'lte'
 

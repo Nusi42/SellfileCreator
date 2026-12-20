@@ -15,7 +15,7 @@ import type {
 } from '../lib/dungeonSimulator'
 
 // Run payload includes everything needed to build a fresh simulator session.
-export type DungeonSimulatorWorkerRunPayload = {
+type DungeonSimulatorWorkerRunPayload = {
   // Fully merged rules from the Logic Hub.
   rules: HsfRuleWithRecipe[]
   // Substat thresholds for roll simulation.
@@ -39,7 +39,7 @@ export type DungeonSimulatorWorkerRunPayload = {
 }
 
 // Progress messages ship a snapshot of results plus progress metadata.
-export type DungeonSimulatorWorkerProgressPayload = {
+type DungeonSimulatorWorkerProgressPayload = {
   // Results keyed by spotlight set.
   resultsBySpotlight: DungeonSimSpotlightResults
   // Progress keyed by spotlight set.
@@ -51,7 +51,7 @@ export type DungeonSimulatorWorkerProgressPayload = {
 // One config in a multi-config run: a stable id plus its stage/boost/dungeon selection.
 // Mirrors the per-config descriptor the note-sim hook owns (DungeonNoteConfig), minus the
 // UI-only focus-set fields the worker does not need.
-export type DungeonSimulatorWorkerConfig = {
+type DungeonSimulatorWorkerConfig = {
   // Stable key used to look results up in the per-config map.
   id: string
   // Per-dungeon stage selections for this config.
@@ -65,7 +65,7 @@ export type DungeonSimulatorWorkerConfig = {
 // Multi-config run payload: shared inputs once, then the list of configs. The worker builds
 // one session per config, round-robins `sliceRuns` runs through each, and emits a single
 // snapshot covering ALL configs per round so the whole table refines together.
-export type DungeonSimulatorWorkerMultiRunPayload = {
+type DungeonSimulatorWorkerMultiRunPayload = {
   // Fully merged rules (shared across all configs).
   rules: HsfRuleWithRecipe[]
   // Substat thresholds (shared across all configs).
@@ -84,7 +84,7 @@ export type DungeonSimulatorWorkerMultiRunPayload = {
 
 // Multi-config snapshot: results for every config, keyed by config id. Streamed each round
 // (progress) and once at the end (done) so the hook can overwrite all 18 columns in place.
-export type DungeonSimulatorWorkerMultiProgressPayload = {
+type DungeonSimulatorWorkerMultiProgressPayload = {
   // Per-config spotlight results, keyed by config id.
   resultsByConfig: Record<string, DungeonSimSpotlightResults>
 }

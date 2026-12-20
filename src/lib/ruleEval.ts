@@ -83,7 +83,7 @@ export type TestItem = {
 // field name, tsc errors at every consumer that reads the old name.
 export type EvalResult = EvalMatch | null
 
-export type EvalMatchesByRecipeOverrides = {
+type EvalMatchesByRecipeOverrides = {
   // Optional per-recipe export modes (disabled/separator suppression).
   recipeModes?: SellfileExportMode[]
   // Optional source exclusions (e.g., safeguard injection sources).
@@ -98,7 +98,7 @@ export type EvalMatchesByRecipeOverrides = {
 // interface so worker types and main-thread consumers share the SSOT shape.
 export type MatchingRecipeDecision = WasmMatchingRecipeDecision
 
-export type EvalMatchesByRecipeResult = {
+type EvalMatchesByRecipeResult = {
   firstMatch: EvalResult | null
   firstNonExcludedMatch: EvalResult | null
   matchingRecipeIndices: number[]

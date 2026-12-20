@@ -138,7 +138,7 @@ context/companion grouping) is neutralized for the diff — `gearDiffFilteredRow
 
 ## SSOT primitives
 
-- **Verdict predicate** — `isMatchSold` / `isMatchKept` in `src/lib/gearInspectorVerdict.ts`
+- **Verdict predicate** — `isMatchSold` in `src/lib/gearInspectorVerdict.ts`
   (sold iff `match?.keep === false`; `null` match counts as kept). Reused by the outcome
   summary and the diff.
 - **Tri-state verdict** — `resolveVerdictTriState(match)` in `gearInspectorVerdict.ts` →

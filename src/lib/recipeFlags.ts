@@ -68,7 +68,7 @@ export const isIgnoredBySafeguards = (
  * reach these fields must go through `writeRecipeFlag` below, or the recipe stops matching
  * the shape the SFC loader produces and its rule-cache fingerprint drifts.
  */
-export const RECIPE_FLAG_KEYS = ['ignoredBySafeguards', 'reworkGate'] as const
+const RECIPE_FLAG_KEYS = ['ignoredBySafeguards', 'reworkGate'] as const
 export type RecipeFlagKey = (typeof RECIPE_FLAG_KEYS)[number]
 
 /** True when `key` is one of the omit-when-default behaviour flags. */
@@ -149,7 +149,7 @@ const NOT_REWORKED_TOKENS = toTokenSet(LEGACY_TAGS_NOT_REWORKED)
  * sees one `tag=<value>` selector and needs to know which flag it folds onto. Both read the
  * same token sets, so a legacy spelling can never be recognized in a file but not in a note.
  */
-export type LegacyRecipeFlag =
+type LegacyRecipeFlag =
   | { kind: 'ignoredBySafeguards' }
   | { kind: 'reworkGate'; gate: ReworkGate }
 
@@ -170,7 +170,7 @@ export const legacyRecipeFlagForTagToken = (rawTag: string): LegacyRecipeFlag | 
 }
 
 /** Flags recovered from a legacy tag list, plus the tags that remain as plain labels. */
-export interface TranscodedRecipeTags {
+interface TranscodedRecipeTags {
   /** The tag list with every behaviour-carrying token removed. */
   tags: string[]
   /** Present only when a legacy tag asked for it, so callers can omit the field otherwise. */

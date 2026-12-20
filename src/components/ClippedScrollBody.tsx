@@ -200,4 +200,3 @@ function ScrollShadowBody({
   )
 }
 
-export default ClippedScrollBody

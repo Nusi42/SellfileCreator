@@ -49,7 +49,7 @@ function observeOffsetHeight(el: HTMLElement, report: (height: number) => void):
  * - Keeps the side-by-side breakpoint logic and resize observers in one place so App.tsx
  *   simply forwards refs and derived style values.
  */
-export type BuilderPreviewLayout = {
+type BuilderPreviewLayout = {
   leftPaperRef: React.MutableRefObject<HTMLDivElement | null>
   chipsContainerRef: React.MutableRefObject<HTMLDivElement | null>
   chipsMaxHeight: number
@@ -81,7 +81,7 @@ export type BuilderPreviewLayout = {
   scheduleMeasurement: () => void
 }
 
-export type UseBuilderPreviewLayoutOptions = {
+type UseBuilderPreviewLayoutOptions = {
   forceSideBySide?: boolean
 }
 

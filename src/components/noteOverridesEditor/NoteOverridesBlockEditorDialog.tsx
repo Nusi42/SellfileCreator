@@ -40,7 +40,7 @@ export type NoteOverridesBlockEditorRequest =
   | { mode: 'edit'; nonce: number; from: number; to: number; source: string }
   | { mode: 'create'; nonce: number; insertAt: number }
 
-export interface NoteOverridesBlockEditorDialogProps {
+interface NoteOverridesBlockEditorDialogProps {
   request: NoteOverridesBlockEditorRequest | null
   // Whole note draft (for cross-question id suggestions and insert framing).
   noteText: string

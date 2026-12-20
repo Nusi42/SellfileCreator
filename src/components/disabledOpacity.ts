@@ -1,7 +1,7 @@
 import type { Theme } from '@mui/material/styles'
 
 // MUI's documented fallback keeps dimming consistent when themes omit disabledOpacity.
-export const DEFAULT_DISABLED_OPACITY = 0.38
+const DEFAULT_DISABLED_OPACITY = 0.38
 
 // Read disabledOpacity from the theme when available so app dimming matches MUI defaults.
 export const resolveDisabledOpacity = (theme: Theme): number => {

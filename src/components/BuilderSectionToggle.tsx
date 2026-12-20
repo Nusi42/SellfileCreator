@@ -141,5 +141,4 @@ const BuilderSectionHeader: React.FC<BuilderSectionHeaderProps> = ({
   )
 }
 
-export { BuilderSectionHeader }
 export default BuilderSectionHeader

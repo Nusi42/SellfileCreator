@@ -9,14 +9,14 @@
 // index); safeguard rows expose a 1-based ordinal, so callers convert with `ordinal - 1`.
 
 // Which chip list a hover target addresses.
-export type ChipHoverKind = 'recipe' | 'safeguard'
+type ChipHoverKind = 'recipe' | 'safeguard'
 
 // A resolved hover target, or null when nothing is hovered.
 export type ChipHoverTarget = { kind: ChipHoverKind; id: number } | null
 
 // Current target + subscriber set (module-level singletons; the bridge is intentionally global).
 let currentTarget: ChipHoverTarget = null
-export type ChipHoverListener = (target: ChipHoverTarget) => void
+type ChipHoverListener = (target: ChipHoverTarget) => void
 const listeners = new Set<ChipHoverListener>()
 
 // Two targets are equal when both are null, or both share kind + id.

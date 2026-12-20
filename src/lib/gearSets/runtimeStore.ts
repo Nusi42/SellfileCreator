@@ -9,7 +9,7 @@ const STORAGE_KEY = RUNTIME_GEAR_SETS_KEY
 const FILE_VERSION = 1
 const FALLBACK_ICON_SIZE = 64
 
-export interface GearSetFileEntry {
+interface GearSetFileEntry {
   id: number
   name: string
   pieces: number | string
@@ -19,12 +19,12 @@ export interface GearSetFileEntry {
   icon?: string
 }
 
-export interface GearSetFilePayload {
+interface GearSetFilePayload {
   version: number
   sets: GearSetFileEntry[]
 }
 
-export interface NormalizedGearSetPayload {
+interface NormalizedGearSetPayload {
   version: number
   sets: GearSetFileEntry[]
   total: number
@@ -291,7 +291,7 @@ const validateEntry = (entry: unknown): GearSetFileEntry | null => {
   return normalizedEntry
 }
 
-export interface RegisterRuntimeGearSetsResult {
+interface RegisterRuntimeGearSetsResult {
   appliedIds: number[]
   total: number
   rejected: number

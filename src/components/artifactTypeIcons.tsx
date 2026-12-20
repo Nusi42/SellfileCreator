@@ -24,7 +24,7 @@ function sizeFor(fontSize: FontSizeProp): { w: string | number; h: string | numb
   return { w: 24, h: 24 }
 }
 
-export type ArtifactTypeIconDef = {
+type ArtifactTypeIconDef = {
   id: ArtifactTypeId
   name: string
   Icon: LocalIcon
@@ -92,11 +92,6 @@ export const artifactTypeIconList: readonly ArtifactTypeIconDef[] = PREFERRED_AR
 export function artifactTypeIconFor(id: ArtifactTypeId): LocalIcon | null {
   const icon = SLOT_ICON_COMPONENT_BY_TYPE[Number(id) as ArtifactType]
   return icon ?? null
-}
-
-/** Convenience: label from id (delegates to catalog). */
-export function artifactTypeLabel(id: ArtifactTypeId): string {
-  return artifactTypeName(id)
 }
 
 /** Raw SVG asset for a slot — viewBox and path string — for custom rendering contexts. */

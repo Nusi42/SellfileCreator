@@ -19,13 +19,13 @@ import { resetClientCapabilities } from '../lib/clientCapabilities'
 import { buildAccountRpcParams } from '../lib/accounts'
 import { capturePacket, captureOutboundRequest } from '../lib/packetCapture'
 
-export type UseExternalCommandsOptions = {
+type UseExternalCommandsOptions = {
   pushEndpoint: string | undefined
   onCommand: (command: ExternalCommand) => void
   onReachabilityChange: (reachable: boolean) => void
 }
 
-export type UseExternalCommandsApi = {
+type UseExternalCommandsApi = {
   sendRequest: (method: ExternalWsRequestMethod, payload: unknown) => Promise<ExternalWsResponse>
   // Fire-and-forget re-request: asks RSL Helper to push all current datasets again.
   requestSfcSync: () => void
@@ -405,4 +405,3 @@ export function useExternalCommands({
   return { sendRequest, requestSfcSync }
 }
 
-export default useExternalCommands

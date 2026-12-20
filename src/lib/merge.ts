@@ -13,7 +13,6 @@ import {
 } from './constants'
 import { buildHsfRules, RuleLimitReachedError, resolveAutoRarityCode } from './hsfBuilder'
 import {
-  buildFinalSellRulesWithLoadedWasm,
   cacheGeneratedRulesWithLoadedWasm,
   computeMergedRulesCachedWithLoadedWasm,
   mergeCachedRulesAndConfigureWithLoadedWasm,
@@ -51,7 +50,6 @@ export {
   RULE_SOURCE_HSF,
   RULE_SOURCE_SFC,
   RULE_SOURCE_SAFEGUARDS,
-  isKeepOverrideRuleSource,
   type RuleSource,
 } from './ruleSources'
 
@@ -175,16 +173,6 @@ export function buildRulesForRecipe(params: {
     }
     throw error
   }
-}
-
-export function buildFinalSellRules(finalSellRemainder: FinalSellRemainderConfig | null | undefined): HsfRuleWithRecipe[] {
-  // Delegate final-sell level/type/set expansion to wasm for SSOT ordering.
-  return buildFinalSellRulesWithLoadedWasm({
-    finalSellRemainder,
-    // ACCESSORY_NO_SET_ID (-99) is a UI sentinel, not a real game set;
-    // exclude it so the WASM engine never generates a sell rule for set -99.
-    allKnownSetIds: getAllKnownArtifactSetIds().map((id) => Number(id)).filter((id) => id !== ACCESSORY_NO_SET_ID),
-  })
 }
 
 export const buildSafeguardRules = (

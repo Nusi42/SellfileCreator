@@ -20,8 +20,8 @@ import { EMPTY_THEME_CUSTOMIZATION } from './constants'
 
 // Font stacks matching the skin: Segoe UI for UI chrome, Cascadia Code for code/markdown.
 // Kept as named constants so the popout could surface them as suggested values later.
-export const RSLH_UI_FONT = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif'
-export const RSLH_CODE_FONT = '"Cascadia Code", "Consolas", ui-monospace, monospace'
+const RSLH_UI_FONT = '"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif'
+const RSLH_CODE_FONT = '"Cascadia Code", "Consolas", ui-monospace, monospace'
 
 // The RSLH value-set. Fields the skin defined carry concrete values; the few it left alone stay
 // null to inherit the dark-base default. User edits layer on top via mergeCustomization (user

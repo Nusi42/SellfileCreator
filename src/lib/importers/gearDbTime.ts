@@ -19,7 +19,7 @@ const padNumber = (value: number, size: number): string => (
   `${Math.abs(value)}`.padStart(size, '0')
 )
 
-export const formatDateAsLocalTimestamp = (date: Date): string | null => {
+const formatDateAsLocalTimestamp = (date: Date): string | null => {
   // Guard against invalid Date payloads so bogus inputs never leak downstream.
   if (Number.isNaN(date.getTime())) return null
   const year = date.getFullYear()

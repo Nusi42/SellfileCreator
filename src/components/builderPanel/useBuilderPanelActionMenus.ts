@@ -12,7 +12,7 @@ import { useContextMenuButtonHint } from '../../hooks/useContextMenuButtonHint'
 import { CONTEXT_HINT_IDS } from '../../hooks/contextMenuHintIds'
 import { useI18n } from '../../lib/i18n'
 
-export interface ContextMenuHintState {
+interface ContextMenuHintState {
   overlay: ReactElement | null
   triggerProps: {
     onMouseEnter: (event: React.MouseEvent<HTMLElement>) => void
@@ -28,19 +28,19 @@ export interface ContextMenuHintState {
   setPosition?: (pos: { x: number; y: number } | null) => void
 }
 
-export interface ContextMenuState {
+interface ContextMenuState {
   anchor: HTMLElement | null
   paperRef: React.MutableRefObject<HTMLDivElement | null>
   close: () => void
   onContextMenu: (event: React.MouseEvent<HTMLElement>) => void
 }
 
-export interface BuilderPanelMenuControls {
+interface BuilderPanelMenuControls {
   menu: ContextMenuState
   hint: ContextMenuHintState
 }
 
-export interface BuilderPanelActionMenus {
+interface BuilderPanelActionMenus {
   insert: BuilderPanelMenuControls
   apply: BuilderPanelMenuControls
   reset: BuilderPanelMenuControls

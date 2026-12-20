@@ -14,7 +14,7 @@
 
 // ─── Primitive color types ───────────────────────────────────────────────────
 // RGB channels are 0–255; alpha is 0–1. LCH: L* 0–100, C* ≥ 0, H° 0–360.
-export type Rgb = { r: number; g: number; b: number }
+type Rgb = { r: number; g: number; b: number }
 type Rgba = Rgb & { a: number }
 
 /**

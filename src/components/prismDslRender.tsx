@@ -17,7 +17,7 @@ import '../lib/prismDynamicOverrides'
 import { RECIPE_OVERRIDES_TOKEN_COLORS, noteTokVar } from '../lib/noteColorVars'
 
 /** Recursively convert one refractor (HAST) node to React elements. */
-export function renderPrismNode(node: RootContent, key: number): ReactNode {
+function renderPrismNode(node: RootContent, key: number): ReactNode {
   if (node.type === 'text') return node.value
   if (node.type === 'element') {
     const classes = (node.properties?.className as string[]) ?? []

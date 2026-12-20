@@ -126,7 +126,7 @@ const GLYPH_FALLBACKS: Record<string, string> = {
   boot: '➶',
 }
 
-export type MetasetIconOption = {
+type MetasetIconOption = {
   id: `icon.${string}` | `glyph.${string}` | 'none' | 'empty'
   glyph: string
   variant: IconVariant

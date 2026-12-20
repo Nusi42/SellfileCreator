@@ -67,7 +67,7 @@ export const KEEP_OVERRIDE_COUNT_MODE_PER_RULE: SafeguardRuleCountMode = Object.
   perMainStat: false,
 })
 
-export type KeepOverrideScopeActive = {
+type KeepOverrideScopeActive = {
   perSlot: boolean
   perSet: boolean
   perFaction: boolean

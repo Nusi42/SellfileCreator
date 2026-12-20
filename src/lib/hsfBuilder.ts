@@ -16,7 +16,6 @@ import type {
 } from './hsfBuilder/types'
 export type {
   BuilderRecipe,
-  LegacyVisibilityFields,
   ReworkGate,
   SellfileExportMode,
   Star,
@@ -25,7 +24,6 @@ export type {
   SubstatTargetTable,
 } from './hsfBuilder/types'
 export {
-  clampTargetOverrideValue,
   engineAppliedTargetValue,
   minGearLineValueForVariant,
   normalizeLooseRollTargetEntry,
@@ -33,7 +31,6 @@ export {
   quantizeTargetValueForVariant,
   resolveRollTargetValue,
   targetEntriesEqual,
-  targetValueResolutionForVariant,
   targetValueStepForVariant,
 } from './hsfBuilder/targets'
 import {
@@ -42,7 +39,6 @@ import {
   RarityCode,
   RankCode,
   LevelMilestone,
-  LEVEL_MILESTONES,
   PREFERRED_STAT_ORDER,
 } from './types'
 import {
@@ -114,7 +110,7 @@ export function normalizeExportModeFields<T extends Record<string, unknown>>(sou
   return { ...rest, exportMode } as Omit<T, 'sellfileMode' | 'enabled' | 'visibility'> & { exportMode: SellfileExportMode }
 }
 
-export type BuildHsfRulesOptions = {
+type BuildHsfRulesOptions = {
   /** Maximum number of rules to emit before aborting generation. */
   limit?: number
   /** Optional 1-based builder recipe reference for downstream HSF consumers. */
@@ -131,9 +127,6 @@ export class RuleLimitReachedError extends Error {
     Object.setPrototypeOf(this, new.target.prototype)
   }
 }
-
-// Levels: 0/4/8/12/16 are milestone checks.
-export const LEVELS = LEVEL_MILESTONES
 
 // Auto-rarity lookup tables are generated from shared/domain-constants.json.
 // Clamp unknown values into the supported 0..16 rarity-code domain.
@@ -284,12 +277,6 @@ const FACTORY_MINIMA_BY_STAR: Record<number, Record<number, number>> = Object.fr
   ])
 )
 
-// Re-export individual star tiers so existing callers (exported API) remain stable.
-// Non-null assertion: keys 1..6 are guaranteed present by the generator.
-export const BASE_MIN_4: Record<number, number> = FACTORY_MINIMA_BY_STAR[4]!
-export const BASE_MIN_3: Record<number, number> = FACTORY_MINIMA_BY_STAR[3]!
-export const BASE_MIN_2: Record<number, number> = FACTORY_MINIMA_BY_STAR[2]!
-export const BASE_MIN_1: Record<number, number> = FACTORY_MINIMA_BY_STAR[1]!
 
 /** Default Substat Target table initialized from generated factory minima. */
 export function defaultSubstatTargets(): SubstatTargetTable {

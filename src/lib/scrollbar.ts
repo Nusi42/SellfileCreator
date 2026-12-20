@@ -10,9 +10,9 @@ const formatPadding = (value: number | string): string => (typeof value === 'num
 
 // Match Firefox's native scrollbar width (≈16px) so hover states never overlay
 // content. Keep overridable for future tweaks.
-export const FIREFOX_SCROLLBAR_GUTTER_PX = 16
+const FIREFOX_SCROLLBAR_GUTTER_PX = 16
 
-export interface ScrollbarGutterOptions {
+interface ScrollbarGutterOptions {
   reserveStart?: boolean
   basePaddingInlineStart?: number | string
   basePaddingInlineEnd?: number | string

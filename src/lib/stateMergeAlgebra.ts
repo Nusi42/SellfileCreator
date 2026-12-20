@@ -34,7 +34,7 @@ const stableStringify = (value: unknown): string => {
   const keys = Object.keys(rec).sort()
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(rec[k])}`).join(',')}}`
 }
-export const stableEqual = (a: unknown, b: unknown): boolean => stableStringify(a) === stableStringify(b)
+const stableEqual = (a: unknown, b: unknown): boolean => stableStringify(a) === stableStringify(b)
 
 // --- array set helpers (keyed identity) -----------------------------------
 

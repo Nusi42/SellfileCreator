@@ -23,7 +23,7 @@ const FACTION_ICON_STEMS: Record<Faction, string> = {
 };
 
 // Pack crest when available, else a lettered placeholder named after the faction.
-export const FACTION_ICON_MAP: Partial<Record<Faction, string>> = Object.fromEntries(
+const FACTION_ICON_MAP: Partial<Record<Faction, string>> = Object.fromEntries(
   (Object.entries(FACTION_ICON_STEMS) as Array<[string, string]>).map(([code, stem]) => [
     code,
     PACK_FACTION_ICONS[stem] ?? placeholderIconUrl(factionCodeToName(Number(code) as FactionId)),

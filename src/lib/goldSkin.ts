@@ -30,7 +30,7 @@ export const isGoldMoldingEnabled = (custom: Pick<ThemeCustomization, 'borderSty
 export const GOLD_ORNAMENT_DISPLAY_VAR = '--app-gold-ornament-display'
 // The two ends of the switch live together: the default the SVG falls back to, and the value
 // the 'neutral' style writes to hide it (emitted by buildCustomValueVars).
-export const GOLD_ORNAMENT_DISPLAY_ON = 'block'
+const GOLD_ORNAMENT_DISPLAY_ON = 'block'
 export const GOLD_ORNAMENT_DISPLAY_OFF = 'none'
 export const GOLD_ORNAMENT_DISPLAY_CSS = `var(${GOLD_ORNAMENT_DISPLAY_VAR}, ${GOLD_ORNAMENT_DISPLAY_ON})`
 

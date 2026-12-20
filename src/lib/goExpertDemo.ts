@@ -11,7 +11,7 @@ import { TINT } from './colorTints'
 
 // Total slide duration (out-and-back). Long enough to read as deliberate, short enough not to feel
 // like the UI is frozen while it plays.
-export const GO_EXPERT_DEMO_DURATION_MS = 1400
+const GO_EXPERT_DEMO_DURATION_MS = 1400
 
 // The panel dwells briefly at the far edge before returning, so the "it moved all the way over"
 // reads clearly rather than looking like a single bounce. Expressed as a fraction of the timeline.

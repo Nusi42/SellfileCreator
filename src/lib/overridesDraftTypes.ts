@@ -69,12 +69,12 @@ export type DraftStructuredBody = {
  * cannot be re-serialized with byte-level fidelity (the round-trip gate failed) or
  * when the user opts into raw editing. Validated via validateRawBody before apply.
  */
-export type DraftRawBody = { kind: 'raw'; text: string }
+type DraftRawBody = { kind: 'raw'; text: string }
 
 export type DraftOptionBody = DraftStructuredBody | DraftRawBody
 
 /** One `marks=` entry, with the label/subtext split per locale for editing. */
-export type DraftSliderMark = {
+type DraftSliderMark = {
   value: number
   label: DraftLocalizedText
   subtext: DraftLocalizedText | null
@@ -122,7 +122,7 @@ export type DraftOption = {
 }
 
 /** Question-level `fallback { … }` blocks (applied when no group has selections). */
-export type DraftQuestionFallback = {
+type DraftQuestionFallback = {
   blocks: DraftSelectorBlock[]
   crossBlocks: DraftSelectorBlock[]
 }

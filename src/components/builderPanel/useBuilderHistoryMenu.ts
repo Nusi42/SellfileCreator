@@ -17,7 +17,7 @@ import type { I18nContextValue } from '../../lib/i18n'
 
 type TranslateFn = I18nContextValue['t']
 
-export interface BuilderHistoryMenuOptions {
+interface BuilderHistoryMenuOptions {
   undoPreview: HistoryPreview
   redoPreview: HistoryPreview
   t: TranslateFn
@@ -26,7 +26,7 @@ export interface BuilderHistoryMenuOptions {
   onJumpToHistoryIndex: (index: number) => void
 }
 
-export interface BuilderHistoryMenuResult {
+interface BuilderHistoryMenuResult {
   undoTooltipText: string
   redoTooltipText: string
   historyMenuOpen: boolean

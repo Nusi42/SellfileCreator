@@ -35,13 +35,13 @@ import type { AutoFlexRarityBoundsIn } from './generated/rust-types/AutoFlexRari
 // ─── Wire shapes (aliases of the generated Rust types) ───────────────────────
 
 // SafeguardWasmExpectedBucketDomainIn (so/acs/ams/amb/afi) — generated type used directly.
-export type SafeguardExpectedGroupDomainWire = SafeguardWasmExpectedBucketDomainIn
+type SafeguardExpectedGroupDomainWire = SafeguardWasmExpectedBucketDomainIn
 
 // Rust declares every field as Option<T> with #[serde(default)], so the PROJECTION side may
 // omit keys entirely (serde fills the defaults) — hence Partial, applied to the nested
 // bounds records too (srb re-declared because Partial is shallow). WASM OUTPUT always
 // carries all fields, so expansion reads the full generated type.
-export type AutoFlexRarityRecipeInWire = Partial<Omit<AutoFlexRarityRecipeIn, 'srb'>> & {
+type AutoFlexRarityRecipeInWire = Partial<Omit<AutoFlexRarityRecipeIn, 'srb'>> & {
   srb?: Record<string, Partial<AutoFlexRarityBoundsIn>>
 }
 type AutoFlexRarityBoundsInWire = Partial<AutoFlexRarityBoundsIn>

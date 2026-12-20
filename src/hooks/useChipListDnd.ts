@@ -4,9 +4,9 @@ const AUTO_SCROLL_EDGE_PX = 80
 const AUTO_SCROLL_MAX_SPEED_PX = 28
 const DRAG_ACTIVATION_DISTANCE_PX = 4
 
-export type DropGuide = { top: number; left: number; width: number; height: number } | null
+type DropGuide = { top: number; left: number; width: number; height: number } | null
 
-export type DragState = {
+type DragState = {
   indices: number[]
   activeIndex: number
   dropIndex: number | null
@@ -34,7 +34,7 @@ type PointerDragSession = {
   copyIntent: boolean
 }
 
-export type UseChipListDndOptions = {
+type UseChipListDndOptions = {
   containerRef: React.MutableRefObject<HTMLElement | null>
   itemIndexAttr: string
   onReorder: (movingIndices: number[], toIndex: number, options?: { mode?: 'move' | 'copy'; depth?: number }) => void
@@ -57,7 +57,7 @@ export type UseChipListDndOptions = {
   depthIndentPx?: number
 }
 
-export type UseChipListDndResult = {
+type UseChipListDndResult = {
   dragState: DragState | null
   dropGuide: DropGuide
   handleItemPointerDown: (event: React.PointerEvent<HTMLElement>, idx: number) => void

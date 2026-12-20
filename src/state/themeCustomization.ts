@@ -52,7 +52,7 @@ const parseThemeCustomization = (raw: string | null): ThemeCustomization => {
   return FALLBACK
 }
 
-export const themeCustomStore = createLocalStorageStore<ThemeCustomization>({
+const themeCustomStore = createLocalStorageStore<ThemeCustomization>({
   key: THEME_CUSTOM_KEY,
   fallback: FALLBACK,
   parse: parseThemeCustomization,

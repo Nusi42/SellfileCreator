@@ -10,7 +10,7 @@ export type VerdictMap = ReadonlyMap<number, GearInspectorPreviewMatch | null>
 // One artifact whose verdict changed between baseline and current state. "Changed" spans the
 // full tri-state space (sell ↔ keep ↔ safeguard) — including same-keep reason changes, e.g.
 // a piece a rule was keeping that is now only held by a safeguard.
-export type VerdictFlip = {
+type VerdictFlip = {
   itemId: number
   beforeMatch: GearInspectorPreviewMatch | null
   afterMatch: GearInspectorPreviewMatch | null
@@ -25,7 +25,7 @@ export type VerdictDiff = VerdictFlip[]
 // NOT resolveCanonicalTestItemId) so a captured baseline and the current map use the
 // exact same keys — otherwise the diff would mismatch identities. Returns null when
 // the row carries no finite item id.
-export function resolveRowVerdictItemId(row: GearInspectorPreviewRow): number | null {
+function resolveRowVerdictItemId(row: GearInspectorPreviewRow): number | null {
   const itemId = Number((row.artifact.gearInspectorItem as GearInspectorItem | undefined)?.itemId ?? NaN)
   return Number.isFinite(itemId) ? itemId : null
 }

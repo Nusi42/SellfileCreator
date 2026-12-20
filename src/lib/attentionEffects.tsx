@@ -4,7 +4,6 @@ import type { SxProps, Theme } from '@mui/material/styles'
 import { Box, Typography } from '@mui/material'
 import {
   buildHighlightEffectSx,
-  CRAZY_EFFECT_INDICES,
   HIGHLIGHT_EFFECT_DURATION_MS,
   pickHighlightEffect,
   highlightTextKeyframes,
@@ -78,15 +77,6 @@ export function useAttentionEffectStyles(enabled: boolean): SxProps<Theme> | und
     }
   }, [enabled])
   return useMemo(() => sxFor(idx) as SxProps<Theme> | undefined, [idx])
-}
-
-// Single-shot: returns a random "crazy" effect (indices 17..19) style.
-// Why: Some CTAs want an occasional stronger nudge without enabling the
-// full rotating attention sequence.
-export function randomCrazyEffectSx(): SxProps<Theme> | undefined {
-  const pool = CRAZY_EFFECT_INDICES
-  const idx = pool[Math.floor(Math.random() * pool.length)]!
-  return buildHighlightEffectSx(idx, EFFECT_CONTEXT)
 }
 
 // Legendary "42" overlay (easter egg)

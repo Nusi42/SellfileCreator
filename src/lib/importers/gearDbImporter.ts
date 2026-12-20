@@ -129,12 +129,12 @@ async function loadSqlJs(): Promise<SqlJsInstance> {
 
 const CHUNK_YIELD_COUNT = 250
 
-export type GearDbImportResult = {
+type GearDbImportResult = {
   artifacts: NormalizedGearArtifact[]
   inboxArtifacts: NormalizedGearArtifact[]
 }
 
-export type GearDbImportOptions = {
+type GearDbImportOptions = {
   onProgress?: (processed: number, total: number, table: 'artifacts' | 'inbox') => void
 }
 

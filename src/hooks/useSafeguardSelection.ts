@@ -28,7 +28,6 @@ import {
   areSafeguardFieldValuesEqual,
   applyMultiEditFieldsToSafeguardRule,
   getDirtySafeguardFieldKeys,
-  cloneSafeguardRuleForSelection,
   SAFEGUARD_FIELD_KEYS,
   type SafeguardMultiEditDraftState,
   type SafeguardMultiEditDraftHandle,
@@ -41,7 +40,7 @@ import { useItemListManager } from './useItemListManager'
 
 // ── parameter and return types ────────────────────────────────────────────────
 
-export type UseSafeguardSelectionParams = {
+type UseSafeguardSelectionParams = {
   safeguardRules: SafeguardRule[]
   /** Functional setState for the live rule list (via App.tsx transition wrapper). */
   applySafeguardRulesChange: (value: React.SetStateAction<SafeguardRule[]>) => void
@@ -71,7 +70,7 @@ export type UseSafeguardSelectionParams = {
   requestDeleteMulti?: (indices: number[]) => void
 }
 
-export type UseSafeguardSelectionResult = {
+type UseSafeguardSelectionResult = {
   selectedRuleIndices: number[]
   setSelectedRuleIndices: (next: number[], options?: { suppressWillChange?: boolean }) => void
   multiselectActive: boolean
@@ -384,5 +383,3 @@ export function useSafeguardSelection({
 }
 
 // Re-export so callers only need one import.
-export type { SafeguardMultiEditDraftHandle, SafeguardMultiEditDraftState, SafeguardFieldKey }
-export { cloneSafeguardRuleForSelection }

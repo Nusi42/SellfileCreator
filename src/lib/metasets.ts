@@ -364,7 +364,7 @@ export function normalizeMetasetIcons(metasets: Metaset[]): Metaset[] {
 /** HTML comment keyword that renders the note's live metaset table (<!-- metasets -->). */
 export const NOTE_METASETS_MARKER_KEYWORD = 'metasets'
 
-export type MetasetGlyphInfo = {
+type MetasetGlyphInfo = {
   iconId: MetasetIconId | null
   glyph: string | null
 }

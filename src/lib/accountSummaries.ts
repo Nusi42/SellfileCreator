@@ -28,7 +28,7 @@ import type { GearInspectorAutosavePayload } from './gearInspectorSession'
 import type { GearInspectorOutcomeSummary } from '../types/gearInspectorPreview'
 
 // Snapshot of the live session's pipeline results, persisted per account (see header).
-export type AccountStatsSnapshot = {
+type AccountStatsSnapshot = {
   // Generated (merged) sellfile rule count — recipes unroll into many rules at build time.
   rules: number
   // Full-DB gear outcome summary (total / sold / kept / kept-by-safeguards).
@@ -63,7 +63,7 @@ const readAccountStatsSnapshot = (accountId: string): AccountStatsSnapshot | nul
   }
 }
 
-export type AccountListSummary = {
+type AccountListSummary = {
   // Most recent autosave timestamp (SFC document first, gear autosave as fallback).
   savedAt: string | null
   // Recipe count from the SFC document; null when no document is saved.

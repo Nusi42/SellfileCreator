@@ -18,7 +18,7 @@ import { useI18n } from '../lib/i18n'
 import MarkdownTooltip from './MarkdownTooltip'
 import { TINT } from '../lib/colorTints'
 
-export type SetsOrder = 'game' | 'az' | 'icons'
+type SetsOrder = 'game' | 'az' | 'icons'
 
 export default function SetsOrderControls({
   setsSearch,

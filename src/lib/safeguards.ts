@@ -59,7 +59,6 @@ import {
   computeImprovementChanceWithLoadedWasm,
   evaluateAndCollectSafeguardProtectionWithLoadedWasm,
   storeArtifactRowsWithLoadedWasm,
-  getSafeguardGroupKeyWithLoadedWasm,
   getSafeguardItemKeyWithLoadedWasm,
   getSafeguardCountKeyWithLoadedWasm,
   hashSafeguardCombinationWithLoadedWasm,
@@ -72,7 +71,6 @@ import {
   toWasmTestItem,
 } from './wasm/wasmRuleEngine'
 import type { WasmEvaluateAndCollectSnapshot, SafeguardWasmArtifactIn } from './wasm/wasmRuleEngine'
-export { ensureWasmRuleEngineReady } from './wasm/wasmRuleEngine'
 import {
   SAFEGUARD_ACTIVATION_ANTICIPATE_GAPS,
   SAFEGUARD_ACTIVATION_ANTICIPATE_IMPROVEMENTS,
@@ -141,9 +139,6 @@ export type SafeguardRuleCountMode = SafeguardWasmCountMode
 // tutorials, factory defaults) import them from the same module as the other rule defaults.
 export {
   SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_DEFAULT,
-  SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_MIN,
-  SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_MAX,
-  SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_STEP,
 } from './generated/domainConstants'
 
 // Mirrors the default scope-chip state (slot+set+faction+main) so SFC imports and tutorials stay aligned.
@@ -242,9 +237,9 @@ export function normalizeLegacyImprovementChanceThreshold(
 }
 
 // IDs for the four named improvement-chance presets.
-export type SafeguardImprovementChancePresetId = 'lenient' | 'harsh' | 'graduated' | 'soft'
+type SafeguardImprovementChancePresetId = 'lenient' | 'harsh' | 'graduated' | 'soft'
 
-export type SafeguardImprovementChancePreset = {
+type SafeguardImprovementChancePreset = {
   id: SafeguardImprovementChancePresetId
   thresholds: SafeguardImprovementChanceLevelThresholds
 }
@@ -317,7 +312,7 @@ export type SafeguardSubstatMatch =
 
 // SafeguardSubstatMinCount is the subset of SafeguardSubstatMatch values that
 // represent numeric thresholds (used by the UI chip row).
-export type SafeguardSubstatMinCount = '1' | '2' | '3' | '4'
+type SafeguardSubstatMinCount = '1' | '2' | '3' | '4'
 
 // SAFEGUARD_SUBSTAT_MIN_COUNTS is the ordered list of valid numeric threshold tokens.
 export const SAFEGUARD_SUBSTAT_MIN_COUNTS: SafeguardSubstatMinCount[] = ['1', '2', '3', '4']
@@ -350,7 +345,7 @@ export const safeguardActivationLabelKey = (
 }
 
 // normalizeSafeguardActivation keeps activation parsing consistent across keep-override rules.
-export const normalizeSafeguardActivation = (
+const normalizeSafeguardActivation = (
   value: unknown,
 ): SafeguardRuleActivation => {
   const token = typeof value === 'string' ? value.trim().toLowerCase() : ''
@@ -558,7 +553,7 @@ const sanitizeCountMode = (raw: Partial<SafeguardRuleCountMode> | null | undefin
 }
 
 // normalizeSafeguardCountMode parses legacy payloads into the canonical scope-chip shape.
-export const normalizeSafeguardCountMode = (value: unknown): SafeguardRuleCountMode => {
+const normalizeSafeguardCountMode = (value: unknown): SafeguardRuleCountMode => {
   if (typeof value === 'string') {
     const token = value.trim().toLowerCase()
     if (token === 'perrule' || token === 'rule') {
@@ -574,7 +569,6 @@ export const normalizeSafeguardCountMode = (value: unknown): SafeguardRuleCountM
   return sanitizeCountMode(value as Partial<SafeguardRuleCountMode> | null | undefined)
 }
 
-export const isPerRuleCountMode = (mode: SafeguardRuleCountMode): boolean => mode.perRule
 export const sanitizeSafeguardCountMode = (mode: SafeguardRuleCountMode): SafeguardRuleCountMode => sanitizeCountMode(mode)
 
 // Returns which per-X dimensions are no-ops for the given combination.
@@ -610,7 +604,7 @@ export function safeguardEffectiveCountModeForDisplay(
   }
 }
 
-export const cloneSafeguardCombination = (combination: SafeguardCombination): SafeguardCombination => ({
+const cloneSafeguardCombination = (combination: SafeguardCombination): SafeguardCombination => ({
   slots: [...combination.slots],
   // Clone entries so excluded flags survive but references do not.
   sets: combination.sets.map((entry) => (entry.excluded ? { id: entry.id, excluded: true } : { id: entry.id })),
@@ -619,17 +613,6 @@ export const cloneSafeguardCombination = (combination: SafeguardCombination): Sa
   rarities: [...combination.rarities],
   mainStats: [...(combination.mainStats ?? [])],
   factions: [...(combination.factions ?? [])],
-})
-
-// createEmptySafeguardCombination returns an "any" combination for new rule drafts.
-export const createEmptySafeguardCombination = (): SafeguardCombination => ({
-  slots: [],
-  sets: [],
-  metaSetNames: [],
-  ranks: [],
-  rarities: [],
-  mainStats: [],
-  factions: [],
 })
 
 // cloneSafeguardRule keeps history snapshots isolated from live edits.
@@ -844,7 +827,7 @@ export type SafeguardDetectionArtifact = {
   substats: SafeguardDetectionSubstat[]
 }
 
-export type SafeguardDetectionSubstat = {
+type SafeguardDetectionSubstat = {
   variant: StatVariant
   isFlat: boolean
   value: number
@@ -915,13 +898,13 @@ type SafeguardRankRuleFields = {
 
 // The winning (primary) candidacy for an artifact. `ruleOrdinal` is 1-based, null only for
 // un-ordinalled entries.
-export type SafeguardRankRuleEntry = SafeguardRankRuleFields & {
+type SafeguardRankRuleEntry = SafeguardRankRuleFields & {
   ruleOrdinal: number | null
 }
 
 // An OTHER applicable rule in the tooltip list. The App memo drops any entry without a
 // numeric ordinal, so here `ruleOrdinal` is always present (the chip uses it to jump).
-export type SafeguardRankOtherRuleEntry = SafeguardRankRuleFields & {
+type SafeguardRankOtherRuleEntry = SafeguardRankRuleFields & {
   ruleOrdinal: number
 }
 
@@ -985,7 +968,7 @@ export type SafeguardCandidate = {
   isSold: boolean
 }
 
-export type SafeguardCandidateSnapshot = {
+type SafeguardCandidateSnapshot = {
   candidates: SafeguardCandidate[]
   uniqueItemKeys: ReadonlySet<number>
 }
@@ -1006,14 +989,14 @@ export const hasActiveSafeguardRules = (input: SafeguardsMergeInput | null | und
   return input.rules.some((rule) => rule && isSafeguardRuleActive(rule))
 }
 
-export type SafeguardDetectionParams = {
+type SafeguardDetectionParams = {
   candidates: readonly SafeguardCandidate[]
   rules: readonly SafeguardRule[]
   enabled: boolean
   now?: number
 }
 
-export type SafeguardCollectAndDetectParams = {
+type SafeguardCollectAndDetectParams = {
   rows: readonly GearInspectorPreviewRow[]
   baseRules: readonly HsfRuleWithRecipe[]
   recipeModes: SellfileExportMode[]
@@ -1023,7 +1006,7 @@ export type SafeguardCollectAndDetectParams = {
   ignoreSafeguardRecipeIndices?: ReadonlySet<number>
 }
 
-export type SafeguardCollectAndDetectSnapshot = {
+type SafeguardCollectAndDetectSnapshot = {
   candidates: SafeguardCandidateSnapshot
   detection: SafeguardDetectionSnapshot
 }
@@ -1052,7 +1035,7 @@ const lookupFromMap = (map: ReadonlyMap<string, number>): NameLookup => (name) =
 // tuple readers all resolve set display names through findArtifactSetIdByName — one definition
 // for name -> id. It knows the "no set" sentinel (-99) and any runtime set added after module
 // load, which a snapshotted table would miss, and a miss here silently drops a user's set.
-export const resolveArtifactSetIdByName: NameLookup = (name) => findArtifactSetIdByName(name) ?? undefined
+const resolveArtifactSetIdByName: NameLookup = (name) => findArtifactSetIdByName(name) ?? undefined
 
 export const factionIdByName = new Map<string, FactionId>(
   Object.entries(factionNames)
@@ -1306,7 +1289,7 @@ export const sortSafeguardCombination = (combination: SafeguardCombination): Saf
 })
 
 /** Normalize combination payloads loaded from SFC/autosave. */
-export function normalizeSafeguardCombination(value: unknown): SafeguardCombination | null {
+function normalizeSafeguardCombination(value: unknown): SafeguardCombination | null {
   const record = toRecord(value)
   if (!record) return null
   const slots: ArtifactTypeId[] = []
@@ -1650,64 +1633,13 @@ export const computeSafeguardScoreFromArtifact = (
   return Number.isFinite(total) ? total : 0
 }
 
-// Normalize a rule's substatWeights map into a numeric variant→weight map.
-// Exported so safeguardImprovementChance.ts imports this instead of duplicating.
-export const normalizeRuleWeights = (weights: Partial<Record<number, number>>): ReadonlyMap<number, number> => {
-  const out = new Map<number, number>()
-  for (const [rawVariant, rawWeight] of Object.entries(weights ?? {})) {
-    const variant = Number(rawVariant)
-    const weight = Number(rawWeight)
-    if (!Number.isFinite(variant) || !Number.isFinite(weight)) continue
-    if (variant <= 0) continue
-    out.set(Math.floor(variant), weight)
-  }
-  return out
-}
-
-// Empty selection means wildcard; otherwise candidate must be explicitly listed.
-// Exported so safeguardImprovementChance.ts shares the same semantics (SSOT).
-export const matchesCombinationFilter = (selection: readonly number[], candidate: number): boolean => (
-  selection.length === 0 || selection.includes(candidate)
-)
-
-// Resolve include/exclude set ID sets from a combination's sets array.
-// Excluded entries take priority over included ones; duplicates collapse.
-// Exported so safeguardImprovementChance.ts reuses this logic instead of duplicating.
-export function resolveSetIdFilter(sets: readonly ArtifactSetSelectionEntry[]): {
-  includeSetIds: ReadonlySet<number>
-  excludeSetIds: ReadonlySet<number>
-} {
-  const includeSetIds = new Set<number>()
-  const excludeSetIds = new Set<number>()
-  for (const entry of sets ?? []) {
-    const setId = Number(entry?.id)
-    if (!Number.isFinite(setId)) continue
-    // Excluded entries win; remove from include if it was already there.
-    if (entry?.excluded === true) {
-      excludeSetIds.add(setId)
-      includeSetIds.delete(setId)
-      continue
-    }
-    // Skip if already in the exclude list.
-    if (excludeSetIds.has(setId)) continue
-    includeSetIds.add(setId)
-  }
-  return { includeSetIds, excludeSetIds }
-}
-
 /** Shared helper for mapping Gear Inspector artifacts to the detection item key. */
 export function getSafeguardItemKey(artifact: NormalizedGearArtifact): number {
   // Delegate item-key derivation to wasm so TS does not duplicate fallback rules.
   return getSafeguardItemKeyWithLoadedWasm(artifact)
 }
 
-export type SafeguardGroupKey = string
-
-/** Hash representing the slot+set+main+faction group used for uniqueness filtering. */
-export function getSafeguardGroupKey(artifact: NormalizedGearArtifact): SafeguardGroupKey {
-  // Delegate group-key derivation to wasm so TS does not duplicate slot/faction rules.
-  return getSafeguardGroupKeyWithLoadedWasm(artifact)
-}
+type SafeguardGroupKey = string
 
 type SafeguardCountKey = string
 
@@ -1878,7 +1810,6 @@ export function collectAndComputeSafeguardProtection(
 // and so the toWasmSafeguardCandidate helper below can keep calling it locally.
 // See the canonical definition for the full rationale (drift gate +
 // heap-fragmentation mitigation).
-export { toWasmTestItem }
 
 // Build a compact WASM artifact payload from a NormalizedGearArtifact.
 // Includes only the fields SafeguardWasmArtifactRawIn reads, eliminating
@@ -1888,7 +1819,7 @@ export { toWasmTestItem }
 // skipping the failed object-attempt of the untagged enum fallback path.
 // Reused by both toWasmArtifactStoreRow (store path) and toWasmSafeguardCandidate
 // (compute_safeguard_protection_value path) to keep the projection SSOT.
-export const toWasmArtifactStoreInput = (artifact: NormalizedGearArtifact): WasmArtifactStoreInput => ({
+const toWasmArtifactStoreInput = (artifact: NormalizedGearArtifact): WasmArtifactStoreInput => ({
   id: artifact.id,
   slot: artifact.slot,
   set: artifact.set,
@@ -1946,7 +1877,7 @@ export const toWasmArtifactStoreRow = (artifact: NormalizedGearArtifact): WasmAr
 
 // Two independent 32-bit FNV-ish lanes, combined → effectively ~53 bits of key space —
 // collision probability negligible at ~8k artifacts, far better than a single 32-bit hash.
-export type ArtifactContentFold = { h1: number; h2: number }
+type ArtifactContentFold = { h1: number; h2: number }
 
 // Fresh fold state seeded with the FNV offset/prime constants.
 export const createArtifactContentFold = (): ArtifactContentFold => ({ h1: 0x811c9dc5 | 0, h2: 0x1000193 | 0 })
@@ -2248,7 +2179,7 @@ export function resolveSafeguardRuleLabel(source: SafeguardLabelSource): string 
 // Keeping them here avoids duplicating the logic across component files.
 
 /** Compares two numeric arrays element-wise without allocating new copies. */
-export function areArraysEqual(left: readonly number[], right: readonly number[]): boolean {
+function areArraysEqual(left: readonly number[], right: readonly number[]): boolean {
   // Fast path: shared reference means equal.
   if (left === right) return true
   // Different lengths can never match.
@@ -2261,7 +2192,7 @@ export function areArraysEqual(left: readonly number[], right: readonly number[]
 }
 
 /** Compares two substat weight maps by key-value pairs (order-independent). */
-export function areWeightMapsEqual(
+function areWeightMapsEqual(
   left: Partial<Record<StatVariant, number>> | null | undefined,
   right: Partial<Record<StatVariant, number>> | null | undefined,
 ): boolean {
@@ -2334,19 +2265,3 @@ export function constrainSafeguardSubstats(
   return { ...rule, combination: sortedCombination, substats: filtered, substatMatch: nextMatch, substatWeights: nextWeights }
 }
 
-/**
- * Returns true when substat weight controls should be available for a rule.
- * Weights apply to Any and All modes: relative weighting shifts which substats
- * score higher when ranking drops. Per Substat forces equal weighting by design
- * since each stat is evaluated independently. This is the single source of
- * truth used by both SafeguardBuilderPanel and SafeguardsTab.
- */
-export function safeguardWeightsEnabled(
-  substatMatch: SafeguardRule['substatMatch'],
-  hasSubstatSelection: boolean,
-): boolean {
-  // Short-circuit: weights are irrelevant with no substats regardless of mode.
-  if (!hasSubstatSelection) return false
-  // Per Substat evaluates each stat independently with equal weighting.
-  return normalizeSafeguardSubstatMatch(substatMatch) !== SafeguardSubstatMatch.PerSubstat
-}

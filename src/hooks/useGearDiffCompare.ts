@@ -22,7 +22,7 @@ export type ImprovementChanceByArtifactId = ReadonlyMap<number, ImprovementChanc
 // rule-driven verdict flips do). The rank/improvement maps are frozen alongside it purely
 // so the split-view's "before" pane can render the pinned-state rank chips + improvement
 // chances instead of the live ones; they play NO part in deciding what counts as changed.
-export type GearDiffBaseline = {
+type GearDiffBaseline = {
   verdicts: VerdictMap
   // Artifact-id → rank overlay at pin time — feeds the "before" pane's rank chips. Null when
   // no safeguard ranks were live when pinned.
@@ -48,7 +48,7 @@ export type GearDiffDelta = {
   keptBySafeguards: number
 }
 
-export type GearDiffCompare = {
+type GearDiffCompare = {
   // The pinned baseline, or null when not comparing.
   baseline: GearDiffBaseline | null
   // True iff a baseline is pinned (compare mode active).

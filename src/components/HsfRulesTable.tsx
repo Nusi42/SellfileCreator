@@ -153,10 +153,10 @@ const resolveDisplayRecipeIdx = (rule: HsfRuleWithRecipe | null | undefined): nu
 }
 
 // Which kind of group a preview separator heads — drives the leading glyph + index display.
-export type SeparatorGlyphKind = 'recipe' | 'safeguard' | 'finalSell' | 'base'
+type SeparatorGlyphKind = 'recipe' | 'safeguard' | 'finalSell' | 'base'
 
 // Render-only descriptor for an unselectable group-separator row in the preview table.
-export type PreviewGroupSeparator = {
+type PreviewGroupSeparator = {
   kind: 'separator'
   groupKey: string
   glyphKind: SeparatorGlyphKind
@@ -279,7 +279,7 @@ export type SafeguardStarSelection = {
   isPlaceholder: boolean
 }
 
-export function HsfRulesTable({ rules, recipeNames = [], recipeFgColors = [], onHoverChipTarget, selectedRecipeIdx, selectedSafeguardOrdinal = null, multiselectActive, selectionScrollRequest, onSelectRecipeIdx, onSelectSafeguardRule, onActivateRuleRow, onRecipeAction, onClearBase, onConfigureFinalSell, substatColors, emptyStateVerticalAlign = 'center', emptyDueToFilter = false, limitExceeded = false, focusRuleIndex = null, onFocusRuleSettled, isSideBySide = false }: {
+function HsfRulesTable({ rules, recipeNames = [], recipeFgColors = [], onHoverChipTarget, selectedRecipeIdx, selectedSafeguardOrdinal = null, multiselectActive, selectionScrollRequest, onSelectRecipeIdx, onSelectSafeguardRule, onActivateRuleRow, onRecipeAction, onClearBase, onConfigureFinalSell, substatColors, emptyStateVerticalAlign = 'center', emptyDueToFilter = false, limitExceeded = false, focusRuleIndex = null, onFocusRuleSettled, isSideBySide = false }: {
   rules: HsfRuleWithRecipe[]
   recipeNames?: readonly (string | null | undefined)[]
   recipeFgColors?: readonly (string | null | undefined)[]

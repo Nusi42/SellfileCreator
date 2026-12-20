@@ -49,7 +49,7 @@ function copyTagToClipboard(tag: string): void {
 const TAG_CHIP_ROW_HEIGHT_PX = 24
 const TAG_CHIP_GAP_PX = 4
 
-export interface BuilderTagChipStripProps {
+interface BuilderTagChipStripProps {
   tags: string[]
   /** Tags present in some but not all selected items (multi-edit mixed state). */
   mixedTagSet?: ReadonlySet<string>
@@ -234,7 +234,7 @@ const TAG_PICKER_MAX_HEIGHT_PX = 168
 // A single tag must not blow out the row; longer labels ellipsize and keep their tooltip.
 const TAG_PICKER_CHIP_MAX_WIDTH_PX = TAG_LIST_MAX_WIDTH_PX
 
-export interface BuilderTagChipListProps {
+interface BuilderTagChipListProps {
   tags: string[]
   mixedTagSet?: ReadonlySet<string>
   mixedTagChipSx?: SxProps
@@ -295,7 +295,7 @@ export function BuilderTagChipList({ tags, mixedTagSet, mixedTagChipSx, multiEdi
   )
 }
 
-export interface BuilderTagPickerProps {
+interface BuilderTagPickerProps {
   /** Candidate tags in display order (every tag used anywhere in the document). */
   vocabulary: readonly string[]
   /** Tags already on the current selection — filtered out, since adding them is a no-op. */

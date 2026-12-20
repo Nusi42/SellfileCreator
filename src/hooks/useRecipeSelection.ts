@@ -67,7 +67,7 @@ type UseRecipeSelectionParams = {
   visibleRecipeIndicesRef: MutableRefObject<ReadonlySet<number> | null>
 }
 
-export type UseRecipeSelectionResult = {
+type UseRecipeSelectionResult = {
   selectedRecipeIndices: number[]
   setSelectedRecipeIndices: (next: number[], options?: { suppressWillChange?: boolean }) => void
   multiselectActive: boolean

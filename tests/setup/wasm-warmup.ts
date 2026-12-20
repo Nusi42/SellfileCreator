@@ -7,5 +7,3 @@ import { installNodeFileFetch } from '../../scripts/tooling/lib/headless-pipelin
 // wasm module first to guarantee those sync wrappers are ready.
 await installNodeFileFetch()
 await warmupWasmRuleEngine()
-
-export const __wasmWarmupReady = true

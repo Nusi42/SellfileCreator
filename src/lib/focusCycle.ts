@@ -9,11 +9,11 @@
  * rendered container without reimplementing focus bookkeeping per component.
  */
 
-export type FocusCycleDelta = -1 | 1
+type FocusCycleDelta = -1 | 1
 
-export type FocusCycleOrder<T extends HTMLElement> = (elements: readonly T[]) => readonly T[]
+type FocusCycleOrder<T extends HTMLElement> = (elements: readonly T[]) => readonly T[]
 
-export type FocusCycleOptions<T extends HTMLElement> = {
+type FocusCycleOptions<T extends HTMLElement> = {
   // Scope all candidates to the active container (dialog/menu section).
   container: HTMLElement | null
   // Select only the members of the focus cycle (typically the input elements).

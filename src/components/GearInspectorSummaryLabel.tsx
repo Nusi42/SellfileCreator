@@ -2,7 +2,7 @@ import React from 'react'
 import { Box, Typography } from '@mui/material'
 import { GEAR_INSPECTOR_COMPACT_ICON_SIZE_PX } from '../lib/constants'
 
-export type GearInspectorSummaryLabelProps = {
+type GearInspectorSummaryLabelProps = {
   label: React.ReactNode
   icon?: React.ReactNode | undefined
   color?: string | undefined
@@ -70,4 +70,3 @@ export function GearInspectorSummaryLabel({ label, icon, color, wrap = false }: 
   )
 }
 
-export default GearInspectorSummaryLabel

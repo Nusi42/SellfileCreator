@@ -22,7 +22,7 @@ import type { GearInspectorGridNormalizedPreset, GearInspectorGridNormalizedPres
 import { GearInspectorSortWeightControls } from './GearInspectorSortWeightControls'
 import { TINT } from '../lib/colorTints'
 
-export type GearInspectorNormalizedPresetEditorMenuProps = {
+type GearInspectorNormalizedPresetEditorMenuProps = {
   open: boolean
   anchorPosition: { x: number; y: number } | null
   presetId: GearInspectorGridNormalizedPresetId

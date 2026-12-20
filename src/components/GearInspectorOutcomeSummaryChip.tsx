@@ -108,7 +108,7 @@ function GearInspectorOutcomeSummaryMetric({ icon, value, tone, dimmed }: GearIn
   )
 }
 
-export type GearInspectorOutcomeSummaryChipProps = {
+type GearInspectorOutcomeSummaryChipProps = {
   summary: GearInspectorOutcomeSummary | null
   totalSummary?: GearInspectorOutcomeSummary | null
   dimmed?: boolean

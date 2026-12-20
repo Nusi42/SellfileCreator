@@ -20,6 +20,3 @@ export type RuleSource =
   | typeof RULE_SOURCE_FINAL_SELL
   | typeof RULE_SOURCE_SAFEGUARDS
 
-export const isKeepOverrideRuleSource = (source: string | null | undefined): source is (typeof KEEP_OVERRIDE_RULE_SOURCES)[number] => (
-  typeof source === 'string' && KEEP_OVERRIDE_RULE_SOURCES.includes(source as (typeof KEEP_OVERRIDE_RULE_SOURCES)[number])
-)

@@ -35,19 +35,17 @@ export {
   ANOMALOUS_ELIGIBLE_SLOT_IDS,
   ANOMALOUS_HSF_VALUE_SCALE,
   ANOMALOUS_MIN_TARGET_VALUE,
-  ANOMALOUS_SUBSTAT_DISPLAY_LABELS_BY_VARIANT,
   ANOMALOUS_SUBSTAT_IDS_BY_KEY,
-  ANOMALOUS_SUBSTAT_ROLL_VALUE_BY_RANK,
   ANOMALOUS_SUBSTAT_ROLL_VALUE_MAX,
   ANOMALOUS_SUBSTAT_VARIANTS_BY_KEY,
 }
 
 // Stable internal token for each new substat (key union of the generated map).
-export type AnomalousSubstatKey = keyof typeof ANOMALOUS_SUBSTAT_IDS_BY_KEY
+type AnomalousSubstatKey = keyof typeof ANOMALOUS_SUBSTAT_IDS_BY_KEY
 
 // Id/variant unions derived from the generated maps (literal values).
-export type AnomalousSubstatId = (typeof ANOMALOUS_SUBSTAT_IDS_BY_KEY)[AnomalousSubstatKey]
-export type AnomalousSubstatVariant = (typeof ANOMALOUS_SUBSTAT_VARIANTS_BY_KEY)[AnomalousSubstatKey]
+type AnomalousSubstatId = (typeof ANOMALOUS_SUBSTAT_IDS_BY_KEY)[AnomalousSubstatKey]
+type AnomalousSubstatVariant = (typeof ANOMALOUS_SUBSTAT_VARIANTS_BY_KEY)[AnomalousSubstatKey]
 
 // Flat lists in announcement order (the generated maps preserve spec order).
 export const ANOMALOUS_SUBSTAT_IDS: readonly AnomalousSubstatId[] =

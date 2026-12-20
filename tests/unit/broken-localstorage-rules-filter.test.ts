@@ -44,5 +44,3 @@ test('filterHsfRules does not throw after sanitizing storage payloads', () => {
     filterHsfRules([], state)
   })
 })
-
-export const __brokenLocalstorageRulesFilterTestMarker = true

@@ -26,16 +26,16 @@ import {
 } from '../../lib/sfcImportSelection'
 
 // Keep section keys shared so state updates remain type-safe.
-export type SfcImportSectionKey = 'recipes' | 'note' | 'metasets' | 'safeguards'
+type SfcImportSectionKey = 'recipes' | 'note' | 'metasets' | 'safeguards'
 
 // Recipes can either replace the builder list or append to it.
-export type SfcRecipeImportMode = 'replace' | 'append'
+type SfcRecipeImportMode = 'replace' | 'append'
 // Note text can replace existing content or append to the end.
-export type SfcNoteImportMode = 'replace' | 'append'
+type SfcNoteImportMode = 'replace' | 'append'
 // Metasets can replace current list or merge into it.
-export type SfcMetasetImportMode = 'replace' | 'merge'
+type SfcMetasetImportMode = 'replace' | 'merge'
 // Safeguards can replace current rules or append incoming rules.
-export type SfcSafeguardsImportMode = 'replace' | 'append'
+type SfcSafeguardsImportMode = 'replace' | 'append'
 
 export type SfcImportSelection = Record<SfcImportSectionKey, boolean>
 

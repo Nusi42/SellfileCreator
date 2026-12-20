@@ -98,7 +98,7 @@ const artifactIdForSort = (row: GearInspectorPreviewRow): number => {
 }
 
 /** Comparator for Gear Inspector preview rows following the default UI priority. */
-export function compareGearInspectorPreviewRows(a: GearInspectorPreviewRow, b: GearInspectorPreviewRow): number {
+function compareGearInspectorPreviewRows(a: GearInspectorPreviewRow, b: GearInspectorPreviewRow): number {
   return (
     generalSlotBucket(a.artifact.slot) - generalSlotBucket(b.artifact.slot)
     || (factionSortKey(a) - factionSortKey(b))
@@ -251,9 +251,9 @@ export type GearInspectorSubstatSortSpec = {
 // The range uses a two-tier step: 0.01 for values in [min, FINE_MAX] so users can assign very
 // small weights with fine control, and 0.05 above that where coarser resolution is plenty.
 export const GEAR_INSPECTOR_SORT_WEIGHT_STEP = 0.05 as const
-export const GEAR_INSPECTOR_SORT_WEIGHT_FINE_STEP = 0.01 as const
+const GEAR_INSPECTOR_SORT_WEIGHT_FINE_STEP = 0.01 as const
 // Boundary where the fine step transitions to the coarse step.
-export const GEAR_INSPECTOR_SORT_WEIGHT_FINE_MAX = 0.10 as const
+const GEAR_INSPECTOR_SORT_WEIGHT_FINE_MAX = 0.10 as const
 export const GEAR_INSPECTOR_SORT_WEIGHT_MIN = 0.01 as const
 export const GEAR_INSPECTOR_SORT_WEIGHT_MAX = 9.9 as const
 export const GEAR_INSPECTOR_SORT_WEIGHT_DEFAULT = 1.0 as const
@@ -361,7 +361,7 @@ const safeguardRankValueForSort = (
   return numeric
 }
 
-export type GearInspectorNormalizedSubstatScoreSpec = {
+type GearInspectorNormalizedSubstatScoreSpec = {
   // Selected substats to include in the normalized sum (synthetic keys are not allowed here).
   variants: readonly StatVariant[]
   // When true, ignore glyph values (base + myth only) to keep scores comparable.
@@ -410,7 +410,7 @@ export function computeGearInspectorNormalizedSubstatScore(
   return Number.isFinite(total) ? total : null
 }
 
-export function compareGearInspectorPreviewRowsBySubstats(
+function compareGearInspectorPreviewRowsBySubstats(
   a: GearInspectorPreviewRow,
   b: GearInspectorPreviewRow,
   spec: GearInspectorSubstatSortSpec,

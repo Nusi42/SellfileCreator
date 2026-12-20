@@ -26,7 +26,7 @@ export type PinnedPresetButtonDescriptor = {
   disabled?: boolean
 }
 
-export type PinnedPresetButtonsProps = {
+type PinnedPresetButtonsProps = {
   buttons: readonly PinnedPresetButtonDescriptor[]
   // Disables the whole row (e.g. sort presets while in Rules mode).
   disabled?: boolean

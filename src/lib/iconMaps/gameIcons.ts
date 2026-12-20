@@ -9,9 +9,6 @@
  */
 import * as pack from 'virtual:game-icons'
 
-/** True when this build embeds the asset pack. */
-export const GAME_ASSETS_CONFIGURED: boolean = pack.configured
-
 /** True when this build leaves champion portraits to the framing host page. */
 export const HOST_CHAMPION_ICONS: boolean = pack.hostChampionIcons
 
@@ -21,13 +18,13 @@ export const PACK_FACTION_ICONS = pack.factions
 export const PACK_SET_ICONS = pack.sets
 export const PACK_SET_SLOT_ICONS = pack.setSlots
 
-export type SlotGlyph = { readonly viewBox: string; readonly path: string }
+type SlotGlyph = { readonly viewBox: string; readonly path: string }
 
 /**
  * The project's own slot glyphs (24x24, single path, filled with currentColor), used when
  * the pack is absent. Keys match the pack's glyph names.
  */
-export const OWN_SLOT_GLYPHS = {
+const OWN_SLOT_GLYPHS = {
   Weapon: { viewBox: '0 0 24 24', path: 'M19 2 L22 2 L22 5 L11 16 L8 13 Z M6 12 L12 18 L10.5 19.5 L8.5 17.5 L5 21 L3 19 L6.5 15.5 L4.5 13.5 Z' },
   Helm: { viewBox: '0 0 24 24', path: 'M12 2 C7 2 4 6 4 11 L4 20 L9 20 L9 13 L15 13 L15 20 L20 20 L20 11 C20 6 17 2 12 2 Z' },
   Schild: { viewBox: '0 0 24 24', path: 'M12 2 L20 5 L20 11 C20 16 16.5 20 12 22 C7.5 20 4 16 4 11 L4 5 Z' },
@@ -52,7 +49,7 @@ const PLACEHOLDER_TEXT = '#f4f5f7'
 const placeholderCache = new Map<string, string>()
 
 /** Up to two initials of a display name ("Critical Rate" → "CR", "Orcs" → "O"). */
-export const placeholderInitials = (label: string): string =>
+const placeholderInitials = (label: string): string =>
   label.split(/[\s_-]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || '?'
 
 /** A neutral lettered tile for `label` as an SVG data URI (memoized per label). */

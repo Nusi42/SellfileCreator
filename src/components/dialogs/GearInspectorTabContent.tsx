@@ -72,7 +72,7 @@ export type GearInspectorTabLayoutSlots = {
   actions: ReactNode
 }
 
-export type GearInspectorTabContentProps = {
+type GearInspectorTabContentProps = {
   customRecipes: BuilderRecipe[]
   onView: (ruleIndex: number, recipeIdx: number | null) => void
   substatColors: Record<number, { fg: string; bg: string }>
@@ -1996,4 +1996,3 @@ function MeasuredGearInspectorRow({ itemId, registerHeight, children }: Measured
   return <Box ref={rowRef} data-tour-id={`gear-inspector.item.${itemId}`}>{children}</Box>
 }
 
-export default GearInspectorTabContent

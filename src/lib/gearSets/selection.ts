@@ -10,7 +10,7 @@ export type ArtifactSetSelectionEntry = {
   excluded?: boolean
 }
 
-export type ArtifactSetSelectionSplit = {
+type ArtifactSetSelectionSplit = {
   // Explicit includes (non-excluded entries).
   included: ArtifactSetId[]
   // Explicit excludes (entries flagged excluded).
@@ -131,10 +131,6 @@ export const splitArtifactSetSelections = (
   return { included, excluded }
 }
 
-export const mergeArtifactSetSelections = (
-  selections: readonly ArtifactSetSelectionEntry[] | null | undefined,
-): ArtifactSetSelectionEntry[] => normalizeArtifactSetSelections(selections ?? [])
-
 /**
  * pruneImplicitAnyExclusions — SSOT for the "can't NOT an implicit-any set" rule.
  *
@@ -161,7 +157,7 @@ export const pruneImplicitAnyExclusions = (
   return normalized.filter((entry) => !entry.excluded)
 }
 
-export type ArtifactSetResolution = {
+type ArtifactSetResolution = {
   // Explicit include set IDs (ignores excluded entries).
   included: ArtifactSetId[]
   // Explicit exclude set IDs.

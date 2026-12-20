@@ -13,7 +13,7 @@ import {
   getMetasetDependencyIssues,
 } from '../../lib/sfcImportSelection'
 
-export type GearInspectorRestoreDraftMeta = {
+type GearInspectorRestoreDraftMeta = {
   count: number
   savedAt: string | null
 }

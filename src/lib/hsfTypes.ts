@@ -67,7 +67,7 @@ const rankRangeMask = (min: number, max: number): number => {
   return mask
 }
 
-export function rankMask(code?: number): number {
+function rankMask(code?: number): number {
   if (code === undefined || code === null || code === 0) {
     return RANK_MASK_ALL
   }
@@ -172,7 +172,7 @@ export function collapseRankRunToOperator(
 }
 
 /** Map a rarity code (0..16) to the set of discrete rarity values 1..6 (Common..Mythical). */
-export function rarityMask(code?: number): number {
+function rarityMask(code?: number): number {
   if (code === undefined || code === null) return RARITY_MASK_ALL
   const n = Number(code)
   switch (n) {

@@ -2,14 +2,14 @@
 // readers/writers. Installed per case (and restored in finally) so state never leaks between
 // tests. Single definition shared by every unit test that needs browser storage.
 
-export type LocalStorageStub = {
+type LocalStorageStub = {
   getItem: (key: string) => string | null
   setItem: (key: string, value: string) => void
   removeItem: (key: string) => void
 }
 
 // Build a fresh in-memory storage object.
-export const createLocalStorageStub = (): LocalStorageStub => {
+const createLocalStorageStub = (): LocalStorageStub => {
   const store = new Map<string, string>()
   return {
     getItem: (k) => store.get(k) ?? null,

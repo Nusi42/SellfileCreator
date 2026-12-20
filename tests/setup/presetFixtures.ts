@@ -22,7 +22,7 @@ import { parseReadableSafeguardEntries } from '../../src/lib/sfcIO.js'
 type PresetSfcFile = Record<string, unknown> & { Note?: string[] | string; Safeguards?: unknown[] }
 
 /** Parse a preset from the repo root. Path is resolved off cwd, which the runner sets there. */
-export const loadPresetSfc = (fileName: string): PresetSfcFile =>
+const loadPresetSfc = (fileName: string): PresetSfcFile =>
   JSON.parse(readFileSync(resolve(process.cwd(), 'presets', fileName), 'utf-8')) as PresetSfcFile
 
 /** The shipped lategame preset — the fixture behind the override/DSL suites. */
@@ -40,7 +40,7 @@ export const loadLategameNote = (): string => {
 }
 
 /** The persisted recipe fields the override suites read; the rest passes through untyped. */
-export type PresetRecipeEntry = {
+type PresetRecipeEntry = {
   Tags?: string[]
   appearance?: { name?: string }
   minLevel?: number

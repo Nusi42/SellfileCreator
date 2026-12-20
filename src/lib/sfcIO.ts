@@ -153,7 +153,7 @@ const LEGACY_TAG_CEIL_PATCH = LEGACY_TAG_CEILING[2] ?? 0
  * there is a deliberate user label and must survive as one. A missing/unparseable Version
  * reads as old, which is what keeps hand-written files converting.
  */
-export const usesLegacyBehaviourTags = (version: string | undefined): boolean => (
+const usesLegacyBehaviourTags = (version: string | undefined): boolean => (
   sfcVersionAtMost(version, LEGACY_TAG_CEIL_MAJOR, LEGACY_TAG_CEIL_MINOR, LEGACY_TAG_CEIL_PATCH)
 )
 
@@ -1312,7 +1312,7 @@ type ReadableSafeguardTuple = {
 // fields (they are irrelevant to a list divider; the loader rehydrates factory
 // defaults). Legacy recipe files spelled the marker `SellfileVisibility:
 // 'Separator'` instead — still accepted on read, never written anymore.
-export type ReadableSeparatorEntry = {
+type ReadableSeparatorEntry = {
   appearance?: NameAppearance
   Separator: true
 }
@@ -1320,19 +1320,19 @@ export type ReadableSeparatorEntry = {
 // The settings a group persists (capitalised to match `Separator`). Written ONCE per group, on
 // the group entry that holds the members — not repeated on each member. Carries no id: the SFC
 // identifies a group by shape, so nothing on disk needs to be unique and ids are minted on load.
-export type ReadableSafeguardGroup = {
+type ReadableSafeguardGroup = {
   requiredCount: number
   countMode: SafeguardRule['countMode']
 }
 
 // A group as it persists: its settings plus the members it holds, in order. The nesting IS the
 // grouping — there is no id to match and no way to express a torn or overlapping run.
-export type ReadableSafeguardGroupEntry = {
+type ReadableSafeguardGroupEntry = {
   Group: ReadableSafeguardGroup
   members: Array<ReadableSafeguardRuleEntry | ReadableSeparatorEntry>
 }
 
-export type ReadableSafeguardRuleEntry = {
+type ReadableSafeguardRuleEntry = {
   // Nested appearance record (name + optional fgColor). Emitted first when present.
   appearance?: NameAppearance
   // No group field: membership is carried by the nesting (see ReadableSafeguardGroupEntry), not
@@ -1777,7 +1777,7 @@ export function sfcToText(payload: unknown): string {
  * DJB2: a change detector, not a security digest. Collisions only ever mean one skipped push
  * of an already-identical-looking document, and the next real edit moves it again.
  */
-export function sfcTextFingerprint(text: string): string {
+function sfcTextFingerprint(text: string): string {
   let hash = 5381
   for (let i = 0; i < text.length; i += 1) {
     // (hash * 33) + char, kept in int32 so the result is stable across engines.
@@ -1804,11 +1804,6 @@ export function sfcPayloadFingerprint(payload: unknown): string {
 /** Wrap already-serialized .sfc text as a download Blob (same MIME as every SFC export). */
 export function sfcTextToBlob(text: string): Blob {
   return new Blob([text], { type: SFC_EXPORT_CONTENT_TYPE })
-}
-
-/** Convert an SFC payload object to a Blob ready to download. */
-export function sfcToBlob(payload: unknown): Blob {
-  return sfcTextToBlob(sfcToText(payload))
 }
 
 /**

@@ -63,7 +63,7 @@ export function isDynamicOverridesPresetFilename(filename: string): boolean {
 export { dynamicOverridesPresetFilename }
 
 /** The on-disk document: a marker, a version, and the saved sets verbatim. */
-export type DynamicOverridesPresetFile = {
+type DynamicOverridesPresetFile = {
   kind: typeof DYNAMIC_OVERRIDES_PRESET_FILE_KIND
   version: number
   // Export time, informational only — helps a user tell two backups apart.
@@ -98,7 +98,7 @@ export function dynamicOverridesPresetFileToBlob(
 export type DynamicOverridesPresetFileErrorReason = 'unreadable' | 'wrongKind' | 'empty'
 
 /** Parse outcome: either the accepted sets, or a reason the file was rejected. */
-export type DynamicOverridesPresetFileParse =
+type DynamicOverridesPresetFileParse =
   | { ok: true; presets: DynamicOverridesPreset[]; skipped: number }
   | { ok: false; reason: DynamicOverridesPresetFileErrorReason }
 
@@ -191,7 +191,7 @@ export function dynamicOverridesPresetIdentity(preset: DynamicOverridesPreset): 
 }
 
 /** Result of merging an imported file into the existing list. */
-export type DynamicOverridesPresetMergeResult = {
+type DynamicOverridesPresetMergeResult = {
   // The new full list, imported sets first (newest-first ordering, as when saving).
   presets: DynamicOverridesPreset[]
   // How many sets were added.

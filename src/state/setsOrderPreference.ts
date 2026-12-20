@@ -6,7 +6,7 @@
 import { createLocalStorageStateHook, createLocalStorageStore } from './localStorageStore'
 import { SETS_ORDER_KEY } from '../lib/constants'
 
-export type SetsOrder = 'game' | 'az' | 'icons'
+type SetsOrder = 'game' | 'az' | 'icons'
 
 const FALLBACK: SetsOrder = 'icons'
 
@@ -19,6 +19,3 @@ const setsOrderStore = createLocalStorageStore<SetsOrder>({
 
 export const useSetsOrderPreference = createLocalStorageStateHook(setsOrderStore)
 
-export function getSetsOrderPreference(): SetsOrder {
-  return setsOrderStore.getSnapshot()
-}

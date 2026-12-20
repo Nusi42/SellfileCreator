@@ -22,7 +22,7 @@ import {
   type NoteSafeguardOverridesAnswers,
 } from '../lib/noteSafeguardOverrides'
 
-export const DYNAMIC_OVERRIDES_PRESETS_STORAGE_KEY = 'sellfileCreator.dynamicOverridesPresets.v1'
+const DYNAMIC_OVERRIDES_PRESETS_STORAGE_KEY = 'sellfileCreator.dynamicOverridesPresets.v1'
 
 /**
  * Human-readable question title and option label map captured at save time.

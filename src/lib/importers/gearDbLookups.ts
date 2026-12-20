@@ -226,7 +226,7 @@ export const createChampionLookup = (
  * repeat sends — without this, such a refresh would null out already-known values. The
  * protection applies to every champion-intrinsic field that may be absent from a payload.
  */
-export const upsertChampionRow = (map: ChampionLookup, row: GearDbChampionRow): ChampionLookupRecord | null => {
+const upsertChampionRow = (map: ChampionLookup, row: GearDbChampionRow): ChampionLookupRecord | null => {
   const record = championRowToLookupRecord(row)
   if (!record) return null
   const previous = map.get(record.id)
@@ -250,10 +250,6 @@ export const upsertChampionRow = (map: ChampionLookup, row: GearDbChampionRow): 
   }
   map.set(record.id, record)
   return record
-}
-
-export const removeChampion = (map: ChampionLookup, id: number): void => {
-  map.delete(id)
 }
 
 const toLastUsedRow = (row: GearDbLastUsedRow): { id: number; timestamp: string } | null => {
@@ -317,13 +313,3 @@ export const mergeLastUsedRows = (
   return Array.from(byId.values())
 }
 
-export const upsertLastUsedRow = (map: LastUsedLookup, row: GearDbLastUsedRow): string | null => {
-  const parsed = toLastUsedRow(row)
-  if (!parsed) return null
-  map.set(parsed.id, parsed.timestamp)
-  return parsed.timestamp
-}
-
-export const removeLastUsed = (map: LastUsedLookup, id: number): void => {
-  map.delete(id)
-}

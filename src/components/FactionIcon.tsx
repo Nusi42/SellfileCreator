@@ -2,14 +2,13 @@ import React from 'react'
 import { Box, type SxProps } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { factionNames, type FactionId } from '../lib/types'
-import { FACTION_ICON_MAP, factionIconUrl } from '../lib/iconMaps/factionIconMap'
+import { factionIconUrl } from '../lib/iconMaps/factionIconMap'
 import { ALPHA } from '../lib/colorTints'
 
 /** Default inline size for faction icons (menus/select labels). */
-export const FACTION_ICON_PX = 25 as const
+const FACTION_ICON_PX = 25 as const
 
 /** Shared map of faction IDs to their icon URLs. */
-export { FACTION_ICON_MAP }
 
 /** Halo padding added around the icon; rendered footprint is size + this pad. Exported so callers
  *  that reserve alignment space for a faction icon can compute its exact width. */

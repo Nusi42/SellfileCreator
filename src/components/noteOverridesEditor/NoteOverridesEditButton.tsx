@@ -9,7 +9,7 @@ import { IconButton, Tooltip } from '@mui/material'
 import EditNoteIcon from '@mui/icons-material/EditNote'
 import { useI18n } from '../../lib/i18n'
 
-export interface NoteOverridesEditButtonProps {
+interface NoteOverridesEditButtonProps {
   onClick: () => void
 }
 

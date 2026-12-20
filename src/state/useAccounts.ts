@@ -14,7 +14,7 @@ import {
   type SfcAccount,
 } from '../lib/accounts'
 
-export type UseAccountsResult = {
+type UseAccountsResult = {
   // All accounts, registry order (creation order).
   accounts: readonly SfcAccount[]
   // The account whose namespace this session runs in.

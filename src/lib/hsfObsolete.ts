@@ -8,9 +8,9 @@ import type { HsfRule } from './hsfTypes'
 import { findObsoleteRulesWithLoadedWasm } from './wasm/wasmRuleEngine'
 
 /** Entry describing one obsolete rule and the covering rule index with reason. */
-export type ObsoleteEntry = { index: number; coveredBy: number; reason: string }
+type ObsoleteEntry = { index: number; coveredBy: number; reason: string }
 /** Summary report listing all obsolete rules. */
-export type ObsoleteReport = { obsolete: ObsoleteEntry[] }
+type ObsoleteReport = { obsolete: ObsoleteEntry[] }
 
 /**
  * Compute obsolete-rule coverage through the WASM engine only.

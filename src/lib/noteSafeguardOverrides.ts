@@ -99,9 +99,6 @@ import {
   formatOverridesStatKeyMutateList,
 } from './noteOverridesParser'
 
-// Backward-compatible alias for external callers.
-export type SafeguardCountAstNode = NoteCountAstNode
-
 // Answer sentinel for a slider whose on/off toggle is unchecked. Stored as the slider
 // group's answer in place of a numeric value; the resolver then applies the option's
 // else block. Shared with the UI so both sides agree on the encoding.
@@ -133,7 +130,7 @@ export const NOTE_SAFEGUARD_OVERRIDES_COUNT_MAX = SAFEGUARD_REQUIRED_COUNT_MAX
 
 /** Round + clamp a resolved count expression into the DSL's count bounds. One definition for
  *  both count families (`count` and `group.count`), which share the same grammar and bounds. */
-export const clampNoteSafeguardOverridesCount = (raw: number): number => Math.max(
+const clampNoteSafeguardOverridesCount = (raw: number): number => Math.max(
   NOTE_SAFEGUARD_OVERRIDES_COUNT_MIN,
   Math.min(NOTE_SAFEGUARD_OVERRIDES_COUNT_MAX, Math.round(raw)),
 )
@@ -187,7 +184,7 @@ export const NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_SUFFIXES: Record<string, keyof
 }
 
 /** The bare `group` grammar token — the family's base field, as `weight` is for `weight.<stat>`. */
-export const SAFEGUARD_GROUP_FIELD_BASE = 'group'
+const SAFEGUARD_GROUP_FIELD_BASE = 'group'
 
 /** The `group.` field prefix — one spelling shared by the parser, serializer and editor. */
 export const NOTE_SAFEGUARD_OVERRIDES_GROUP_FIELD_PREFIX = `${SAFEGUARD_GROUP_FIELD_BASE}.`
@@ -967,7 +964,7 @@ export const NOTE_SAFEGUARD_OVERRIDES_ANSWERS_KEY = 'NoteSafeguardOverridesAnswe
 // ── Public question definition types ─────────────────────────────────────────
 
 /** A single rendered option shown in the NoteDialog UI. */
-export type SafeguardNoteQuestionOption = {
+type SafeguardNoteQuestionOption = {
   id: string
   label: string
   detail: string | null
@@ -1011,7 +1008,7 @@ export type SafeguardNoteQuestionOption = {
 }
 
 /** A group within a rendered question (single / multi / slider). */
-export type SafeguardNoteQuestionGroup = {
+type SafeguardNoteQuestionGroup = {
   id: string
   type: NoteQuestionGroupType
   options: SafeguardNoteQuestionOption[]
@@ -1446,7 +1443,7 @@ const SAFEGUARD_QUESTION_MARKER_REGEX = new RegExp(
 // ── Public parse function ─────────────────────────────────────────────────────
 
 /** Parse all `<!-- safeguard-overrides … -->` markers in the note text. */
-export const parseNoteSafeguardOverrides = (
+const parseNoteSafeguardOverrides = (
   note: string,
   answers?: NoteSafeguardOverridesAnswers | null,
   preferredId?: string,

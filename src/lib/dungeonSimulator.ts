@@ -21,25 +21,23 @@ export const DUNGEON_SIM_DEFAULT_LEVEL: LevelMilestone = (
 )
 // Fixed run count per dungeon stage keeps variance stable and predictable.
 export const DUNGEON_SIM_RUNS_PER_DUNGEON = 100000 as const
-// Fallback run count keeps the main thread responsive when workers are unavailable.
-export const DUNGEON_SIM_FALLBACK_RUNS_PER_DUNGEON = 500 as const
 // Chunk size controls how often we stream partial results from the simulator.
 export const DUNGEON_SIM_BATCH_SIZE = 250 as const
 
-export type DungeonStageMode = 'normal' | 'hard'
+type DungeonStageMode = 'normal' | 'hard'
 export type DungeonStageSelection = {
   mode: DungeonStageMode
   stage: number
 }
 
 // Default stage selection for fallback weights (Normal 20 keeps the legacy baseline).
-export const DUNGEON_STAGE_DEFAULT_SELECTION: DungeonStageSelection = {
+const DUNGEON_STAGE_DEFAULT_SELECTION: DungeonStageSelection = {
   mode: 'normal',
   stage: 20,
 }
 
 // Valid stage ranges by mode keep UI and simulation aligned.
-export const DUNGEON_STAGE_RANGE_BY_MODE: Record<DungeonStageMode, { min: number; max: number }> = {
+const DUNGEON_STAGE_RANGE_BY_MODE: Record<DungeonStageMode, { min: number; max: number }> = {
   normal: { min: 1, max: 25 },
   hard: { min: 1, max: 10 },
 }
@@ -73,7 +71,7 @@ export const DUNGEON_BOOSTABLE_IDS: readonly DungeonBoostableId[] = [
 // Expose supported boost options for UI toggles.
 export const DUNGEON_BOOST_MODES: readonly DungeonBoostMode[] = ['off', '2x', '3x', '5x'] as const
 // Default boost selection keeps the drop pool uniform.
-export const DUNGEON_BOOST_DEFAULT: DungeonBoostSelection = { mode: 'off', setId: null }
+const DUNGEON_BOOST_DEFAULT: DungeonBoostSelection = { mode: 'off', setId: null }
 
 // Provide a stable default per dungeon so storage always has a baseline.
 export const resolveDungeonBoostDefault = (_dungeonId: DungeonBoostableId): DungeonBoostSelection => (
@@ -93,12 +91,12 @@ export const isBoostableDungeon = (dungeonId: DungeonId): dungeonId is DungeonBo
 )
 
 // Event dungeons are normal-only with stages 1..30.
-export const EVENT_STAGE_RANGE = { min: 1, max: 30 } as const
+const EVENT_STAGE_RANGE = { min: 1, max: 30 } as const
 // Event stages 26..30 map to Hard 1..10 when we need hard-mode weights.
 const EVENT_HARD_EQUIV_RANGE = { min: 26, max: 30 } as const
 
 // Default stage selections per dungeon (UI + persistence).
-export const DUNGEON_STAGE_DEFAULTS_BY_DUNGEON: Record<DungeonId, DungeonStageSelection> = {
+const DUNGEON_STAGE_DEFAULTS_BY_DUNGEON: Record<DungeonId, DungeonStageSelection> = {
   iceGolem: { mode: 'hard', stage: 10 },
   fireKnight: { mode: 'hard', stage: 10 },
   dragon: { mode: 'hard', stage: 10 },
@@ -633,7 +631,7 @@ export type DungeonSimBreakdown = {
 }
 
 // Detail item for substat-specific queries (stored per drop).
-export type DungeonSimDetailItem = {
+type DungeonSimDetailItem = {
   slot: ArtifactTypeId
   main: StatVariant
   // Initial substat variants at level 0.
@@ -686,7 +684,7 @@ export type DungeonSimCell = {
 }
 
 // Per-set results keyed by level milestone.
-export type DungeonSimSetResults = {
+type DungeonSimSetResults = {
   levels: Record<LevelMilestone, DungeonSimCell>
   summary: DungeonSimCell
 }
@@ -705,20 +703,12 @@ export type DungeonSimProgress = {
   runsPerDungeon: number
 }
 
-// Streaming session for dungeon simulation (supports incremental batches).
-export type DungeonSimSession = {
-  runBatch: (batchRuns: number, dungeonIds?: DungeonId[]) => void
-  getResults: () => DungeonSimResults
-  getProgress: () => DungeonSimProgress
-  isComplete: () => boolean
-}
-
 // Results and progress keyed by spotlight so the event toggle can swap instantly.
 export type DungeonSimSpotlightResults = Record<EventSpotlightSelection, DungeonSimResults>
 export type DungeonSimSpotlightProgress = Record<EventSpotlightSelection, DungeonSimProgress>
 
 // Streaming session for dungeon simulation with both spotlight sets precomputed.
-export type DungeonSimSpotlightSession = {
+type DungeonSimSpotlightSession = {
   runBatch: (batchRuns: number, dungeonIds?: DungeonId[]) => void
   getResultsBySpotlight: () => DungeonSimSpotlightResults
   getProgressBySpotlight: () => DungeonSimSpotlightProgress
@@ -1321,80 +1311,6 @@ const finalizeDungeonResults = (runtime: DungeonSimRuntime): DungeonSimDungeonRe
   return results
 }
 
-// Build a streaming simulation session so callers can run in batches.
-export const createDungeonSimSession = (params: {
-  rules: HsfRuleWithRecipe[]
-  substatTargets: SubstatTargetTable
-  selections?: Partial<Record<DungeonId, DungeonStageSelection>>
-  spotlight?: EventSpotlightSelection
-  mode?: DungeonSimMode
-  runs?: number
-}): DungeonSimSession => {
-  // Default to the fixed run count when none is supplied.
-  const runs = params.runs ?? DUNGEON_SIM_RUNS_PER_DUNGEON
-  // Default to snapshot mode so legacy callers keep current behavior.
-  const mode = params.mode ?? DUNGEON_SIM_MODE_DEFAULT
-  // Spotlight defaults to the current event rotation.
-  const spotlight = params.spotlight ?? EVENT_SPOTLIGHT_DEFAULT
-  // Build per-dungeon runtimes so batches can iterate efficiently.
-  const runtimes = new Map<DungeonId, DungeonSimRuntime>()
-  for (const dungeonId of DUNGEON_IDS) {
-    runtimes.set(dungeonId, createDungeonRuntime({
-      dungeonId,
-      runs,
-      spotlight,
-      mode,
-      ...(params.selections?.[dungeonId] ? { selection: params.selections[dungeonId] } : {}),
-    }))
-  }
-  // Total progress counts every run across every dungeon.
-  const total = runs * DUNGEON_IDS.length
-  // Materialize completed counts per dungeon for UI consumption.
-  const getCompletedByDungeon = (): Record<DungeonId, number> => {
-    const map = {} as Record<DungeonId, number>
-    for (const dungeonId of DUNGEON_IDS) {
-      map[dungeonId] = runtimes.get(dungeonId)?.completed ?? 0
-    }
-    return map
-  }
-  // Progress snapshot drives streaming UI updates.
-  const getProgress = (): DungeonSimProgress => ({
-    completed: Array.from(runtimes.values()).reduce((sum, runtime) => sum + runtime.completed, 0),
-    total,
-    completedByDungeon: getCompletedByDungeon(),
-    runsPerDungeon: runs,
-  })
-  // Finalize the current accumulators into a DungeonSimResults payload.
-  const getResults = (): DungeonSimResults => {
-    const results: DungeonSimResults = {} as DungeonSimResults
-    for (const dungeonId of DUNGEON_IDS) {
-      const runtime = runtimes.get(dungeonId)
-      if (!runtime) continue
-      results[dungeonId] = finalizeDungeonResults(runtime)
-    }
-    return results
-  }
-  // Run a batch across every dungeon runtime.
-  const runBatch = (batchRuns: number, dungeonIds?: DungeonId[]) => {
-    const normalizedBatch = Math.max(0, Math.floor(batchRuns))
-    if (normalizedBatch <= 0) return
-    // When dungeon ids are supplied, only run the requested subset.
-    const targetIds = dungeonIds && dungeonIds.length > 0 ? new Set(dungeonIds) : null
-    for (const [dungeonId, runtime] of runtimes.entries()) {
-      if (targetIds && !targetIds.has(dungeonId)) continue
-      runDungeonBatch(runtime, params.rules, params.substatTargets, normalizedBatch)
-    }
-  }
-  // Completion check mirrors the aggregated progress totals.
-  const isComplete = (): boolean => getProgress().completed >= total
-  return {
-    runBatch,
-    getResults,
-    getProgress,
-    isComplete,
-  }
-}
-
 // Build a streaming session that precomputes both event spotlight variants.
 export const createDungeonSimSpotlightSession = (params: {
   rules: HsfRuleWithRecipe[]
@@ -1626,17 +1542,3 @@ export const createDungeonSimSpotlightSession = (params: {
   }
 }
 
-// Simulate every dungeon with the same rules and substat targets.
-export const simulateDungeonDrops = (params: {
-  rules: HsfRuleWithRecipe[]
-  substatTargets: SubstatTargetTable
-  selections?: Partial<Record<DungeonId, DungeonStageSelection>>
-  spotlight?: EventSpotlightSelection
-  mode?: DungeonSimMode
-  runs?: number
-}): DungeonSimResults => {
-  const runs = params.runs ?? DUNGEON_SIM_RUNS_PER_DUNGEON
-  const session = createDungeonSimSession({ ...params, runs })
-  session.runBatch(runs)
-  return session.getResults()
-}

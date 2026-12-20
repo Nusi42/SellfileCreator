@@ -48,7 +48,7 @@ const CONSTRAINT_FIELDS: Array<{ field: 'setTokens' | 'unsetTokens' | 'excludedT
 // Section caption shared by constraints / slider / effects headers (one look everywhere).
 const SECTION_CAPTION_SX = { fontWeight: 700, color: 'text.secondary', letterSpacing: 0.2 } as const
 
-export interface OptionEditorCardProps {
+interface OptionEditorCardProps {
   hostDomain: OverridesDomain
   option: DraftOption
   index: number

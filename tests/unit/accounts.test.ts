@@ -515,5 +515,3 @@ test('deleteAccount drops its id even when another tab re-persisted it', () => {
   const after = JSON.parse(local.getItem(ACCOUNTS_REGISTRY_KEY)!) as { accounts: { id: string }[] }
   assert.equal(after.accounts.some((a) => a.id === doomed.id), false, 'deleted id stays deleted despite the racing re-add')
 })
-
-export const __accountsTestMarker = true

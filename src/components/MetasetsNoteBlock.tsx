@@ -17,7 +17,7 @@ import { getLocalizedGearSetName, compareArtifactSets } from '../lib/types'
 import { resolveMetasetDisplayGlyph } from '../lib/metasets'
 import { NoteRenderContext } from './NoteDialog'
 
-export type MetasetsNoteBlockProps = Record<string, unknown>
+type MetasetsNoteBlockProps = Record<string, unknown>
 
 export default function MetasetsNoteBlock(_props: MetasetsNoteBlockProps) {
   // Consume context before any conditional returns to satisfy the Rules of Hooks.

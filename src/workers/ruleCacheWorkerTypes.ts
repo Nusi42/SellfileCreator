@@ -15,7 +15,7 @@ import type { GearInspectorMatchWorkerItemResult } from './gearInspectorMatchWor
 import type { ProgressSnapshot } from '../types/progress'
 import type { ImprovementChanceWasmEntry } from '../lib/wasm/wasmRuleEngine'
 
-export type RuleCacheBuilderCountRequest = {
+type RuleCacheBuilderCountRequest = {
   id: number
   kind: 'builderCount'
   payload: {
@@ -24,7 +24,7 @@ export type RuleCacheBuilderCountRequest = {
   }
 }
 
-export type RuleCacheBuilderCountResponse = {
+type RuleCacheBuilderCountResponse = {
   id: number
   kind: 'builderCount:done'
   payload: {
@@ -102,7 +102,7 @@ export type RuleCachePipelineResponse = {
   }
 }
 
-export type RuleCachePipelineProgressResponse = {
+type RuleCachePipelineProgressResponse = {
   id: number
   kind: 'pipeline:progress'
   payload: ProgressSnapshot
@@ -112,7 +112,7 @@ export type RuleCachePipelineProgressResponse = {
 // scoring worker) so the rule-engine WASM module is inlined into the bundle only
 // once per worker, not once per consumer. Reuses the warmed WASM instance already
 // loaded for pipeline work.
-export type RuleCacheScoreCandidatesRequest = {
+type RuleCacheScoreCandidatesRequest = {
   id: number
   kind: 'scoreCandidates'
   payload: {
@@ -138,7 +138,7 @@ export type RuleCacheScoreCandidatesRequest = {
   }
 }
 
-export type RuleCacheScoreCandidatesResponse = {
+type RuleCacheScoreCandidatesResponse = {
   id: number
   kind: 'scoreCandidates:done'
   payload: {
@@ -146,7 +146,7 @@ export type RuleCacheScoreCandidatesResponse = {
   }
 }
 
-export type RuleCacheErrorResponse = {
+type RuleCacheErrorResponse = {
   id: number
   kind: 'error'
   error: string
@@ -162,7 +162,7 @@ export type RuleCacheWorkerResponse =
 // One-time initialization message sent from the main thread immediately after spawning
 // the worker. The worker awaits this before processing any pipeline message so the WASM
 // bytes only live in the main bundle — not duplicated in the worker IIFE.
-export type RuleCacheWorkerInitWasmRequest = {
+type RuleCacheWorkerInitWasmRequest = {
   kind: 'init-wasm'
   wasmModule: WebAssembly.Module
   // Dev-only: the active packet-capture session id (null when capture is off). When set,

@@ -86,7 +86,7 @@ export type BackgroundAccountPushOutcome =
   | { kind: 'noDocument'; account: SfcAccount }
   | { kind: 'failed'; account: SfcAccount; message: string }
 
-export type BackgroundAccountPushDeps = {
+type BackgroundAccountPushDeps = {
   // The LIVE session's WebSocket sender (useExternalCommands.sendRequest) — background
   // pushes ride the same connection RSL Helper is streaming on.
   sendRequest: (method: ExternalWsRequestMethod, payload: unknown) => Promise<ExternalWsResponse>

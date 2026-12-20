@@ -6,7 +6,7 @@
 
 function two(n: number): string { return String(n).padStart(2, '0') }
 
-export function buildTimestamp(d: Date = new Date()): string {
+function buildTimestamp(d: Date = new Date()): string {
   return `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}`
 }
 

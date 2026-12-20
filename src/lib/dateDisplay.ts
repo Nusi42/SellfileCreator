@@ -7,7 +7,7 @@
 
 import { stalenessDurationParts, stalenessMinutes, stalenessTier } from './stalenessRamp'
 
-export type DateDisplayFormatOptions = Pick<Intl.DateTimeFormatOptions, 'dateStyle' | 'timeStyle'>
+type DateDisplayFormatOptions = Pick<Intl.DateTimeFormatOptions, 'dateStyle' | 'timeStyle'>
 
 const DEFAULT_FORMAT_OPTIONS: DateDisplayFormatOptions = {
   dateStyle: 'medium',

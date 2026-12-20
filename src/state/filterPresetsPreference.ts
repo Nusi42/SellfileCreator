@@ -33,7 +33,7 @@ import {
   type GearInspectorSubstatSortState,
 } from './gearInspectorSubstatSortPreferences'
 
-export const FILTER_PRESETS_STORAGE_KEY = 'sellfileCreator.filterPresets.v1'
+const FILTER_PRESETS_STORAGE_KEY = 'sellfileCreator.filterPresets.v1'
 export const FILTER_PRESETS_VERSION = 1 as const
 
 export type FilterPresetView = {
@@ -272,7 +272,7 @@ const makeScopedSellSnapshot = (slotIds?: number[]): FilterPresetSnapshot => {
  * Shipped filter presets shown at the top of the preset menu by default.
  * They are non-deletable (`builtin: true`) but can be freely reordered.
  */
-export const BUILTIN_FILTER_PRESETS: readonly FilterPreset[] = [
+const BUILTIN_FILTER_PRESETS: readonly FilterPreset[] = [
   {
     id: 'builtin:all-artifacts',
     name: 'All Artifacts',
@@ -418,8 +418,6 @@ const presetsStore = createLocalStorageStore<FilterPreset[]>({
 })
 
 export const useFilterPresetsPreference = createLocalStorageStateHook(presetsStore)
-
-export const getFilterPresetsSnapshot = (): readonly FilterPreset[] => presetsStore.getSnapshot()
 
 /**
  * Structural equality between two filter-preset snapshots, used to decide whether a
