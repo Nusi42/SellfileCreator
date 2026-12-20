@@ -113,7 +113,8 @@ Each piece comes back with `keep`, `matched` and `safeguarded`:
   Nothing said to sell it, and gear is never sold on silence. Worth showing differently
   from a real decision: it usually means the sell file does not cover that kind of gear.
 - **`keep=false`, `matched=true`** — a rule decided to sell it.
-- **`safeguarded=true`** — a rule would have sold it and a safeguard rule saved it. A
+- **`safeguarded=true`** — a safeguard rule decided to keep it: a rule would have sold it,
+  no rule named it, or the only rule keeping it is marked as not counting for safeguards. A
   written-out sell file cannot express this; only a live decision can tell you.
 
 `safeguardRanks` gives you the reasoning behind the safeguards: where each piece placed, which

@@ -213,6 +213,219 @@
         }
       ]
     },
+    "ignored-recipe-yields-to-safeguard.sfc": {
+      "ruleCount": 9,
+      "bySource": {
+        "safeguards": 8,
+        "sfc": 1
+      },
+      "verdicts": [
+        {
+          "artifactId": 2817,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 2823,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 2936,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 2966,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 3652,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 4394,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 4402,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 4621,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 4622,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 5217,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 5400,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 5817,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 5818,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 6801,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 7380,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 7733,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 7800,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 7861,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 9070,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 9567,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 14263,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 15245,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 15718,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 15723,
+          "keep": true,
+          "matched": true,
+          "safeguarded": true
+        },
+        {
+          "artifactId": 16067,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 16634,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 19078,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 21382,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 21545,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 25068,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 25287,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 25798,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 25867,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        },
+        {
+          "artifactId": 25878,
+          "keep": true,
+          "matched": true,
+          "safeguarded": false
+        }
+      ]
+    },
     "metaset-selected-recipe.sfc": {
       "ruleCount": 6,
       "bySource": {

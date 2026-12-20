@@ -41,9 +41,10 @@ pub struct Verdict {
     pub matched: bool,
     // RecipeName of the deciding rule; None for an unnamed rule or an unmatched piece.
     pub rule_name: Option<String>,
-    // Kept ONLY because a safeguard overrode a rule that would have sold it. This is the
-    // third verdict state a `.hsf` cannot express, since the safeguard source marker is
-    // stripped on export — the single biggest reason this DLL exists.
+    // Kept, and a safeguard decided it: a rule would have sold it, no rule named it, or the
+    // only rule keeping it opted out of safeguard coverage. The app's third verdict state
+    // (`isMatchKeptBySafeguard`), which a `.hsf` cannot express, since the safeguard source
+    // marker is stripped on export — the single biggest reason this DLL exists.
     pub safeguarded: bool,
 }
 
@@ -392,8 +393,7 @@ fn project_safeguard_ranks(
 
 // Evaluate every piece against the merged rules and resolve one verdict each.
 //
-// ONE evaluation answers both questions, because the engine already reports two channels
-// per item and they mean exactly what the two questions ask:
+// The engine reports two channels per item:
 //
 //   first_match             — the DECISION. A safeguard keep-override, when one fires,
 //                             lands here (matcher_evaluator promotes it into first_match).
@@ -404,9 +404,16 @@ fn project_safeguard_ranks(
 // the verdict inverts the meaning and reports SELL for every piece a safeguard rescued —
 // the exact bug this DLL exists to avoid.
 //
-// The two channels differing IS the third verdict state: a rule would have sold the piece
-// and a safeguard re-kept it. A `.hsf` cannot express that, because the safeguard source
-// marker is stripped on export.
+// SAFEGUARDED is the app's third state (`isMatchKeptBySafeguard`): the DECIDING rule is a
+// safeguard's. A `.hsf` cannot express that, because the safeguard source marker is
+// stripped on export.
+//
+// `ignore_safeguard_recipe_indices` are the recipes that opted out of counting as safeguard
+// coverage (`derive_ignore_safeguard_recipe_indices`), the same list the app hands its
+// evaluator (`buildIgnoreSafeguardRecipeIndices`): a keep from one of them does not stop a
+// safeguard from deciding the piece. Without it the recipe kept deciding here while the
+// app's preview showed the safeguard.
+//
 // Takes the merged rules BY VALUE: configure_engine needs them owned, so a borrow here
 // would only move the deep copy of a list that runs to tens of thousands of rules onto this
 // side of the call. A caller that also wants to return them clones once, deliberately.
@@ -417,6 +424,7 @@ pub fn evaluate_verdicts(
     rows: &[SafeguardCollectRowIn],
     merged_rules: Vec<RuleRaw>,
     recipe_modes: Vec<String>,
+    ignore_safeguard_recipe_indices: Option<Vec<i64>>,
 ) -> Result<Vec<Verdict>, String> {
     // Rule names captured BEFORE configure_engine consumes the rules; EvalMatch.rule_index
     // points into this same order. A blank name counts as absent so a caller shows
@@ -449,24 +457,23 @@ pub fn evaluate_verdicts(
     // triggers a second `evaluate_item` pass whose result is discarded in this shape, and
     // measuring it here showed no verdict changes either way — the app passes it because
     // its own caller reuses baseline matches for chip rendering, which this crate does not.
-    let results = evaluate_engine(items, EvaluateOptionsRaw::default())?;
+    let options = EvaluateOptionsRaw {
+        ignore_safeguard_recipe_indices,
+        ..EvaluateOptionsRaw::default()
+    };
+    let results = evaluate_engine(items, options)?;
 
     let mut verdicts = Vec::with_capacity(results.len());
     for result in &results {
-        // The decision channel. A safeguard keep-override, when one fires, is promoted
-        // into first_match by the evaluator, so this already reflects the rescue.
+        // The decision channel, with any safeguard rescue already promoted into it.
         let decided = result.first_match.as_ref();
         // No matching rule means KEEP. Never sell gear the sellfile did not call out: a
         // full export encodes "sell the rest" as an explicit trailing catch-all, so a
         // no-match only arises for a partial or hand-written file, where keep is the safe
         // default for an irreversible action.
         let keep = decided.map(|m| m.keep).unwrap_or(true);
-        // The baseline channel: what the sellfile decides WITHOUT the safeguard keeps.
-        let baseline_keep = result.first_non_excluded_match.as_ref().map(|m| m.keep).unwrap_or(true);
-        // Safeguarded: a rule would have sold it and a safeguard re-kept it. The
-        // evaluator flags the deciding match as a keep-override source, which is the
-        // same fact seen from the rule side; both must agree for the flag to be set.
-        let safeguarded = keep && !baseline_keep && decided.map(|m| m.is_keep_override_source).unwrap_or(false);
+        // Safeguarded: kept, and the deciding rule is a safeguard's — the app's definition.
+        let safeguarded = keep && decided.is_some_and(|m| m.is_keep_override_source);
         verdicts.push(Verdict {
             artifact_id: result.item_id,
             keep,
@@ -530,7 +537,12 @@ pub fn decide_with(sfc: &str, compact: &[NativeArtifactIn], options: DecideOptio
     } else {
         Vec::new()
     };
-    let verdicts = evaluate_verdicts(&rows, merged_rules, recipe_modes)?;
+    let verdicts = evaluate_verdicts(
+        &rows,
+        merged_rules,
+        recipe_modes,
+        derive_ignore_safeguard_recipe_indices(&parsed),
+    )?;
     // Only computed on request — see DecideOptions::improvement_chances.
     let improvement_chances = if options.improvement_chances {
         let (entries, _diag) =
@@ -648,7 +660,13 @@ pub fn bench_stages(sfc: &str, compact: &[NativeArtifactIn]) -> StageTimings {
     timings.merged_count = merged_rules.len();
 
     let t = Instant::now();
-    let _verdicts = evaluate_verdicts(&rows, merged_rules, recipe_modes).expect("evaluate");
+    let _verdicts = evaluate_verdicts(
+        &rows,
+        merged_rules,
+        recipe_modes,
+        derive_ignore_safeguard_recipe_indices(&parsed),
+    )
+    .expect("evaluate");
     timings.evaluate_ms = t.elapsed().as_secs_f64() * 1000.0;
 
     let t = Instant::now();

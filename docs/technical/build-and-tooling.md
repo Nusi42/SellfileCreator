@@ -570,12 +570,12 @@ stateless one-shot, so the cost is inherent here rather than cacheable.
 
 **Parity status.** On a real 8,388-piece vault, the DLL and the app now agree on the
 keep/sell decision for EVERY piece, with identical rule composition (26,380 recipe rules,
-5 catch-all, 10,846 safeguard placeholders, 6,516 safeguard artifact keeps). The one
-remaining difference is the `safeguarded` FLAG on 43 pieces, all of which both sides KEEP:
-the app names a safeguard as the deciding rule where the DLL names a recipe. That is the
-`safeguarded` semantics question — the app defines it as "the deciding rule's source is
-safeguards" (`isMatchKeptBySafeguard`), while this crate defines it as a rescue (kept, with
-the baseline selling). The two disagree only when a recipe and a safeguard both keep a piece.
+5 catch-all, 10,846 safeguard placeholders, 6,516 safeguard artifact keeps). The
+`safeguarded` flag agrees too, since the decision hands the recipes marked
+`IgnoredBySafeguards` to EVALUATION as well as to detection (`ignoreSafeguardRecipeIndices`,
+as the app does). Without that, a keep from such a recipe stayed the deciding match, so the
+DLL named the recipe where the app's preview named the safeguard, on every piece a marked
+recipe and a safeguard both keep.
 
 **Decision parity is tested, not just measured.** Two committed tests pin the DLL against the
 app, and they cover different halves:
@@ -697,9 +697,11 @@ and they are NOT interchangeable:
   The app reads exactly this pair: `firstMatch` for the verdict, `firstNonExcludedMatch`
   as `baseMatch` (`App.tsx`).
 
-So `safeguarded` = decided-keep AND baseline-sell AND the deciding match is a
-keep-override source — one evaluation, no second pass. Reading the non-excluded channel
-as the verdict inverts the meaning and reports SELL for every safeguard-rescued piece.
+So `safeguarded` = decided-keep AND the deciding match is a keep-override (safeguard)
+source — the app's `isMatchKeptBySafeguard`, one evaluation, no second pass. It covers a
+rescue from a selling rule, a piece no recipe matched, and a piece whose only keeping
+recipe is marked `IgnoredBySafeguards`. Reading the non-excluded channel as the verdict
+inverts the meaning and reports SELL for every safeguard-rescued piece.
 A no-match is **KEEP**: never sell gear the sellfile did not call out.
 
 **Internal pipeline** (per call to `sfc_decide`; stages live in `pipeline.rs` so the

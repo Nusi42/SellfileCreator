@@ -326,7 +326,7 @@ fn a_named_rule_reaches_the_caller() {
     let rows = sfc_engine::pipeline::build_rows(&compact);
 
     let verdicts =
-        evaluate_verdicts(&rows, rules, vec![RECIPE_MODE_ACTIVE.to_string()]).expect("evaluation must succeed");
+        evaluate_verdicts(&rows, rules, vec![RECIPE_MODE_ACTIVE.to_string()], None).expect("evaluation must succeed");
     let verdict = verdict_for(&verdicts, 60);
     assert!(!verdict.keep, "the rule sells it");
     assert!(verdict.matched, "a rule decided it");
@@ -728,23 +728,25 @@ fn sfc_safeguarding_an_otherwise_unmatched_piece() -> String {
     .to_string()
 }
 
-// `safeguarded` must mean "a rule would have sold this and a safeguard re-kept it", so a
-// piece no recipe condemns must NOT be flagged — it was never at risk.
-//
-// The baseline channel is what keeps this honest: the evaluator seeds
-// `first_non_excluded_match` from the PRE-override match, so a safeguard's own keep never
-// stands in for "what the sellfile decides on its own". Pinned so that seeding cannot
-// regress into reporting the override as the baseline, which would flag every safeguard
-// keep as a rescue.
+// `safeguarded` is the app's third state (`isMatchKeptBySafeguard`): the DECIDING rule is a
+// safeguard's. A piece no recipe matches is kept by default, and when a safeguard protects
+// it the safeguard is what decides it — the app's preview then shows it as safeguarded, so
+// the DLL must too. The pieces the safeguard leaves alone stay plain unmatched keeps.
 #[test]
-fn an_unthreatened_piece_is_not_flagged_as_rescued() {
+fn a_piece_only_a_safeguard_matches_reads_as_safeguarded() {
     let sfc = sfc_safeguarding_an_otherwise_unmatched_piece();
     let verdicts = decide_rows(&sfc, spd_ladder());
+    // The quota protects some of the ladder, so the assertions below are not vacuous.
+    assert!(
+        verdicts.iter().any(|v| v.safeguarded),
+        "the safeguard protects at least one piece"
+    );
     for verdict in &verdicts {
         assert!(verdict.keep, "no recipe sells a chestplate in this sellfile");
-        assert!(
-            !verdict.safeguarded,
-            "artifact {} was never condemned, so nothing rescued it",
+        // A match here can only be the safeguard's: the one recipe sells rings.
+        assert_eq!(
+            verdict.safeguarded, verdict.matched,
+            "artifact {}: decided by the safeguard exactly when it matched at all",
             verdict.artifact_id
         );
     }

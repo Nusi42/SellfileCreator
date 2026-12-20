@@ -183,7 +183,7 @@ extern "C" {
  *         "matched":     true,     // did any rule cover this piece at all
  *         "ruleName":    "...",    // name of the deciding rule, or null if the rule
  *                                  // has no name or nothing matched
- *         "safeguarded": false     // kept only because a safeguard overrode a sell rule
+ *         "safeguarded": false     // kept, and a safeguard rule decided it
  *       }
  *     ],
  *
@@ -221,7 +221,9 @@ extern "C" {
  *                              showing differently: it usually means the sell file does
  *                              not cover that kind of gear.
  *   keep=false, matched=true   A rule decided to sell it.
- *   safeguarded=true           A rule would have sold it and a safeguard rule saved it.
+ *   safeguarded=true           A safeguard rule decided to keep it: a rule would have
+ *                              sold it, no rule named it, or the only rule keeping it
+ *                              is one the file marks as not counting for safeguards.
  *                              Only a live decision can tell you this; a written-out
  *                              sell file has no way to express it.
  *

@@ -146,7 +146,7 @@ against is carried separately (`sub_values`) and is what makes numeric rules fir
       "keep": true,
       "matched": true,        // false = no rule covered it → kept by DEFAULT
       "ruleName": "…",        // deciding rule's RecipeName, or null
-      "safeguarded": false    // kept ONLY because a safeguard overrode a selling rule
+      "safeguarded": false    // kept, and a safeguard rule decided it
     }
   ],
   "safeguardRanks": [
@@ -176,8 +176,10 @@ Four semantics that must not drift:
   evaluator promotes a safeguard keep-override into `first_match`, and the app reads the
   same pair (`firstMatch` / `baseMatch`). Reading the non-excluded channel as the decision
   reports SELL for every rescued piece.
-- **`safeguarded`** = decided-keep AND baseline-sell AND the deciding match is a
-  keep-override source. A `.hsf` cannot express this state — `cleanHsfForExport` strips the
+- **`safeguarded`** = decided-keep AND the deciding match is a keep-override (safeguard)
+  source — the app's `isMatchKeptBySafeguard`. The recipes marked `IgnoredBySafeguards` go
+  to evaluation as well as to detection, so a keep from one of them does not stand in for
+  the safeguard. A `.hsf` cannot express this state — `cleanHsfForExport` strips the
   `__source: "safeguards"` marker — which is the main reason this DLL exists.
 - **The recipe-mode vector carries exactly three tokens.** `RECIPE_MODE_ACTIVE` /
   `_DISABLED` / `_SEPARATOR` (`matcher_evaluator.rs`) are the one spelling, matching the

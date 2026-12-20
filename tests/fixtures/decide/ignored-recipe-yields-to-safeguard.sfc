@@ -1,0 +1,49 @@
+{
+  "Version": "1.0",
+  "Recipes": [
+    {
+      "appearance": {
+        "name": "Keep everything"
+      },
+      "keep": true,
+      "IgnoredBySafeguards": true,
+      "Rank": "Any",
+      "Rarity": "Any",
+      "substats": [],
+      "minCount": 0
+    }
+  ],
+  "Safeguards": [
+    {
+      "appearance": {
+        "name": "Protect: best SPD"
+      },
+      "requiredCount": 1,
+      "activation": "always",
+      "countMode": {
+        "perRule": false,
+        "perSet": false,
+        "perFaction": false,
+        "perMainStat": false,
+        "perSlot": true
+      },
+      "tuple": {
+        "slots": [],
+        "sets": [],
+        "ranks": [],
+        "rarities": [],
+        "mainStats": [],
+        "factions": []
+      },
+      "substats": [
+        "SPD"
+      ],
+      "substatMatch": "1",
+      "substatWeights": {
+        "SPD": 1.0
+      }
+    }
+  ],
+  "SafeguardsEnabled": true,
+  "RecipesEnabled": true
+}
