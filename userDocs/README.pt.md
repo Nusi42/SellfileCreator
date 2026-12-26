@@ -356,7 +356,7 @@ Todos os exemplos usam alvos de substats de 6★ por unidade de rolagem: SPD=5, 
 - Traduções: Os pacotes de release incluem modelos de localização em `i18n/` (p. ex., `i18n/pt-PT.l10n.json`).
 - Editar e testar: Abre a app e arrasta o teu `*.l10n.json` editado para o aplicar de imediato à sessão atual (não é necessária nem possível qualquer instalação).
 - Enviar correções: Envia o JSON atualizado por mensagem no Discord. Mantém as chaves inalteradas; as chaves em falta voltam ao inglês.
-- Idiomas integrados: Todos os idiomas incluídos são compilados no único HTML, por isso a app funciona totalmente offline. As tuas correções entram na próxima versão.
+- Idiomas integrados: Todos os idiomas incluídos são compilados no único HTML, por isso a app funciona totalmente offline.
 - `Stream-Helper-DB-to-Creator.bat` inicia o DB watcher e transmite a base padrão do RSL Helper para o Sellfile Creator para facilitar a verificação das receitas ao vivo.
 
 ## Agradecimentos

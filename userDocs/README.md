@@ -362,7 +362,7 @@ Examples below assume 6★ Substat Target Values (per roll unit): SPD=5, CR%=5, 
 - Translations: Release zips include localization templates under `i18n/` (e.g., `i18n/en-US.l10n.json`).
 - Edit & test: Open the app and drag your edited `*.l10n.json` onto it to apply immediately for the current session (no install needed or possible).
 - Submit fixes: Send the updated JSON via Discord message. Keep keys unchanged; missing keys fall back to English.
-- Built-in languages: All shipped languages are compiled into the single HTML so the app works fully offline. Your fixes will be integrated into the next release.
+- Built-in languages: All shipped languages are compiled into the single HTML so the app works fully offline.
 - `Stream-Helper-DB-to-Creator.bat` launches the DB watcher and streams the default RSL Helper database into Sellfile Creator to make live recipe checks easier.
 
 ## Acknowledgements

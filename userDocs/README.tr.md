@@ -356,7 +356,7 @@ Tüm örneklerde rulo başına 6★ alt stat hedefleri: SPD=5, CR%=5, CDMG%=5.
 - Çeviriler: Yayın paketleri `i18n/` altında yerelleştirme şablonları içerir (örn. `i18n/tr-TR.l10n.json`).
 - Düzenle ve test et: Uygulamayı açıp düzenlediğin `*.l10n.json` dosyasını üzerine sürükleyerek anlık oturumda hemen uygula (herhangi bir kurulum gerekmez veya yapılamaz).
 - Düzeltme gönder: Güncellenmiş JSON’u Discord mesajı olarak gönder. Anahtarları değiştirme; eksik anahtarlar İngilizceye geri döner.
-- Yerleşik diller: Gönderilen tüm diller tek HTML dosyasına derlenir, bu yüzden uygulama tamamen çevrimdışı çalışır. Düzeltmelerin bir sonraki sürüme eklenir.
+- Yerleşik diller: Gönderilen tüm diller tek HTML dosyasına derlenir, bu yüzden uygulama tamamen çevrimdışı çalışır.
 - `Stream-Helper-DB-to-Creator.bat` DB watcher’ı başlatır ve varsayılan RSL Helper veritabanını Sellfile Creator’a aktarır, böylece reçete’leri canlı kontrol etmek daha kolay olur.
 
 ## Teşekkürler

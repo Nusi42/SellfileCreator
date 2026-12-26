@@ -398,7 +398,7 @@ Exemplo: Soma de rolagens com curingas (2 substats)
 - Traduções: Os pacotes de lançamento incluem modelos de localização em `i18n/` (por exemplo, `i18n/pt-BR.l10n.json`).
 - Editar e testar: Abra o app e arraste o seu `*.l10n.json` editado para aplicá-lo imediatamente à sessão atual (nenhuma instalação é necessária ou possível).
 - Enviar correções: Envie o JSON atualizado por mensagem no Discord. Mantenha as chaves inalteradas; as chaves ausentes voltam para o inglês.
-- Idiomas integrados: Todos os idiomas distribuídos são compilados no único HTML, então o app funciona totalmente offline. Suas correções serão incluídas no próximo lançamento.
+- Idiomas integrados: Todos os idiomas distribuídos são compilados no único HTML, então o app funciona totalmente offline.
 - `Stream-Helper-DB-to-Creator.bat` inicia o DB watcher e transmite o banco padrão do RSL Helper para o Sellfile Creator para facilitar a checagem das receitas ao vivo.
 
 ## Agradecimentos

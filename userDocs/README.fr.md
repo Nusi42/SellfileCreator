@@ -418,7 +418,7 @@ Exemple : Somme des jets avec jokers (2 sous-stats)
 - Traductions : Les archives de release contiennent des modèles de localisation dans `i18n/` (ex. `i18n/fr-FR.l10n.json`).
 - Modifier & tester : Ouvrez l’app et déposez votre `*.l10n.json` modifié pour l’appliquer immédiatement à la session en cours (aucune installation nécessaire ni possible).
 - Envoyer des corrections : Transmettez le JSON mis à jour par message Discord. Ne changez pas les clés ; les clés manquantes repassent en anglais.
-- Langues intégrées : Toutes les langues livrées sont compilées dans l’unique fichier HTML, l’app fonctionne donc entièrement hors ligne. Vos corrections seront intégrées à la prochaine version.
+- Langues intégrées : Toutes les langues livrées sont compilées dans l’unique fichier HTML, l’app fonctionne donc entièrement hors ligne.
 - `Stream-Helper-DB-to-Creator.bat` démarre le DB watcher et diffuse la base RSL Helper par défaut dans Sellfile Creator pour vérifier les recettes en direct plus facilement.
 
 ## Remerciements

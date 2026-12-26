@@ -14,8 +14,8 @@ repeat the problem: the Sellfile Creator version or the commit, the steps, what 
 expected and what happened, and how serious you think it is. Never attach your real gear
 database, account names or player ids; describe them or use made-up examples.
 
-You will get an answer within a week. Once the problem is fixed, the fix ships in a release
-with a short note, and you are named as the finder if you wish.
+Once the problem is fixed, the fix ships in a release with a short note, and you are named
+as the finder if you wish.
 
 ## What is covered
 

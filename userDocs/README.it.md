@@ -388,7 +388,7 @@ Esempio: somma dei roll con jolly (2 sotto-stat)
 - Traduzioni: gli archivi di rilascio includono modelli di localizzazione in `i18n/` (ad es. `i18n/it-IT.l10n.json`).
 - Modifica e test: apri l’app e trascina il tuo `*.l10n.json` modificato per applicarlo subito alla sessione corrente (nessuna installazione necessaria o possibile).
 - Invio correzioni: invia il JSON aggiornato tramite messaggio su Discord. Mantieni le chiavi invariate; quelle mancanti tornano all’inglese.
-- Lingue integrate: tutte le lingue distribuite sono compilate nell’unico HTML, quindi l’app funziona completamente offline. Le tue correzioni saranno incluse nel prossimo rilascio.
+- Lingue integrate: tutte le lingue distribuite sono compilate nell’unico HTML, quindi l’app funziona completamente offline.
 - `Stream-Helper-DB-to-Creator.bat` avvia il DB watcher e trasmette il database predefinito di RSL Helper in Sellfile Creator per controllare le ricette in tempo reale più facilmente.
 
 ## Ringraziamenti
