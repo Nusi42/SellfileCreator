@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please look into the
+        [user guide](https://github.com/Nusi42/SellfileCreator/blob/main/userDocs/README.md)
+        first, and check that the problem is still there in the
+        [latest release](https://github.com/Nusi42/SellfileCreator/releases/latest).
+
+        **Everything here is public.** Please leave out account names and player
+        ids, cover them in screenshots, and never attach your gear database.
+  - type: input
+    id: version
+    attributes:
+      label: Sellfile Creator version
+      description: "Shown at the bottom of the page."
+      placeholder: "1.0.50"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, or RSL Helper
+      description: "Where Sellfile Creator was open, with the version if you know it."
+      placeholder: "Chrome 143, or launched from RSL Helper"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Add a recipe that keeps Speed boots
+        2. Open the Gear Inspector
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: recipe
+    attributes:
+      label: The recipe or safeguard
+      description: "If a piece is kept or sold wrongly: the settings of the rule that decided it, and the piece's slot, set, rank, rarity, level and stats."
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: "Screenshots help a lot."

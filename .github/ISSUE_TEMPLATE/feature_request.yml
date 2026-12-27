@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea that would make Sellfile Creator more useful.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: "Describe the situation, not only the solution. The gear you want to keep or sell helps."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Sellfile Creator help?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
