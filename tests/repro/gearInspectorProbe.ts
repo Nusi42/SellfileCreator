@@ -38,6 +38,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { isScriptEntry } from '../../scripts/tooling/lib/script-entry.mjs'
 import { parseSfcObject } from '../../src/lib/sfcIO.js'
 import { defaultSubstatTargets } from '../../src/lib/hsfBuilder.js'
 import { importGearDatabaseFromArrayBuffer } from '../../src/lib/importers/gearDbImporter.js'
@@ -641,6 +642,5 @@ async function main(): Promise<void> {
   process.exit(0)
 }
 
-// Only run main() when executed as a script (import.meta.url === entry).
-const isEntry = process.argv[1] && import.meta.url === `file://${resolve(process.argv[1])}`
-if (isEntry) { void main() }
+// Only run main() when executed as a script; tests and other probes import this module.
+if (isScriptEntry(import.meta.url)) { void main() }

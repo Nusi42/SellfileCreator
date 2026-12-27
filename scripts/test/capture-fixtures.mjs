@@ -36,9 +36,9 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
 import { Readable, compose } from 'node:stream'
-import { fileURLToPath } from 'node:url'
 import * as tar from 'tar'
 import { anonymizeCaptureText } from './roster-anonymizer.mjs'
+import { isScriptEntry } from '../tooling/lib/script-entry.mjs'
 
 // Repo root = cwd; all npm scripts and Playwright specs run from the repo root.
 const ROOT = process.cwd()
@@ -199,10 +199,7 @@ export const listArchivedSessions = () => (fs.existsSync(CAPTURE_ARCHIVE_DIR)
 // ── CLI ──────────────────────────────────────────────────────────────────────────
 // Only act on argv when executed directly (`node capture-fixtures.mjs ...`); when
 // imported as a library (Playwright specs), argv belongs to the importer.
-// fileURLToPath (not URL.pathname) so the comparison also holds on Windows drive paths.
-const isCliEntry = process.argv[1] !== undefined
-  && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-const [, , command, ...args] = isCliEntry ? process.argv : []
+const [, , command, ...args] = isScriptEntry(import.meta.url) ? process.argv : []
 if (command === 'pack') {
   if (args.length === 0) { console.error('usage: capture-fixtures.mjs pack <sessionDirOrName>...'); process.exit(2) }
   for (const a of args) await packCaptureSession(a)

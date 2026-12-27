@@ -22,8 +22,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { fileURLToPath } from 'node:url'
 import { anonymizeGearDbChampions } from './roster-anonymizer.mjs'
+import { isScriptEntry } from '../tooling/lib/script-entry.mjs'
 
 // Repo root = cwd; all npm scripts and Playwright specs run from the repo root.
 const ROOT = process.cwd()
@@ -172,9 +172,7 @@ export function dumpGearDb(sourcePath, name) {
 
 // ── CLI ──────────────────────────────────────────────────────────────────────────
 // Only act on argv when executed directly; when imported as a library argv belongs to the importer.
-const isCliEntry = process.argv[1] !== undefined
-  && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-const [, , command, ...args] = isCliEntry ? process.argv : []
+const [, , command, ...args] = isScriptEntry(import.meta.url) ? process.argv : []
 if (command === 'dump') {
   if (args.length !== 2) { console.error('usage: gear-db-fixtures.mjs dump <source.db> <name>'); process.exit(2) }
   dumpGearDb(path.resolve(args[0]), args[1])
