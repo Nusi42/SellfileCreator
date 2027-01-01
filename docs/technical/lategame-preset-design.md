@@ -216,9 +216,29 @@ and substats — names only add role + tier.
   cannot roll an SPD main — the effective scope is SPD-main Boots only. Where a group would earn
   its place is the opposite shape: members whose nominees are mostly still-sold gear over buckets
   coarse enough to hold several, or a deliberate "consider top-N per yardstick, keep best G < N".
-- The remaining lone `- Across Sets` rules (entries 11, 22, 25, 28, 33, 56, 59) are genuine
+- The remaining lone `- Across Sets` rules (entries 11, 22, 25, 28, 33, 59, 62) are genuine
   family catch-alls — each is the only rule for its slot/main region, so there is no pool to
   share and `div1` (the full slider value) is correct.
+
+## Crit Damage + DEF% gear (Titus)
+
+Titus Blackplume scales on DEF, and his main hit always crits while he holds a Shield buff, so he
+wants CDMG% and DEF%, then RES or SPD, and little CR%. The general damage recipes ask for SPD or
+CR%, which sold that gear. Two additions cover it, for **Merciless and Zeal only**:
+
+- **Recipes `Damage - Limited Sets (Titus)`**: five 6★ rows and four stricter 5★ rows. At 5★ a
+  piece needs 3 good rolls in every slot, like the other 5★ limited-set rows. At 6★ gloves
+  (CDMG% main, DEF% rolls) and chest/boots (DEF% main, CDMG% rolls) need 2. Helmets and shields
+  have two 6★ rows because the roll floor counts only the `minCount` substats of a row: one counts
+  a third stat (SPD/RES), the other CDMG% + DEF% alone. All carry the `limited` tag, so the
+  "Keep 5★ limited sets" toggle moves the 5★ rows to 6★ with the rest.
+- **Safeguards `Protect: Damage - No Speed (Titus)`**: one each for helmet/shield, weapon and
+  chest/boots. They rank without CR%, so a CR% piece cannot take the place. Gloves need none: the
+  plain `Protect: Damage - No Speed` CDMG% gloves rule already ranks DEF% first. They carry the
+  `damage` tag and no factor tag, so activation and the 6★ clamp apply and the count stays 1.
+
+`(Titus)` is a deliberate exception to the stat-only parens above: the build is known by the
+champion, as with `(Bomber)`.
 
 ## Gear-set scope (Optional 5)
 

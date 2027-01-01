@@ -4002,6 +4002,514 @@
     },
     {
       "appearance": {
+        "name": "# Damage - Limited Sets (Titus)"
+      },
+      "Separator": true
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "6★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "DEF%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 3,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 2,
+      "artifactTypeNames": [
+        "Helmet",
+        "Shield"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "6★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "DEF%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 2,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 0,
+      "artifactTypeNames": [
+        "Helmet",
+        "Shield"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "6★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 2,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 2,
+      "artifactTypeNames": [
+        "Weapon"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "6★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [
+        "CDMG%"
+      ],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "DEF%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 1,
+      "autoMinCount": false,
+      "minRequiredRolls": 2,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 0,
+      "artifactTypeNames": [
+        "Gauntlets"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "6★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [
+        "DEF%"
+      ],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 1,
+      "autoMinCount": false,
+      "minRequiredRolls": 2,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 0,
+      "artifactTypeNames": [
+        "Chestplate",
+        "Boots"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "5★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "DEF%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 3,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 2,
+      "artifactTypeNames": [
+        "Helmet",
+        "Shield"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "5★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 2,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 2,
+      "artifactTypeNames": [
+        "Weapon"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "5★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [
+        "CDMG%"
+      ],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "DEF%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 2,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 0,
+      "artifactTypeNames": [
+        "Gauntlets"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
+        "name": "Damage - Limited Sets (Titus)"
+      },
+      "Tags": [
+        "limited"
+      ],
+      "keep": true,
+      "SellfileVisibility": "Active",
+      "Rank": "5★",
+      "Rarity": "Auto",
+      "Faction": "Any",
+      "mainStats": [
+        "DEF%"
+      ],
+      "minLevel": 0,
+      "maxLevel": 16,
+      "earlyKeepMode": "late",
+      "substats": [
+        {
+          "stat": "CDMG%",
+          "fixed": true,
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "SPD",
+          "rollBounds": {
+            "any": true
+          }
+        },
+        {
+          "stat": "RES",
+          "rollBounds": {
+            "any": true
+          }
+        }
+      ],
+      "autoRarityThreshold": "epic",
+      "minCount": 2,
+      "autoMinCount": false,
+      "minRequiredRolls": 3,
+      "autoMinRequiredRolls": false,
+      "lockedMinRequiredRolls": 0,
+      "artifactTypeNames": [
+        "Chestplate",
+        "Boots"
+      ],
+      "artifactSetNames": [
+        {
+          "name": "Zeal"
+        },
+        {
+          "name": "Merciless"
+        }
+      ],
+      "artifactMetaSetNames": []
+    },
+    {
+      "appearance": {
         "name": "# Survivability - Limited Sets"
       },
       "Separator": true
@@ -14595,6 +15103,196 @@
       ],
       "substatWeights": {
         "CR%": 1.3,
+        "CDMG%": 1.15
+      },
+      "weightMainStatByRank": true,
+      "mainStatRankWeightFactor": 4.5
+    },
+    {
+      "appearance": {
+        "name": "Protect: Damage - No Speed (Titus)"
+      },
+      "requiredCount": 1,
+      "activation": "anticipateGaps",
+      "countMode": {
+        "perRule": false,
+        "perSet": true,
+        "perFaction": true,
+        "perMainStat": true,
+        "perSlot": true
+      },
+      "ignorePreviousSafeguards_v2": false,
+      "ignoreEquippedInCollection": false,
+      "ignoreEquippedInVault": false,
+      "tuple": {
+        "slots": [
+          "Helmet",
+          "Shield"
+        ],
+        "sets": [
+          {
+            "name": "Zeal"
+          },
+          {
+            "name": "Merciless"
+          }
+        ],
+        "metaSetNames": [],
+        "ranks": [
+          "5★",
+          "6★"
+        ],
+        "rarities": [
+          "Rare",
+          "Epic",
+          "Legendary",
+          "Mythical"
+        ],
+        "mainStats": [],
+        "factions": []
+      },
+      "tags": [
+        "damage"
+      ],
+      "improvementChanceThreshold": {
+        "atLevel0": 50,
+        "atLevel4": null,
+        "atLevel8": null,
+        "atLevel12": null
+      },
+      "substats": [
+        "CDMG%",
+        "DEF%"
+      ],
+      "substatMatch": "2",
+      "substatWeights": {
+        "CDMG%": 1.15,
+        "DEF%": 1.05
+      },
+      "weightMainStatByRank": true,
+      "mainStatRankWeightFactor": 4.5
+    },
+    {
+      "appearance": {
+        "name": "Protect: Damage - No Speed (Titus)"
+      },
+      "requiredCount": 1,
+      "activation": "anticipateGaps",
+      "countMode": {
+        "perRule": false,
+        "perSet": true,
+        "perFaction": true,
+        "perMainStat": true,
+        "perSlot": true
+      },
+      "ignorePreviousSafeguards_v2": false,
+      "ignoreEquippedInCollection": false,
+      "ignoreEquippedInVault": false,
+      "tuple": {
+        "slots": [
+          "Weapon"
+        ],
+        "sets": [
+          {
+            "name": "Zeal"
+          },
+          {
+            "name": "Merciless"
+          }
+        ],
+        "metaSetNames": [],
+        "ranks": [
+          "5★",
+          "6★"
+        ],
+        "rarities": [
+          "Rare",
+          "Epic",
+          "Legendary",
+          "Mythical"
+        ],
+        "mainStats": [],
+        "factions": []
+      },
+      "tags": [
+        "damage"
+      ],
+      "improvementChanceThreshold": {
+        "atLevel0": 50,
+        "atLevel4": null,
+        "atLevel8": null,
+        "atLevel12": null
+      },
+      "substats": [
+        "CDMG%",
+        "RES"
+      ],
+      "substatMatch": "2",
+      "substatWeights": {
+        "CDMG%": 1.15,
+        "RES": 0.3
+      },
+      "weightMainStatByRank": true,
+      "mainStatRankWeightFactor": 4.5
+    },
+    {
+      "appearance": {
+        "name": "Protect: Damage - No Speed (Titus)"
+      },
+      "requiredCount": 1,
+      "activation": "anticipateGaps",
+      "countMode": {
+        "perRule": false,
+        "perSet": true,
+        "perFaction": true,
+        "perMainStat": true,
+        "perSlot": true
+      },
+      "ignorePreviousSafeguards_v2": false,
+      "ignoreEquippedInCollection": false,
+      "ignoreEquippedInVault": false,
+      "tuple": {
+        "slots": [
+          "Chestplate",
+          "Boots"
+        ],
+        "sets": [
+          {
+            "name": "Zeal"
+          },
+          {
+            "name": "Merciless"
+          }
+        ],
+        "metaSetNames": [],
+        "ranks": [
+          "5★",
+          "6★"
+        ],
+        "rarities": [
+          "Rare",
+          "Epic",
+          "Legendary",
+          "Mythical"
+        ],
+        "mainStats": [
+          "DEF%"
+        ],
+        "factions": []
+      },
+      "tags": [
+        "damage"
+      ],
+      "improvementChanceThreshold": {
+        "atLevel0": 50,
+        "atLevel4": null,
+        "atLevel8": null,
+        "atLevel12": null
+      },
+      "substats": [
+        "CDMG%"
+      ],
+      "substatWeights": {
         "CDMG%": 1.15
       },
       "weightMainStatByRank": true,
