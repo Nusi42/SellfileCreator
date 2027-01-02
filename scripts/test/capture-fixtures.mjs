@@ -35,7 +35,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
-import { Readable, compose } from 'node:stream'
+import { Readable } from 'node:stream'
 import * as tar from 'tar'
 import { anonymizeCaptureText } from './roster-anonymizer.mjs'
 import { isScriptEntry } from '../tooling/lib/script-entry.mjs'
@@ -161,6 +161,35 @@ export async function packCaptureSession(sessionDirOrName) {
 }
 
 /**
+ * Extract one .tar.zst archive into an existing directory.
+ *
+ * tar stops reading at the end-of-archive marker and cancels its input. Passed on to the
+ * decompressor, that cancel aborts it while it still has padding to deliver, which crashes the
+ * process. So the input given to tar ignores the cancel, and the rest is read to the end here.
+ */
+export async function extractCaptureArchive(archive, targetDir) {
+  await pipeline(
+    fs.createReadStream(archive),
+    // Our own zstd stream keeps the explicit window cap.
+    zlib.createZstdDecompress({ params: ZSTD_UNPACK_PARAMS }),
+    async (decompressed) => {
+      const chunks = decompressed[Symbol.asyncIterator]()
+      const input = new ReadableStream({
+        // A decompression error rejects here and so reaches tar and the caller.
+        async pull(controller) {
+          const { value, done } = await chunks.next()
+          if (done) controller.close()
+          else controller.enqueue(value)
+        },
+      })
+      await tar.extract({ cwd: targetDir, input })
+      // Read the padding too, so the pipeline ends normally and a damaged tail is reported.
+      while (!(await chunks.next()).done) { /* discard */ }
+    },
+  )
+}
+
+/**
  * Ensure one committed capture session is unpacked; returns its unpacked dir.
  * Idempotent and cheap when already present (a single existsSync), so tests can
  * call it unconditionally. Unpacks to a temp sibling then renames, so an
@@ -177,10 +206,7 @@ export async function ensureCaptureSession(session) {
   fs.rmSync(staging, { recursive: true, force: true })
   fs.mkdirSync(staging, { recursive: true })
   try {
-    // tar.extract() reads a web stream from `input`; compose() keeps decompression errors
-    // propagating, and our own zstd stream keeps the explicit window cap.
-    const decompressed = compose(fs.createReadStream(archive), zlib.createZstdDecompress({ params: ZSTD_UNPACK_PARAMS }))
-    await tar.extract({ cwd: staging, input: Readable.toWeb(decompressed) })
+    await extractCaptureArchive(archive, staging)
     // A concurrent unpack (parallel Playwright projects) may have won the rename race;
     // treat "target appeared meanwhile" as success and keep whichever landed first.
     if (!fs.existsSync(target)) fs.renameSync(path.join(staging, session), target)

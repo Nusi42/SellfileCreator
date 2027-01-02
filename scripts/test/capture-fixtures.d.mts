@@ -17,6 +17,8 @@ export declare const archivePathFor: (session: string) => string
 export declare const unpackedPathFor: (session: string) => string
 /** Pack one capture session dir into tests/fixtures/captures/<session>.tar.zst. */
 export declare function packCaptureSession(sessionDirOrName: string): Promise<string>
+/** Extract one .tar.zst archive into an existing directory. */
+export declare function extractCaptureArchive(archive: string, targetDir: string): Promise<void>
 /** Ensure one committed capture session is unpacked; returns its unpacked dir. */
 export declare function ensureCaptureSession(session: string): Promise<string>
 /** All session names that have a committed archive. */
