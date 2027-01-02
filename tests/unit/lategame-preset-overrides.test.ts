@@ -10,7 +10,7 @@ import {
   seedSafeguardAnswersFromRecipeDefaults,
 } from '../../src/lib/noteRecipeOverrides.js'
 import { createFactoryBuilderDefaults } from '../../src/lib/builderDefaults.js'
-import { resolveNoteSafeguardOverridesTags } from '../../src/lib/noteSafeguardOverrides.js'
+import { buildSafeguardAnswerParts, resolveNoteSafeguardOverridesTags } from '../../src/lib/noteSafeguardOverrides.js'
 import { listOverrideBlocks, parseOverridesBlockDraft } from '../../src/lib/overridesDraft.js'
 
 // Load the real shipped preset note so we validate the actual authored markup.
@@ -121,7 +121,7 @@ test('each account mode forces the same set of keep-piece + improvement-chance s
   }
   // Structural contract (not the exact authored numbers, which are content): every tier forces
   // the full slider set so switching modes / loading a preset always seeds all of them.
-  const expectedTokens = ['impr_acc', 'impr_art', 'min_debuffer_pieces', 'min_dmgsurv_pieces', 'min_spd_pieces', 'min_spdbanner_pieces', 'min_unique_pieces'].sort()
+  const expectedTokens = ['impr_acc', 'impr_art', 'min_acc_pieces', 'min_catchrest_pieces', 'min_utility_pieces', 'min_debuffer_pieces', 'min_dmgsurv_pieces', 'min_spd_pieces', 'min_spdbanner_pieces', 'min_unique_pieces'].sort()
   for (const tier of ['midgame', 'lategame', 'endgame', 'endgameplus']) {
     assert.deepEqual(setvalTokens(tier), expectedTokens, `${tier} forces every keep-piece/improv slider`)
   }
@@ -146,7 +146,9 @@ test('loading the preset seeds every slider from the default Lategame mode (not 
   const sg = resolveNoteSafeguardOverridesTags(note, seeded)
   const seededValue = (token: string): string | undefined => {
     const q = sg.questions.find((x) => x.options.some((o) => o.token === token))!
-    return seeded[q.id]?.[0]
+    // A card that sits at its defaults stores nothing, so read its effective slider value.
+    const slider = q.options.find((o) => o.token === token)!
+    return buildSafeguardAnswerParts(q.answer).sliderValue ?? String(slider.sliderDefault)
   }
   // Every forced token must be seeded to exactly its forced value, and must DIFFER from the
   // slider's own default for at least one token (else the test couldn't catch the original bug).
@@ -169,11 +171,12 @@ test('"Reset Options to Defaults" re-applies the default-mode forces over a dirt
   const dirtied = { [spdQ.id]: ['64'] }
   // The reset call (matches NoteDialog.handleResetRecipeOverridesAnswers) ignores `dirtied`.
   const afterReset = seedSafeguardAnswersFromRecipeDefaults(note)
-  assert.notEqual(afterReset[spdQ.id]?.[0], dirtied[spdQ.id]?.[0], 'reset discards the dragged value')
+  const resetValue = buildSafeguardAnswerParts(afterReset[spdQ.id] ?? []).sliderValue
+  assert.notEqual(resetValue, dirtied[spdQ.id]?.[0], 'reset discards the dragged value')
   // It lands on the authored Lategame force, not the slider default.
   const lategameForce = acctQ.options.find((o) => o.token === 'lategame')!
     .setValueDirectives.find((d) => d.token === 'min_spd_pieces')!.value
-  assert.equal(afterReset[spdQ.id]?.[0], String(lategameForce), 'reset applies the Lategame speed-set force')
+  assert.equal(resetValue, String(lategameForce), 'reset applies the Lategame speed-set force')
 })
 
 // Every non-spacer question's id, frozen to its v1.0.34 hash. These literals ARE the ids

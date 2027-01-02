@@ -326,8 +326,16 @@ then the catch-all safeguards.
 
 ## Override wiring notes
 
-- The FW-Hard question carries **no option-write coupling** — safeguard
-  activation/count/rank stay under the user's sole control via their own cards. It
+- **Every account level sets every question**, also where all four levels agree (the activation
+  mode of each safeguard card, the utility, catch-all and accessory counts, the Chaos Ore
+  sell-all answer). That is what makes a ticked level mean one fixed setup: changing any answer
+  unticks it, and clicking a level resets all of them. A new question or slider therefore needs
+  an `id=` and an entry in all four levels; `tests/unit/lategame-account-level-release.test.ts`
+  fails otherwise. For a recipe radio added to an existing preset, write the entry as `-other`
+  (here `-ore_chaos_master_sell`), not `+wanted`: a `+` on a radio is applied on every load and
+  would overwrite a saved answer, while a `-` leaves saved answers alone.
+- The FW-Hard question carries **no option-write coupling** — it never changes safeguard
+  activation/count/rank, which have their own cards (and the account levels). It
   carries a data-only gear-set effect: `Yes` (fwh_yes16) and `Yes!` (fwh_yes) each add
   `safeguard @tag=utility { gearsets=+-Daze }` (a Daze-EXCLUDED entry) to the utility
   rules — once FW Hard is done, Daze utility pieces no longer need protecting. The

@@ -90,6 +90,7 @@ import {
   buildNoteRecipeOverridesSignature,
   applyQuestionSelectionRules,
   applyRecipeOverridesAnswerChange,
+  releaseRecipeOptionsContradictedBySafeguards,
   NOTE_RECIPE_OVERRIDES_MARKER_KEYWORD_PATTERN,
   resolveRecipeOverridesTags,
   collectCrossDomainSliderWrites,
@@ -5020,6 +5021,11 @@ export default function NoteDialog({
     if (reverseWrites.length > 0) {
       onRecipeOverridesAnswersChange((prevRecipe) => applyRecipeOptionWrites(note, prevRecipe, reverseWrites))
     }
+    // An account level stands for a fixed set of answers: moving one of its sliders (or
+    // changing another safeguard answer it sets) away from its value unticks it.
+    onRecipeOverridesAnswersChange((prevRecipe) => releaseRecipeOptionsContradictedBySafeguards(
+      note, prevRecipe, safeguardOverridesResolution.questions, afterQuestions,
+    ))
   }, [
     onSafeguardOverridesAnswersChange,
     onRecipeOverridesAnswersChange,

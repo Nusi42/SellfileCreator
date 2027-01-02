@@ -11,6 +11,7 @@ import {
   parseSafeguardSelectorBlock,
   SLIDER_TOGGLE_OFF,
   resolveNoteSafeguardOverridesTags,
+  buildSafeguardAnswerParts,
   buildSafeguardSliderTokenMap,
   buildSafeguardOptionTokenMap,
   applySafeguardOptionWrites,
@@ -980,6 +981,68 @@ export const applyRecipeOptionWrites = (
     const removedId = write.selectId ? undefined : write.deselectId ?? undefined
     const ruled = applyQuestionSelectionRules(Array.from(current), question, preferredId, removedId)
     next = applyRecipeOverridesAnswerChange(note, next, question, ruled, preferredId, removedId)
+  }
+  return next
+}
+
+// Does `option` (a selected recipe option) ask for something else than `after` holds, looking
+// only at the safeguard questions in `changed`?
+const contradictsSafeguardAnswers = (
+  question: NoteQuestionDefinition,
+  option: NoteQuestionOption,
+  after: readonly SafeguardNoteQuestionDefinition[],
+  changed: ReadonlySet<string>,
+): boolean => {
+  const sliderByToken = buildSafeguardSliderTokenMap(after)
+  const answerById = new Map(after.map((entry) => [entry.id, entry.answer]))
+  // Reuse the write collectors, narrowed to this one option: what it would write is what it means.
+  const only = [{ ...question, answer: [option.id] }]
+  // Later slider writes win, as when they are applied.
+  const sliderValues = new Map(
+    collectCrossDomainSliderWrites(only, sliderByToken).map((write) => [write.questionId, write.value]),
+  )
+  for (const [questionId, wanted] of sliderValues) {
+    if (!changed.has(questionId)) continue
+    // An answer without a slider part sits at the slider's own default.
+    const target = [...sliderByToken.values()].find((entry) => entry.questionId === questionId)
+    const actual = buildSafeguardAnswerParts(answerById.get(questionId) ?? []).sliderValue
+      ?? String(target?.defaultNum)
+    if (actual !== wanted) return true
+  }
+  return collectCrossDomainOptionWrites(only, buildSafeguardOptionTokenMap(after), sliderByToken)
+    .some((write) => changed.has(write.questionId)
+      && (answerById.get(write.questionId) ?? []).includes(write.optionId) !== (write.action === 'select'))
+}
+
+/**
+ * Release every selected recipe checkbox (an account tier) whose directives the user just
+ * contradicted in the SAFEGUARD domain, by moving a slider or changing an option it sets.
+ * The counterpart of the in-domain release in `applyQuestionDirectives`: a tier stays ticked
+ * only while the answers it cares about are the ones it stands for. Questions no directive
+ * names never release anything, and only answers that differ between `before` and `after`
+ * count, so opening an older document releases nothing. All other answers stay as they are.
+ */
+export const releaseRecipeOptionsContradictedBySafeguards = (
+  note: string,
+  answers: NoteRecipeOverridesAnswers,
+  before: readonly SafeguardNoteQuestionDefinition[],
+  after: readonly SafeguardNoteQuestionDefinition[],
+): NoteRecipeOverridesAnswers => {
+  const beforeById = new Map(before.map((question) => [question.id, question.answer]))
+  const changed = new Set(after
+    .filter((question) => !arraysEqual(beforeById.get(question.id) ?? [], question.answer))
+    .map((question) => question.id))
+  if (changed.size === 0) return answers
+  let next = answers
+  for (const question of resolveRecipeOverridesTags(note, answers).questions) {
+    for (const option of question.options) {
+      // Radios keep their answer, for the same reason as in the in-domain release.
+      if (option.groupType === 'single' || !question.answer.includes(option.id)) continue
+      if (!contradictsSafeguardAnswers(question, option, after, changed)) continue
+      // A plain uncheck, so storage and cascade behave exactly like a click.
+      const selection = question.answer.filter((id) => id !== option.id)
+      next = applyRecipeOverridesAnswerChange(note, next, question, selection, undefined, option.id)
+    }
   }
   return next
 }
@@ -2572,6 +2635,17 @@ const applyQuestionDirectives = (
       next.delete(option.id)
     })
   }
+  // The mirror case: explicitly turning an option on releases every selected checkbox that
+  // turns it (or something it brings along) off. Such a preset no longer describes the
+  // answers, so it must not stay ticked. Radio sources keep their answer: a radio group
+  // always needs one, and dropping it would only jump to an unrelated fallback.
+  if (preferredId) {
+    const claimed = new Set([preferredId, ...(optionById.get(preferredId)?.setOptionIds ?? [])])
+    options.forEach((option) => {
+      if (option.id === preferredId || option.groupType === 'single') return
+      if (option.unsetOptionIds.some((id) => claimed.has(id))) next.delete(option.id)
+    })
+  }
   options.forEach((option) => {
     if (!next.has(option.id)) return
     // Apply "set" first so explicit unsets can still win.
@@ -2948,14 +3022,12 @@ export const resolveRecipeOverridesTags = (
  * Merge a single answer change into the stored recipe-overrides answers, mirroring the
  * dialog's persist + normalize flow (store only non-default answers).
  *
- * Fix for the "uncheck cascades unrelated boxes off" bug: on a removal (uncheck), an
- * option that an account-tier preset force-set via `+`/`set` triggers the resolver's
- * release-the-forcing-preset path (so the box stays off instead of snapping back). But
- * releasing the tier also un-forces every OTHER option it set, and those (living in other
- * questions and not yet stored) would fall back to off. To prevent that, on a removal we
- * first seed the resolve with the current full resolved selection of every question, so
- * the released preset's other options are already explicit and survive. Checks
- * (preferredId, no removal) never release a preset, so they keep the lean prev as-is.
+ * An account-tier preset describes a fixed set of answers, so any change that contradicts
+ * one of its directives (unchecking a box it sets, checking one it unsets, picking another
+ * radio answer) makes the resolver release the tier. Releasing it also un-forces every OTHER
+ * option it set, and those (living in other questions and not yet stored) would fall back to
+ * their own defaults. To prevent that, every change first seeds the resolve with the current
+ * full resolved selection, so the released tier's other answers are explicit and survive.
  */
 export const applyRecipeOverridesAnswerChange = (
   note: string,
@@ -2975,12 +3047,10 @@ export const applyRecipeOverridesAnswerChange = (
     .filter((option) => nextSet.has(option.id))
     .map((option) => option.id)
   const next: NoteRecipeOverridesAnswers = { ...prev }
-  // Uncheck path only: snapshot the current full state so releasing a forcing preset
-  // does not drop unrelated options it set (radios used `preferred`, never `removed`).
-  if (removedId) {
-    const current = resolveRecipeOverridesTags(note, prev)
-    current.questions.forEach((resolved) => { next[resolved.id] = resolved.answer.slice() })
-  }
+  // Snapshot the current full state so releasing a forcing preset does not drop the
+  // unrelated answers it set.
+  resolveRecipeOverridesTags(note, prev).questions
+    .forEach((resolved) => { next[resolved.id] = resolved.answer.slice() })
   // Default selections are omitted from storage; non-default (incl. empty) are persisted.
   if (matchesDefault) delete next[question.id]
   else next[question.id] = orderedSelection
