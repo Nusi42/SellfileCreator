@@ -153,6 +153,7 @@ fn rule_ranked_by(
         ignore_equipped_in_collection: None,
         ignore_equipped_in_vault: None,
         substats: Some(vec![yardstick]),
+        excluded_substats: None,
         substat_match: None,
         substat_weights: None,
         weight_main_stat_by_rank: None,
@@ -942,4 +943,48 @@ fn an_ignore_previous_member_still_reaches_past_its_siblings_picks() {
         vec![3, 4, 5, 6],
         "the group decides over all 4"
     );
+}
+
+// Ring 3 is the best by SPD but carries CR%, which the tests below forbid.
+fn rings_with_one_banned() -> Vec<SafeguardWasmCandidateIn> {
+    let mut candidates = rings(3);
+    candidates[2]
+        .artifact
+        .substats
+        .push(crate::safeguards::fast_path_types::SafeguardWasmSubstatIn {
+            variant: STAT_VARIANT_CR,
+            is_flat: false,
+            value: 5.0,
+            rolls: None,
+        });
+    candidates
+}
+
+#[test]
+fn a_forbidden_substat_rules_a_piece_out_in_every_match_mode() {
+    // The ban removes the piece from the pool, so the next best one takes its place.
+    for substat_match in ["1", "2", "3", "4", "any", "all", "perSubstat"] {
+        let mut rule = rule_in("no CR", vec![ARTIFACT_TYPE_RING], 1, None, per_rule_mode());
+        rule.substat_match = Some(substat_match.to_string());
+        rule.excluded_substats = Some(vec![STAT_VARIANT_CR]);
+        let kept = protected(&scan(rings_with_one_banned(), vec![rule])[0]);
+        assert_eq!(kept, vec![2], "match mode {substat_match}");
+    }
+}
+
+#[test]
+fn a_forbidden_substat_works_without_wanted_substats() {
+    // Nothing to rank by protects every match, except the piece with the forbidden substat.
+    let mut rule = rule_in("no CR", vec![ARTIFACT_TYPE_RING], 1, None, per_rule_mode());
+    rule.substats = None;
+    rule.excluded_substats = Some(vec![STAT_VARIANT_CR]);
+    assert_eq!(protected(&scan(rings_with_one_banned(), vec![rule])[0]), vec![1, 2]);
+}
+
+#[test]
+fn a_substat_both_wanted_and_forbidden_counts_as_wanted() {
+    // Only a hand-edited file can hold this; the app reads it the same way.
+    let mut rule = rule_in("both", vec![ARTIFACT_TYPE_RING], 1, None, per_rule_mode());
+    rule.excluded_substats = Some(vec![STAT_VARIANT_SPD]);
+    assert_eq!(protected(&scan(rings(3), vec![rule])[0]), vec![3]);
 }

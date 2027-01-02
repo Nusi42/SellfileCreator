@@ -1,6 +1,7 @@
 import React from 'react'
 import { Box, IconButton } from '@mui/material'
 import type { BoxProps } from '@mui/material/Box'
+import type { SxProps, Theme } from '@mui/material/styles'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined'
 import {
@@ -379,6 +380,27 @@ export const mainStatToggleGroupSx = {
     borderRadius: 1,
   },
 } as const
+
+// Label style of a "must not have" substat chip; shared by the rules filter and the safeguards.
+export const SUBSTAT_NOT_LABEL_SX: SxProps<Theme> = {
+  // Draw a diagonal strike on the label to indicate "must not have".
+  position: 'relative',
+  display: 'inline-block',
+  // Rising diagonal (left-bottom -> right-top).
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    left: '-8%',
+    right: '-8%',
+    top: '60%',
+    height: '2px',
+    backgroundColor: 'currentColor',
+    opacity: 0.9,
+    transform: 'translateY(-50%) rotate(-20deg)',
+    transformOrigin: 'center',
+    pointerEvents: 'none',
+  },
+}
 
 export const substatToggleGroupSx = {
   display: 'flex',

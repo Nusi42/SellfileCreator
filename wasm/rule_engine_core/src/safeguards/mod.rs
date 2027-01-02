@@ -1,5 +1,6 @@
 use super::*;
 use crate::matcher_evaluator::{collect_safeguard_candidates_core, prepare_rule, BucketedRules};
+use crate::not_substat_overflow::expand_rules_for_not_substats;
 use crate::SafeguardCollectedAndProtectedSnapshotOut;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
@@ -293,6 +294,9 @@ pub struct SafeguardWasmRuleIn {
     pub ignore_equipped_in_vault: Option<bool>,
     #[serde(default)]
     pub substats: Option<Vec<i64>>,
+    // "Must not have": a piece carrying any of these is never a candidate. None/absent = no ban.
+    #[serde(default)]
+    pub excluded_substats: Option<Vec<i64>>,
     #[serde(default)]
     pub substat_match: Option<String>,
     #[serde(default, deserialize_with = "safeguard_deserialize_optional_i64_weight_map")]
@@ -361,6 +365,7 @@ pub struct SafeguardWasmResolvedRuleOut {
     pub ignore_equipped_in_collection: bool,
     pub ignore_equipped_in_vault: bool,
     pub substats: Vec<i64>,
+    pub excluded_substats: Vec<i64>,
     pub substat_match: String,
     pub substat_weights: BTreeMap<String, f64>,
     // Threshold echoed back verbatim so TS preserves null-inheritance slots (e.g. Lenient preset).
@@ -903,6 +908,8 @@ struct SafeguardWasmPreparedRule {
     // None = improvement-chance filtering disabled; standard top-N ranking is used.
     improvement_chance_threshold: Option<[f64; 4]>,
     selected_substats: Vec<i64>,
+    // "Must not have" substats (see safeguard_excluded_substats).
+    excluded_substats: Vec<i64>,
     substat_match: String,
     weights: BTreeMap<i64, f64>,
     // "Weight by Rank" toggle resolved from the rule input (false when absent).
@@ -2054,8 +2061,8 @@ where
 
 // Enumerate all combinations of `k` elements from `pool` (order-independent).
 // Used to generate permutation rules for min-count substat anticipation.
-// pub(super) so improvement_watch enumerates corner substat subsets with the same helper.
-pub(super) fn safeguard_combinations(pool: &[i64], k: usize) -> Vec<Vec<i64>> {
+// pub(crate) so improvement_watch and the "must not have" rewrite enumerate with the same helper.
+pub(crate) fn safeguard_combinations(pool: &[i64], k: usize) -> Vec<Vec<i64>> {
     if k == 0 {
         return vec![vec![]];
     }
@@ -2634,7 +2641,13 @@ fn safeguard_build_placeholder_rules(
             rules.push(safeguard_rule);
         }
     }
-    rules
+    // A fresh drop with a banned substat could never be protected by this rule, so the keep
+    // rules for it carry the same ban (rewritten where it does not fit the four substat slots).
+    let excluded = safeguard_excluded_substats(rule);
+    if excluded.is_empty() {
+        return rules;
+    }
+    expand_rules_for_not_substats(&rules, &excluded, None).0
 }
 
 // pub(super) so improvement_chance can skip disabled rules using the shared token check.
@@ -3264,7 +3277,32 @@ fn safeguard_artifact_matches_rule(artifact: &SafeguardWasmArtifactIn, rule: &Sa
     if !safeguard_matches_selection(&rule.combination.factions, faction) {
         return false;
     }
-    true
+    // A banned substat rules the piece out in every match mode, also with nothing selected.
+    !safeguard_has_excluded_substat(artifact, &rule.excluded_substats)
+}
+
+/// The rule's "must not have" substats: real variants only, and never one the rule also asks
+/// for (a hand-edited file may list a stat on both sides; the wanted side wins, as in the app).
+pub(super) fn safeguard_excluded_substats(rule: &SafeguardWasmRuleIn) -> Vec<i64> {
+    let wanted = rule.substats.as_deref().unwrap_or(&[]);
+    let mut out = Vec::<i64>::new();
+    for &variant in rule.excluded_substats.as_deref().unwrap_or(&[]) {
+        // Any / roll-count are selectors, not stats a piece can carry.
+        let is_stat = variant > 0 && variant != STAT_VARIANT_ANY && variant != STAT_VARIANT_ROLL_COUNT;
+        if is_stat && !wanted.contains(&variant) && !out.contains(&variant) {
+            out.push(variant);
+        }
+    }
+    out
+}
+
+/// Does the piece carry a substat the rule forbids? Shared by detection and the
+/// improvement-chance model so both treat the same pieces as candidates.
+pub(super) fn safeguard_has_excluded_substat(artifact: &SafeguardWasmArtifactIn, excluded: &[i64]) -> bool {
+    artifact
+        .substats
+        .iter()
+        .any(|substat| substat.value > 0.0 && excluded.contains(&substat.variant))
 }
 
 fn safeguard_count_selected_substats(artifact: &SafeguardWasmArtifactIn, selected_substats: &HashSet<i64>) -> usize {
@@ -4719,6 +4757,8 @@ fn compute_safeguard_protection_core(
     let prepared_rules = parsed_rules
         .into_iter()
         .map(|rule| {
+            // Resolved first: the lines below move fields out of the rule.
+            let excluded_substats = safeguard_excluded_substats(&rule);
             // Normalize nullable legacy fields before downstream matching logic.
             let mut rule_id = rule.id.unwrap_or_default();
             let combination = rule.combination.unwrap_or_default();
@@ -4800,6 +4840,7 @@ fn compute_safeguard_protection_core(
                 ignore_equipped_in_vault,
                 improvement_chance_threshold,
                 selected_substats,
+                excluded_substats,
                 substat_match,
                 weights,
                 weight_main_stat_by_rank,
@@ -6458,6 +6499,7 @@ mod no_substat_protect_all_tests {
             ignore_equipped_in_vault: false,
             improvement_chance_threshold: None,
             selected_substats: vec![],
+            excluded_substats: vec![],
             substat_match: SAFEGUARD_SUBSTAT_ANY.to_string(),
             weights: BTreeMap::new(),
             set_includes: std::iter::once(set).collect(),
@@ -7311,6 +7353,7 @@ mod no_substat_protect_all_tests {
             ignore_equipped_in_collection: None,
             ignore_equipped_in_vault: None,
             substats: None,
+            excluded_substats: None,
             substat_match: None,
             substat_weights: None,
             weight_main_stat_by_rank: None,
@@ -7402,6 +7445,21 @@ mod no_substat_protect_all_tests {
             // Emitted watch rules stay flagged as placeholders with missing = 0.
             assert_eq!(rule.safeguard_placeholder, Some(true));
             assert_eq!(rule.safeguard_placeholder_missing, Some(0));
+        }
+        // A "must not have" substat rides along on every emitted keep rule, and the corner
+        // floors stay as they were. HP% cannot roll on an amulet, so only flat HP is written.
+        let mut banned = make_rule(SAFEGUARD_ACTIVATION_ANTICIPATE_IMPROVEMENTS);
+        banned.excluded_substats = Some(vec![STAT_VARIANT_HP_PERCENT, STAT_VARIANT_HP_FLAT]);
+        let banned_rules = safeguard_build_placeholder_rules(&banned, &corner_entry, -1, 1, None);
+        assert_eq!(banned_rules.len(), corners.len());
+        let (hp_id, hp_flat) = safeguard_variant_to_sub(STAT_VARIANT_HP_FLAT);
+        for (rule, plain) in banned_rules.iter().zip(&watch_rules) {
+            let subs = rule.Substats.as_ref().expect("banned rule must carry substats");
+            let floor = &plain.Substats.as_ref().expect("plain rule has substats")[0];
+            assert_eq!((subs[0].ID, subs[0].Value), (floor.ID, floor.Value));
+            let bans: Vec<_> = subs.iter().filter(|s| s.Condition.as_deref() == Some("¬")).collect();
+            assert_eq!(bans.len(), 1, "exactly the possible ban is written");
+            assert_eq!((bans[0].ID, bans[0].IsFlat), (Some(hp_id), Some(hp_flat)));
         }
     }
 }

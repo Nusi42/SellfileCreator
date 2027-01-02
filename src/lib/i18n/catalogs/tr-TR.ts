@@ -592,6 +592,8 @@ const overrides: Catalog = {
   safeguardsCountModePerRule: "Koruma başına",
   safeguardsCountModeHint: "**Kapsam çipleri**\nVarsayılan olarak (**Koruma başına**) tüm eşleşen ekipman tek bir sayacı paylaşır. Her çip bunu bağımsız kovalara böler:\n- **Yuva başına**: her yuva türü ayrı ayrı sayılır\n- **Set başına**: her set veya metaset ayrı ayrı sayılır\n- **Fraksiyon başına**: her fraksiyon ayrı ayrı sayılır\n- **Ana stat başına**: her ana stat ayrı ayrı sayılır\nÇipleri serbestçe kombinle. Filtre yoksa o kapsam envanterdeki tüm değerleri kapsar. Çipler Rank ve Nadirlik dışındaki tüm seçicilerin altında bulunur. **Alt stat başına** (alt stat bölümünde) her kovayı alt stata göre ayrıca böler.",
   safeguardsSubstatLabel: "Alt statlar",
+  safeguardsSubstatExcludedLabel: "Bulunmamalı",
+  safeguardsSubstatExcludedTooltip: "Bulunmamalı: bu koruma, bu alt statı taşıyan bir parçayı asla tutmaz.",
   safeguardsSubstatRequirementLabel: "Alt stat gereksinimi",
   safeguardsSubstatRequirementPer: "Alt Stat başına",
   safeguardsSubstatRequirementHint: "**Eşleşme gereksinimi**\n- **≥1 – ≥4**: parçada seçili alt statlardan en az bu kadarı olmalı. Seçtiğiniz sayının üzerindeki çipler soluklaştırılır.\n- **Alt Stat başına**: gereksinimi her seçili alt stat için ayrı uygular.",

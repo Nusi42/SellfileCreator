@@ -86,6 +86,9 @@ type SafeguardEditableFields = {
   factions: FactionId[]
   // Substat fields
   substats: StatVariant[]
+  // "Must not have" substats, tracked apart from the wanted ones so each list keeps its own
+  // mixed state; the panel stages the removal from the opposite list alongside.
+  excludedSubstats: StatVariant[]
   substatMatch: SafeguardSubstatMatch
   substatWeights: Partial<Record<StatVariant, number>>
   // "Weight by Rank" scoring toggle (scalar bool — uses default equality/clone/apply paths).
@@ -115,6 +118,7 @@ export const SAFEGUARD_FIELD_KEYS = [
   'mainStats',
   'factions',
   'substats',
+  'excludedSubstats',
   'substatMatch',
   'substatWeights',
   'weightMainStatByRank',
@@ -137,6 +141,7 @@ type SafeguardFieldPatchByKey = {
   mainStats: MultiEditArrayPatch<StatVariant>
   factions: MultiEditArrayPatch<FactionId>
   substats: MultiEditArrayPatch<StatVariant>
+  excludedSubstats: MultiEditArrayPatch<StatVariant>
 }
 
 export type SafeguardMultiEditFieldPatch<K extends SafeguardFieldKey> =
@@ -234,6 +239,7 @@ function extractSafeguardEditableFields(rule: SafeguardRule): SafeguardEditableF
     mainStats: Array.isArray(combo.mainStats) ? [...combo.mainStats] : [],
     factions: Array.isArray(combo.factions) ? [...combo.factions] : [],
     substats: Array.isArray(rule.substats) ? [...rule.substats] : [],
+    excludedSubstats: Array.isArray(rule.excludedSubstats) ? [...rule.excludedSubstats] : [],
     substatMatch: rule.substatMatch,
     substatWeights: { ...(rule.substatWeights ?? {}) },
     weightMainStatByRank: rule.weightMainStatByRank === true,
@@ -320,6 +326,7 @@ export function areSafeguardFieldValuesEqual(
     case 'mainStats':
     case 'factions':
     case 'substats':
+    case 'excludedSubstats':
       // Simple number array comparison (order-sensitive as stored).
       return arraysEqual(left as readonly unknown[], right as readonly unknown[])
     case 'tags':
@@ -364,6 +371,7 @@ export function cloneSafeguardFieldValue(key: SafeguardFieldKey, value: unknown)
     case 'mainStats':
     case 'factions':
     case 'substats':
+    case 'excludedSubstats':
     case 'tags':
     case 'metaSetNames':
       return Array.isArray(value) ? [...value] : value
@@ -428,6 +436,7 @@ export function cloneSafeguardFieldPatch<K extends SafeguardFieldKey>(
     case 'mainStats':
     case 'factions':
     case 'substats':
+    case 'excludedSubstats':
       return cloneArrayPatchOf(patch as MultiEditArrayPatch<number>) as SafeguardMultiEditFieldPatch<K>
     case 'tags':
     case 'metaSetNames':
@@ -461,6 +470,7 @@ export function normalizeSafeguardFieldPatch<K extends SafeguardFieldKey>(
     case 'mainStats':
     case 'factions':
     case 'substats':
+    case 'excludedSubstats':
       return isArrayPatchEmpty(patch as MultiEditArrayPatch<unknown>) ? null : patch
     default:
       return patch
@@ -696,7 +706,8 @@ function applyPatchForKey(
     case 'factions':
       return applyFactionsPatch(rule, patch as MultiEditArrayPatch<FactionId>)
     case 'substats':
-      return applySubstatsPatch(rule, patch as MultiEditArrayPatch<StatVariant>)
+    case 'excludedSubstats':
+      return applySubstatsPatch(rule, key, patch as MultiEditArrayPatch<StatVariant>)
     default:
       return rule
   }
@@ -753,11 +764,16 @@ function applyFactionsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<Fact
   return { ...rule, combination: { ...rule.combination, factions: next as FactionId[] } }
 }
 
-function applySubstatsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<StatVariant>): SafeguardRule {
-  const current = Array.isArray(rule.substats) ? rule.substats.map(Number) : []
+// One patch routine for both substat lists (wanted and "must not have").
+function applySubstatsPatch(
+  rule: SafeguardRule,
+  key: 'substats' | 'excludedSubstats',
+  patch: MultiEditArrayPatch<StatVariant>,
+): SafeguardRule {
+  const current = (rule[key] ?? []).map(Number)
   const next = applyNumberArrayPatch(current, patch)
   if (arraysEqual(current, next)) return rule
-  return { ...rule, substats: next as StatVariant[] }
+  return { ...rule, [key]: next as StatVariant[] }
 }
 
 function applySetsPatch(

@@ -372,3 +372,20 @@ test('breaks equal-chance + equal-match ties by safeguard list order', () => {
   // sg_top_rule is at index 0 (ordinal 1); ties broken by list order so ordinal 1 wins.
   assert.equal(chance?.ruleOrdinal, 1)
 })
+
+test('a forbidden substat lowers the chance by the rolls that would bring it in', () => {
+  // A Rare piece still gains two new substats; any of them may be the forbidden one.
+  const candidate = makeArtifact({
+    id: 1, level: 0, rarity: 3, substats: [makeSubstat(StatVariant.SPD, 5, 0), makeSubstat(StatVariant.ACC, 9, 0)],
+  })
+  const challenger = makeArtifact({ id: 2, level: 16, rarity: 6, substats: [makeSubstat(StatVariant.SPD, 8, 1)] })
+  const chanceWith = (excludedSubstats: StatVariant[]) => computeChance(
+    [candidate, challenger],
+    [{ ...makeSpdSafeguardRule('sg_spd'), excludedSubstats }],
+  ).get(1)?.chancePercent ?? 0
+  const open = chanceWith([])
+  const banned = chanceWith([StatVariant.HP])
+  assert.ok(banned > 0 && banned < open, `expected 0 < ${String(banned)} < ${String(open)}`)
+  // A forbidden substat already on the piece leaves no chance at all.
+  assert.equal(chanceWith([StatVariant.ACC]), 0)
+})

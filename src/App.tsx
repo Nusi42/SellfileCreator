@@ -2865,7 +2865,9 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
       combination,
       requiredCount: 2,
       activation: SafeguardRuleActivation.AnticipateGaps,
-      substats: [...(recipe.substatsV ?? [])],
+      // A recipe keeps its "must not have" stats in the same list, marked by their roll bounds.
+      substats: (recipe.substatsV ?? []).filter((variant) => recipe.substatRollBoundsV?.[variant]?.not !== true),
+      excludedSubstats: (recipe.substatsV ?? []).filter((variant) => recipe.substatRollBoundsV?.[variant]?.not === true),
       substatMatch: SafeguardSubstatMatch.Min1,
       substatWeights: {},
     }

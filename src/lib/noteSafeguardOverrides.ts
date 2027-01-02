@@ -41,6 +41,8 @@ import {
   SafeguardSubstatMatch,
   cloneSafeguardRule,
   normalizeSafeguardSubstatDependents,
+  withSafeguardExcludedSubstats,
+  withSafeguardSubstats,
   pruneSafeguardsSubstatWeights,
   factionIdByName,
   rarityCodeByName,
@@ -149,7 +151,8 @@ export const NOTE_SAFEGUARD_OVERRIDES_ASSIGNMENT_FIELDS = [
   'activation', 'count',
   'ignprev', 'igncoll', 'ignvault',
   'perfaction', 'permainstat', 'perslot', 'perset', 'perrule',
-  'substats', 'substatmatch',
+  // notsubstats = the "must not have" list (`-X` in `substats` only un-selects a stat).
+  'substats', 'notsubstats', 'substatmatch',
   // weight.<statKey> = number — prefix only; full keyword set is dynamic.
   'weight',
   // improvchance = off | disabled | <number> [<number> [<number> [<number>]]]
@@ -211,6 +214,9 @@ export type SafeguardOverridesOperation =
   | { kind: 'perRule'; value: boolean }
   | { kind: 'substats'; mode: 'replace'; stats: StatVariant[] }
   | { kind: 'substats'; mode: 'mutate'; add: StatVariant[]; remove: StatVariant[] }
+  // "Must not have" substats; an empty replace lifts every ban (`notsubstats=any`).
+  | { kind: 'excludedSubstats'; mode: 'replace'; stats: StatVariant[] }
+  | { kind: 'excludedSubstats'; mode: 'mutate'; add: StatVariant[]; remove: StatVariant[] }
   | { kind: 'substatMatch'; value: SafeguardSubstatMatch }
   | { kind: 'substatWeight'; stat: StatVariant; value: number }
   // null = disable the feature; non-null = enable with specific per-level thresholds.
@@ -261,6 +267,7 @@ export const SAFEGUARD_OVERRIDES_OP_FIELD: Record<SafeguardOverridesOperation['k
   perSet: 'perset',
   perRule: 'perrule',
   substats: 'substats',
+  excludedSubstats: 'notsubstats',
   substatMatch: 'substatmatch',
   substatWeight: 'weight',
   improvementChance: 'improvchance',
@@ -337,6 +344,9 @@ export function formatSafeguardOverridesOpValue(op: SafeguardOverridesOperation)
     case 'improvementChance': return op.dynamic ? 'on' : (op.value == null ? 'off' : 'on')
     case 'substats': return op.mode === 'replace'
       ? formatOverridesStatKeyList(op.stats)
+      : formatOverridesStatKeyMutateList(op.add, op.remove)
+    case 'excludedSubstats': return op.mode === 'replace'
+      ? formatOverridesClearableList(op.stats.map((stat) => overridesStatKey(stat)))
       : formatOverridesStatKeyMutateList(op.add, op.remove)
     case 'ranks': return op.mode === 'replace'
       ? op.values.map(String).join(',')
@@ -462,6 +472,18 @@ const matchesTagSelectorForRule = (
 // Deduplicate and sort a numeric array — shared by ranks, rarities, and factions applier.
 const sortDedupNumeric = <T extends number>(arr: T[]): T[] =>
   Array.from(new Set(arr)).sort((a, b) => a - b) as T[]
+
+// Apply one substat list operation (replace, or remove then add) to the current list.
+const applyStatListOp = (
+  current: readonly StatVariant[],
+  op: Extract<SafeguardOverridesOperation, { kind: 'substats' | 'excludedSubstats' }>,
+): StatVariant[] => {
+  if (op.mode === 'replace') return [...op.stats]
+  const next = new Set(current)
+  op.remove.forEach((stat) => next.delete(stat))
+  op.add.forEach((stat) => next.add(stat))
+  return [...next]
+}
 
 // Prefix token parsing for list fields (substats, rank/rarity/faction, gearsets,
 // metasets) lives in noteOverridesParser (parsePrefixedToken & friends) — shared
@@ -611,16 +633,23 @@ const parseOperations = (
       continue
     }
 
-    // ── substats = [+|-]stat, … ───────────────────────────────────────────────
-    if (field === 'substats') {
+    // ── substats = [+|-]stat, … | notsubstats = any | [+|-]stat, … ───────────
+    // Same list syntax for the wanted and the forbidden substats.
+    if (field === 'substats' || field === 'notsubstats') {
+      const kind = field === 'substats' ? 'substats' : 'excludedSubstats'
       const rawTokens = [valueRaw, ...consumeCommaSeparatedRemainder(cursor)]
       const parsed = rawTokens.map(parsePrefixedToken)
       const listMode = classifyListMode(parsed)
       if (listMode === 'ignore') continue
+      // `notsubstats=any` forbids nothing, as `gearsets=any` filters nothing.
+      if (kind === 'excludedSubstats' && isClearListTokens(parsed)) {
+        operations.push({ kind, mode: 'replace', stats: [] })
+        continue
+      }
       const resolve = (name: string): StatVariant | undefined => statKeyToVariant(name) ?? undefined
       if (listMode === 'replace') {
         const stats = parsed.map((t) => resolve(t.value)).filter((v): v is StatVariant => v != null)
-        if (stats.length > 0) operations.push({ kind: 'substats', mode: 'replace', stats })
+        if (stats.length > 0) operations.push({ kind, mode: 'replace', stats })
       } else {
         const add: StatVariant[] = []
         const remove: StatVariant[] = []
@@ -629,7 +658,7 @@ const parseOperations = (
           if (v == null) continue
           if (t.prefix === 'remove') remove.push(v); else add.push(v)
         }
-        if (add.length > 0 || remove.length > 0) operations.push({ kind: 'substats', mode: 'mutate', add, remove })
+        if (add.length > 0 || remove.length > 0) operations.push({ kind, mode: 'mutate', add, remove })
       }
       continue
     }
@@ -1860,14 +1889,12 @@ export const applySafeguardOverrides = (
             clone.countMode = { ...clone.countMode, perRule: op.value }
             break
           case 'substats':
-            if (op.mode === 'replace') {
-              clone.substats = [...op.stats]
-            } else {
-              const current = new Set(clone.substats)
-              op.remove.forEach((s) => current.delete(s))
-              op.add.forEach((s) => current.add(s))
-              clone.substats = [...current]
-            }
+            // Wanting a stat lifts its ban and forbidding one un-selects it, so a later
+            // operation always wins over an earlier one.
+            Object.assign(clone, withSafeguardSubstats(clone, applyStatListOp(clone.substats, op)))
+            break
+          case 'excludedSubstats':
+            Object.assign(clone, withSafeguardExcludedSubstats(clone, applyStatListOp(clone.excludedSubstats ?? [], op)))
             break
           case 'substatMatch':
             clone.substatMatch = op.value

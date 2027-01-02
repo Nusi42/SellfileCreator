@@ -242,6 +242,7 @@ sgAssignment  := "activation" "=" activationVal
              | "count" "=" countExpr   // $count/$value expand to current slider position
              | ("ignprev"|"igncoll"|"ignvault"|"perfaction"|"permainstat"|"perslot"|"perset"|"perrule") "=" flexVal
              | "substats" "=" prefixToken ("," prefixToken)*
+             | "notsubstats" "=" (clearAll | prefixToken ("," prefixToken)*)   // must not have; -Name only lifts the ban
              | "substatmatch" "=" subMatchVal
              | "weight." statKey "=" number   // statKey case-insensitive (spd = SPD)
              | "improvchance" "=" impChanceVal

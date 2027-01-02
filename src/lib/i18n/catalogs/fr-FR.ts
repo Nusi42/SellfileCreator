@@ -592,6 +592,8 @@ const overrides: Catalog = {
   safeguardsCountModePerRule: "Par garde-fou",
   safeguardsCountModeHint: "**Puces de portée**\nPar défaut (**Par garde-fou**), tout l’équipement correspondant partage un seul compteur. Chaque puce divise ce compteur en paniers indépendants :\n- **Par emplacement** : chaque type d’emplacement est compté séparément\n- **Par set** : chaque set ou méta-set est compté séparément\n- **Par faction** : chaque faction est comptée séparément\n- **Par stat principale** : chaque stat principale est comptée séparément\nCombinez les puces librement. Sans sélection de filtre, la portée couvre toutes les valeurs de votre inventaire. Les puces apparaissent sous tous les sélecteurs sauf Rang et Rareté. **Par sous-stat** (section sous-stats) divise chaque panier par sous-stat.",
   safeguardsSubstatLabel: "Sous-stats",
+  safeguardsSubstatExcludedLabel: "Ne doit pas avoir",
+  safeguardsSubstatExcludedTooltip: "Ne doit pas avoir : ce garde-fou ne conserve jamais une pièce avec cette sous-stat.",
   safeguardsSubstatRequirementLabel: "Exigence de sous-stats",
   safeguardsSubstatRequirementPer: "Par sous-stat",
   safeguardsSubstatRequirementHint: "**Exigence de correspondance**\n- **≥1 – ≥4** : la pièce doit posséder au moins ce nombre de sous-stats sélectionnées. Les puces au-dessus du nombre que vous avez sélectionné sont grisées.\n- **Par sous-stat** : applique l’exigence à chaque sous-stat sélectionnée séparément.",

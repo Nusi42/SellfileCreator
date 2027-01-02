@@ -50,6 +50,8 @@ import {
   normalizeSafeguardSubstatMatch,
   normalizeSafeguardRule,
   normalizeSafeguardSubstatDependents,
+  withSafeguardExcludedSubstats,
+  withSafeguardSubstats,
   pruneSafeguardsSubstatWeights,
   sanitizeSafeguardCountMode,
   safeguardRedundantCountModeDimensions,
@@ -191,7 +193,7 @@ import ClearIconButton, { CLEAR_BUTTON_STRUT_SX } from './ClearIconButton'
 import { ColorField } from './ColorField'
 import SafeguardCandidateRankList, { computeSafeguardFocusBucketLabel, SafeguardFocusBucketChip } from './SafeguardCandidateRankList'
 import { SUBSTAT_SLOT_COUNT } from '../lib/generated/domainConstants'
-import { mainStatToggleGroupSx, substatToggleGroupSx } from './SubstatToggleDisplay'
+import { SUBSTAT_NOT_LABEL_SX, mainStatToggleGroupSx, substatToggleGroupSx } from './SubstatToggleDisplay'
 import { StatLabel } from './StatLabel'
 import { SlotTintControlScope } from '../lib/slotTintContext'
 import { useTheme, useColorScheme } from '@mui/material/styles'
@@ -437,6 +439,7 @@ export default function SafeguardBuilderPanel({
   const multiFactionsField = multiFields?.factions ?? null
   const multiMainStatsField = multiFields?.mainStats ?? null
   const multiSubstatsField = multiFields?.substats ?? null
+  const multiExcludedSubstatsField = multiFields?.excludedSubstats ?? null
   const multiSubstatMatchField = multiFields?.substatMatch ?? null
   const multiSubstatWeightsField = multiFields?.substatWeights ?? null
   const multiImprovementChanceField = multiFields?.improvementChanceThreshold ?? null
@@ -856,8 +859,14 @@ export default function SafeguardBuilderPanel({
     (effectiveRule.substats ?? []).filter((v) => allowedSubstatOptions.includes(v))
   )
   const hasSubstatSelection = substatSelection.length > 0
+  // "Must not have" substats. They never rank or count, so the match and weight controls stay
+  // tied to substatSelection alone.
+  const excludedSubstatSelection = (effectiveRule.excludedSubstats ?? [])
+    .filter((v) => allowedSubstatOptions.includes(v))
+  // Anything set in the section, wanted or forbidden: section highlight and clear button.
+  const substatSectionDirty = hasSubstatSelection || excludedSubstatSelection.length > 0
   // Anomalous half of the same selection — drives the highlight on the second label.
-  const hasAnomalousSubstatSelection = includesAnomalousSubstatVariant(substatSelection)
+  const hasAnomalousSubstatSelection = includesAnomalousSubstatVariant([...substatSelection, ...excludedSubstatSelection])
   const effectiveSubstatMatch = hasSubstatSelection
     ? normalizeSafeguardSubstatMatch(effectiveRule.substatMatch)
     : SafeguardSubstatMatch.Min1
@@ -984,6 +993,9 @@ export default function SafeguardBuilderPanel({
   const substatsOverrideActive = !multiEditActive
     && JSON.stringify([...(effectiveRule.substats ?? [])].sort())
        !== JSON.stringify([...(rule.substats ?? [])].sort())
+  const excludedSubstatsOverrideActive = !multiEditActive
+    && JSON.stringify([...(effectiveRule.excludedSubstats ?? [])].sort())
+       !== JSON.stringify([...(rule.excludedSubstats ?? [])].sort())
   const substatMatchOverrideActive = !multiEditActive && effectiveRule.substatMatch !== rule.substatMatch
   const substatWeightsOverrideActive = !multiEditActive && (() => {
     // Compare each substat's weight treating absent entries as the default (1×).
@@ -1053,6 +1065,14 @@ export default function SafeguardBuilderPanel({
     if (stats.length === 0) return '\u2014'
     return stats.map((s) => t(statVariantI18nKey(s))).join(', ')
   }, [t])
+
+  // The whole substat selection for the override badge: wanted stats, then the forbidden ones.
+  const substatSelectionLabel = (source: SafeguardRule): string => {
+    const wanted = substatsLabel(sortSafeguardSubstats(source.substats ?? []))
+    const excluded = source.excludedSubstats ?? []
+    if (excluded.length === 0) return wanted
+    return `${wanted}; ${t('safeguardsSubstatExcludedLabel')}: ${substatsLabel(sortSafeguardSubstats(excluded))}`
+  }
 
   // Formats non-default substat weights as "STAT ×N, …" for badge tooltips.
   // Only lists stats whose weight deviates from the default (1×); returns "—" when all are default.
@@ -1347,27 +1367,32 @@ export default function SafeguardBuilderPanel({
     updateRule((prev) => constrainSafeguardSubstats(prev, { ...prev.combination, mainStats: nextMain }))
   }
 
-  // Shared onChange for substat ToggleButtonGroup rows.
-  const handleSubstatChange = (_: React.SyntheticEvent, nextValues: string[]) => {
-    if (!Array.isArray(nextValues)) return
-    const sorted = sortSafeguardSubstats(
-      dedupeNumericArray(
-        nextValues.map(Number).filter((n) => Number.isFinite(n) && allowedSubstatOptions.includes(n as StatVariant)),
-      ) as StatVariant[],
+  // Single-edit chip click: toggle the variant in the wanted or the "must not have" list.
+  // Starts from the displayed selection, so an active override is taken over like before.
+  const handleSubstatToggle = (variant: StatVariant, list: 'substats' | 'excludedSubstats') => {
+    const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
+    const toggled = shown.includes(variant) ? shown.filter((v) => v !== variant) : [...shown, variant]
+    const sorted = sortSafeguardSubstats(toggled)
+    // Adding to one list removes the variant from the other.
+    const withLists = (prev: SafeguardRule): SafeguardRule => (
+      list === 'substats' ? withSafeguardSubstats(prev, sorted) : withSafeguardExcludedSubstats(prev, sorted)
     )
     // Weights are irrelevant with no substats — close the popover immediately so
     // it does not stay open after the last substat is deselected.
-    if (sorted.length === 0) setWeightsAnchorEl(null)
+    const wantedLeft = list === 'substats' ? sorted : substatSelection.filter((v) => !sorted.includes(v))
+    if (wantedLeft.length === 0) setWeightsAnchorEl(null)
     updateRule((prev) => {
-      const nextMatch = sorted.length > 0 ? prev.substatMatch : SafeguardSubstatMatch.Min1
-      const nextWeights = pruneSafeguardsSubstatWeights(prev.substatWeights, sorted)
+      const next = withLists(prev)
       // Clamp substatMatch threshold when selected substat count drops below it.
-      return normalizeSafeguardSubstatDependents({ ...prev, substats: sorted, substatMatch: nextMatch, substatWeights: nextWeights })
+      return normalizeSafeguardSubstatDependents({
+        ...next,
+        substatMatch: next.substats.length > 0 ? next.substatMatch : SafeguardSubstatMatch.Min1,
+        substatWeights: pruneSafeguardsSubstatWeights(next.substatWeights, next.substats),
+      })
     })
   }
 
   const mainStatValueStrings = mainStatSelection.map(String)
-  const substatValueStrings = substatSelection.map(String)
 
   // ── weight popover: candidate ranking ────────────────────────────────────
 
@@ -1774,65 +1799,85 @@ export default function SafeguardBuilderPanel({
 
   // Pre-compute substat toggle group props so no IIFE appears inside JSX.
   // Returns 'none' | 'partial' | 'all' presence for a given substat variant under multi-edit.
-  const getSubstatPresence = (variant: number): 'none' | 'partial' | 'all' => {
+  // `list` picks the wanted or the "must not have" side.
+  const getSubstatPresence = (
+    variant: StatVariant,
+    list: 'substats' | 'excludedSubstats',
+  ): 'none' | 'partial' | 'all' => {
     if (!multiEditActive || !multiSummary) {
-      return substatSelection.includes(variant as StatVariant) ? 'all' : 'none'
+      const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
+      return shown.includes(variant) ? 'all' : 'none'
     }
-    const base = multiSummary.substatCounts.get(variant) ?? 0
-    const triState = deriveBaseTriState(applyArrayPatchCount(base, multiSummary.total, multiSubstatsField?.patch as MultiEditArrayPatch<number> | null, variant), multiSummary.total)
+    const counts = list === 'substats' ? multiSummary.substatCounts : multiSummary.excludedSubstatCounts
+    const field = list === 'substats' ? multiSubstatsField : multiExcludedSubstatsField
+    const count = applyArrayPatchCount(counts.get(variant) ?? 0, multiSummary.total, field?.patch as MultiEditArrayPatch<number> | null, variant)
+    const triState = deriveBaseTriState(count, multiSummary.total)
     return triState === 'mixed' ? 'partial' : triState
   }
-  // Group value lists only 'all' variants — MUI uses it to compute each button's
-  // selected state; 'partial' variants stay unselected and get data-mixed CSS instead.
+  // Group value lists only variants wanted or forbidden in ALL rules — MUI uses it to compute each
+  // button's selected state; 'partial' variants stay unselected and get data-mixed CSS instead.
   // the anomalous rows join the scan so their chips highlight too.
-  const substatGroupProps = multiEditActive
-    ? {
-        value: [...STAT_VARIANTS_PRIORITY_ROW1, ...STAT_VARIANTS_PRIORITY_ROW2, ...ANOMALOUS_SUBSTAT_VARIANTS]
-          .filter(v => getSubstatPresence(v) === 'all').map(String),
-      }
-    : { value: substatValueStrings, onChange: handleSubstatChange }
+  const substatGroupValue = [...STAT_VARIANTS_PRIORITY_ROW1, ...STAT_VARIANTS_PRIORITY_ROW2, ...ANOMALOUS_SUBSTAT_VARIANTS]
+    .filter((v) => getSubstatPresence(v, 'substats') === 'all' || getSubstatPresence(v, 'excludedSubstats') === 'all')
+    .map(String)
+  // Multi-edit: stage one list's add/remove patch for a variant across every selected rule.
+  const stageSubstatPatch = (variant: StatVariant, list: 'substats' | 'excludedSubstats', target: 'all' | 'none') => {
+    if (!multiEdit || !multiSummary) return
+    const counts = list === 'substats' ? multiSummary.substatCounts : multiSummary.excludedSubstatCounts
+    const field = list === 'substats' ? multiSubstatsField : multiExcludedSubstatsField
+    const nextPatch = computeSubstatPatchToggle(
+      field?.patch as MultiEditArrayPatch<number> | null,
+      variant,
+      deriveBaseTriState(counts.get(variant) ?? 0, multiSummary.total),
+      target,
+    )
+    // Nothing left to stage: back to the untouched field, or a mixed one would be overwritten.
+    if (!nextPatch) { multiEdit.resetField(list); return }
+    const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
+    multiEdit.updateField(list, { value: shown, status: 'common', patch: nextPatch })
+  }
+  // Left click = wanted, right click = must not have; the same click again clears it.
+  const handleSubstatChipClick = (variant: StatVariant, list: 'substats' | 'excludedSubstats') => {
+    if (!multiEditActive) { handleSubstatToggle(variant, list); return }
+    const target = getSubstatPresence(variant, list) === 'all' ? 'none' : 'all'
+    stageSubstatPatch(variant, list, target)
+    // Turning one side on turns the other side off in every rule that has it.
+    if (target === 'all') stageSubstatPatch(variant, list === 'substats' ? 'excludedSubstats' : 'substats', 'none')
+  }
   const substatGroupSx = multiEditActive ? [substatToggleGroupSx, mixedToggleOverrides] : substatToggleGroupSx
 
   // One row of substat chips. Extracted so the classic and anomalous Collapse blocks — which
   // now live under separate chevrons — render identical chips from a single definition (SSOT).
   const renderSubstatRow = (rowVariants: readonly StatVariant[]) => (
     // Each row's first variant is unique and stable — use it as the row key.
-    <ToggleButtonGroup key={String(rowVariants[0])} size="small" {...substatGroupProps} sx={substatGroupSx}>
+    <ToggleButtonGroup key={String(rowVariants[0])} size="small" value={substatGroupValue} sx={substatGroupSx}>
       {rowVariants.map((variant) => {
-        const presence = getSubstatPresence(variant)
-        const isMixed = presence === 'partial'
-        // Hoist multi-edit click handler to satisfy exactOptionalPropertyTypes.
-        const handleMultiClick = (multiEditActive && multiEdit && multiSummary) ? () => {
-          const target = presence === 'all' ? 'none' : 'all'
-          const base = deriveBaseTriState(
-            multiSummary.substatCounts.get(variant) ?? 0,
-            multiSummary.total,
-          )
-          const nextPatch = computeSubstatPatchToggle(
-            multiSubstatsField?.patch as MultiEditArrayPatch<number> | null,
-            variant as StatVariant,
-            base,
-            target,
-          )
-          multiEdit.updateField('substats', { value: substatSelection as number[], status: 'common', patch: nextPatch ?? null })
-        } : undefined
-        // Mode-damage chips explain themselves on hover.
-        const anomalousTooltip = anomalousSubstatTooltipMarkdown(Number(variant), t)
-        const toggleButtonNode = (
-          <ToggleButton
-            key={variant}
-            value={String(variant)}
-            disabled={!allowedSubstatOptions.includes(variant as StatVariant)}
-            {...(isMixed ? { 'data-mixed': 'true' } : {})}
-            {...(handleMultiClick ? { onClick: handleMultiClick } : {})}
-          >
-            <StatLabel variant={variant} inControl />
-          </ToggleButton>
+        const excludedPresence = getSubstatPresence(variant, 'excludedSubstats')
+        const isExcluded = excludedPresence === 'all'
+        const isMixed = excludedPresence === 'partial' || getSubstatPresence(variant, 'substats') === 'partial'
+        // Mode-damage chips explain themselves first; every chip then names its right-click.
+        const tooltip = [
+          anomalousSubstatTooltipMarkdown(Number(variant), t),
+          isExcluded ? t('safeguardsSubstatExcludedTooltip') : null,
+          isExcluded ? t('rulesFilterVariantRightClickHintRemove') : t('rulesFilterVariantRightClickHintExclude'),
+        ].filter(Boolean).join('\n\n')
+        return (
+          // The context-based group tolerates the tooltip wrapper.
+          <MarkdownTooltip key={variant} markdown={tooltip}>
+            <ToggleButton
+              value={String(variant)}
+              disabled={!allowedSubstatOptions.includes(variant)}
+              {...(isMixed ? { 'data-mixed': 'true' } : {})}
+              {...(isExcluded ? { 'data-excluded': 'true' } : {})}
+              onClick={() => { handleSubstatChipClick(variant, 'substats') }}
+              onContextMenu={(event) => { event.preventDefault(); handleSubstatChipClick(variant, 'excludedSubstats') }}
+            >
+              <Box component="span" sx={isExcluded ? SUBSTAT_NOT_LABEL_SX : null}>
+                <StatLabel variant={variant} inControl />
+              </Box>
+            </ToggleButton>
+          </MarkdownTooltip>
         )
-        // Wrap only anomalous chips; the context-based group tolerates the wrapper.
-        return anomalousTooltip
-          ? <MarkdownTooltip key={variant} markdown={anomalousTooltip}>{toggleButtonNode}</MarkdownTooltip>
-          : toggleButtonNode
       })}
     </ToggleButtonGroup>
   )
@@ -3218,16 +3263,16 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
               secondaryDirty={hasAnomalousSubstatSelection}
               secondaryAriaLabel={t('substatsToggleAnomalousAria')}
             >
-              <Box component="span" sx={builderSectionLabelSx(builderCollapsed.substats, hasSubstatSelection)}>{t('builderSubstats')}</Box>
+              <Box component="span" sx={builderSectionLabelSx(builderCollapsed.substats, substatSectionDirty)}>{t('builderSubstats')}</Box>
             </BuilderSectionHeader>
-            {hasSubstatSelection
+            {substatSectionDirty
               ? (
                 <ClearIconButton
                   size="small"
                   aria-label={t('clear')}
                   tooltip={t('clear')}
                   onClick={() => {
-                    updateRule((prev) => ({ ...prev, substats: [], substatMatch: SafeguardSubstatMatch.Min1, substatWeights: {} }))
+                    updateRule((prev) => ({ ...prev, substats: [], excludedSubstats: [], substatMatch: SafeguardSubstatMatch.Min1, substatWeights: {} }))
                   }}
                 />
               )
@@ -3239,10 +3284,10 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
             {/* Expanded-state control badge for the substat SELECTION itself. The chevron aggregate
                 badge only shows while collapsed; the specific stored→effective badge lives here.
                 Hidden once BOTH halves are collapsed, matching the old single-Collapse behavior. */}
-            {substatsOverrideActive && isAnySubstatSectionExpanded(builderCollapsed) && renderSafeguardOverrideBadge(
+            {(substatsOverrideActive || excludedSubstatsOverrideActive) && isAnySubstatSectionExpanded(builderCollapsed) && renderSafeguardOverrideBadge(
               buildSafeguardOverrideBadgeTooltip(
-                substatsLabel(sortSafeguardSubstats(rule.substats ?? [])),
-                substatsLabel(sortSafeguardSubstats(effectiveRule.substats ?? [])),
+                substatSelectionLabel(rule),
+                substatSelectionLabel(effectiveRule),
               ),
             )}
             {/* Classic rows under the FIRST chevron; anomalous rows under the SECOND. One shared
@@ -3250,7 +3295,7 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                 All rows render unconditionally like every other stat; the per-chip disabled state
                 greys anomalous chips out on non-jewelry scopes. */}
             <Collapse in={!builderCollapsed.substats} timeout="auto" unmountOnExit>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              <Box data-testid="safeguard-substats" sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                 {/* Row 1 SPD/CR%/CDMG%/ACC/RES, Row 2 the HP/ATK/DEF flats+percents. */}
                 {[STAT_VARIANTS_PRIORITY_ROW1, STAT_VARIANTS_PRIORITY_ROW2].map(renderSubstatRow)}
               </Box>
@@ -3932,6 +3977,7 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                 mainStatRankWeightFactor: rule.mainStatRankWeightFactor,
                 improvementChanceThreshold: rule.improvementChanceThreshold ?? null,
                 substats: rule.substats ?? [],
+                excludedSubstats: rule.excludedSubstats ?? [],
                 substatMatch: rule.substatMatch ?? SafeguardSubstatMatch.Min1,
                 substatWeights: rule.substatWeights ?? {},
               }

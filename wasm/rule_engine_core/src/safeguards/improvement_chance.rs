@@ -196,6 +196,8 @@ pub(super) struct PreparedUpgradeRule {
     required_per_bucket: i64,
     count_mode: SafeguardWasmCountMode,
     selected_substats: Vec<i64>,
+    // "Must not have" substats; such a piece is neither a candidate nor a challenger.
+    excluded_substats: Vec<i64>,
     // "any" | "all" | "perSubstat" after normalization.
     substat_match: String,
     weights: BTreeMap<i64, f64>,
@@ -220,6 +222,8 @@ pub(super) struct UpgradeScenario {
     // Original match mode before per-substat expansion.
     rule_substat_match: String,
     selected_substats: Vec<i64>,
+    // The rule's banned substats: a future roll into one of them loses the protection.
+    excluded_substats: Vec<i64>,
     substat_match: String,
     required_per_bucket: i64,
     count_mode: SafeguardWasmCountMode,
@@ -399,6 +403,7 @@ pub(super) fn reduce_scenarios_for_synthetic(
                 rule_selected_substats: scenario.rule_selected_substats.clone(),
                 rule_substat_match: scenario.rule_substat_match.clone(),
                 selected_substats: scenario.selected_substats.clone(),
+                excluded_substats: scenario.excluded_substats.clone(),
                 substat_match: scenario.substat_match.clone(),
                 // The boundary alone decides selection (equivalence argument above).
                 required_per_bucket: 1,
@@ -714,8 +719,14 @@ fn count_matched_in_state(state: &BTreeMap<i64, i64>, selected: &[i64]) -> usize
         .count()
 }
 
-fn state_matches_substats(state: &BTreeMap<i64, i64>, selected: &[i64], substat_match: &str, main_stat: i64) -> bool {
+fn state_matches_substats(state: &BTreeMap<i64, i64>, scenario: &UpgradeScenario, main_stat: i64) -> bool {
     // Gate on substat presence, against the recursion's simulated state.
+    let selected: &[i64] = &scenario.selected_substats;
+    let substat_match: &str = &scenario.substat_match;
+    // A simulated roll that added a banned substat takes the piece out of the running.
+    if count_matched_in_state(state, &scenario.excluded_substats) > 0 {
+        return false;
+    }
     if selected.is_empty() {
         return true;
     }
@@ -949,12 +960,7 @@ pub(super) fn tie_break_favors_challenger(ch_main: i64, ch_rank: i64, cand_main:
 // then the quota check against the challenger bucket (with the per-artifact self-skip).
 // Shared by the scalar any-scenario leaf and the grouped-lane leaf (ODR).
 fn scenario_selects_state(scenario: &UpgradeScenario, state: &BTreeMap<i64, i64>, ctx: &RecursionContext<'_>) -> bool {
-    if !state_matches_substats(
-        state,
-        &scenario.selected_substats,
-        &scenario.substat_match,
-        ctx.artifact_main_stat,
-    ) {
+    if !state_matches_substats(state, scenario, ctx.artifact_main_stat) {
         return false;
     }
     // Mirror detection scoring: substat score plus the per-artifact main-stat rank bonus
@@ -1162,12 +1168,7 @@ impl ChanceLeaf for MultiBoundaryLeaf<'_> {
                 break;
             }
             // Scenario-level gates are index-independent: state substat presence …
-            if !state_matches_substats(
-                state,
-                &scenario.selected_substats,
-                &scenario.substat_match,
-                ctx.artifact_main_stat,
-            ) {
+            if !state_matches_substats(state, scenario, ctx.artifact_main_stat) {
                 continue;
             }
             // … and the projected scenario score (mirrors the scalar leaf's scoring).
@@ -1794,6 +1795,7 @@ pub(super) fn prepare_upgrade_rules(rules: &[SafeguardWasmRuleIn]) -> Vec<Prepar
             required_per_bucket: rule.required_count.unwrap_or(1).max(1),
             count_mode,
             selected_substats: selected,
+            excluded_substats: super::safeguard_excluded_substats(rule),
             substat_match,
             weights,
             set_includes,
@@ -1841,7 +1843,8 @@ fn upgrade_rule_applies_to_artifact(rule: &PreparedUpgradeRule, artifact: &Safeg
     if !safeguard_matches_selection(&rule.combination.factions, faction) {
         return false;
     }
-    true
+    // A substat never leaves a piece, so one banned today is banned at +16 too.
+    !super::safeguard_has_excluded_substat(artifact, &rule.excluded_substats)
 }
 
 struct ScenarioDef {
@@ -1955,6 +1958,7 @@ pub(super) fn build_scenarios(
                 rule_selected_substats: rule.selected_substats.clone(),
                 rule_substat_match: rule.substat_match.clone(),
                 selected_substats: def.selected_substats,
+                excluded_substats: rule.excluded_substats.clone(),
                 substat_match: def.substat_match,
                 required_per_bucket: rule.required_per_bucket,
                 count_mode: rule.count_mode,
@@ -2301,6 +2305,7 @@ mod boundary_reduction_tests {
             rule_selected_substats: vec![STAT_VARIANT_SPD],
             rule_substat_match: "1".to_string(),
             selected_substats: vec![STAT_VARIANT_SPD],
+            excluded_substats: vec![],
             substat_match: "1".to_string(),
             required_per_bucket: required,
             count_mode: mode,
@@ -2711,6 +2716,7 @@ mod boundary_reduction_tests {
             rule_selected_substats: vec![STAT_VARIANT_SPD, STAT_VARIANT_ACC],
             rule_substat_match: "perSubstat".to_string(),
             selected_substats: vec![STAT_VARIANT_ACC],
+            excluded_substats: vec![],
             substat_match: "any".to_string(),
             required_per_bucket: required,
             count_mode: per_rule_mode(),

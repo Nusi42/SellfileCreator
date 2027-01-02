@@ -28,6 +28,8 @@ interface SafeguardMultiEditSummary {
   factionCounts: Map<number, number>
   // How many selected rules include each substat variant.
   substatCounts: Map<number, number>
+  // How many selected rules forbid each substat variant (right-click "must not have").
+  excludedSubstatCounts: Map<number, number>
   // How many selected rules include each set id (inclusions only).
   setCounts: Map<number, number>
   // How many selected rules EXCLUDE each set id (right-click "NOT").
@@ -50,6 +52,7 @@ export const useSafeguardMultiEditSummary = (
   const factionCounts = new Map<number, number>()
   let rulesWithFactionCount = 0
   const substatCounts = new Map<number, number>()
+  const excludedSubstatCounts = new Map<number, number>()
   const setCounts = new Map<number, number>()
   // Excluded set ids tracked separately so right-click "NOT" can derive tri-state.
   const excludedCounts = new Map<number, number>()
@@ -82,6 +85,9 @@ export const useSafeguardMultiEditSummary = (
     for (const substat of (rule.substats ?? [])) {
       substatCounts.set(substat, (substatCounts.get(substat) ?? 0) + 1)
     }
+    for (const substat of (rule.excludedSubstats ?? [])) {
+      excludedSubstatCounts.set(substat, (excludedSubstatCounts.get(substat) ?? 0) + 1)
+    }
     // Split so inclusions and exclusions tally into independent tri-state maps.
     const { included, excluded } = splitArtifactSetSelections(combo.sets ?? [])
     for (const setId of included) {
@@ -106,6 +112,7 @@ export const useSafeguardMultiEditSummary = (
     mainStatCounts,
     factionCounts,
     substatCounts,
+    excludedSubstatCounts,
     setCounts,
     excludedCounts,
     metaSetIdCounts,

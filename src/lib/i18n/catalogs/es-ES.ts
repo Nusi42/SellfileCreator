@@ -592,6 +592,8 @@ const overrides: Catalog = {
   safeguardsCountModePerRule: "Por salvaguarda",
   safeguardsCountModeHint: "**Chips de cuota**\nPor defecto (**Por salvaguarda**), todo el equipo coincidente comparte un único recuento. Cada chip divide ese recuento en cubos independientes:\n- **Por ranura**: cada tipo de ranura se cuenta por separado\n- **Por set**: cada set o metaset se cuenta por separado\n- **Por facción**: cada facción se cuenta por separado\n- **Por stat principal**: cada stat principal se cuenta por separado\nCombina los chips libremente. Sin selección de filtro, la cuota cubre cada valor en tu inventario. Los chips aparecen bajo todos los selectores excepto Rango y Rareza. **Por Substat** (sección substats) divide cada cubo por substat.",
   safeguardsSubstatLabel: "Substats",
+  safeguardsSubstatExcludedLabel: "No debe tener",
+  safeguardsSubstatExcludedTooltip: "No debe tener: esta salvaguarda nunca conserva una pieza con este substat.",
   safeguardsSubstatRequirementLabel: "Requisito de substats",
   safeguardsSubstatRequirementPer: "Por Substat",
   safeguardsSubstatRequirementHint: "**Requisito de coincidencia**\n- **≥1 – ≥4**: la pieza debe tener al menos esta cantidad de los substats seleccionados. Los chips por encima del número que tienes seleccionado se atenúan.\n- **Por Substat**: aplica el requisito a cada substat seleccionado por separado.",

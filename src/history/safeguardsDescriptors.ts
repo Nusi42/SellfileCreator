@@ -46,6 +46,7 @@ type SafeguardRuleSignature = {
   mains: number[]
   factions: number[]
   substats: number[]
+  excludedSubstats: number[]
   substatMatch: SafeguardSubstatMatch
   substatWeights: Array<[number, number]>
   // Per-level threshold — null means disabled.
@@ -296,6 +297,7 @@ function buildSafeguardRuleSignature(rule: SafeguardRule): SafeguardRuleSignatur
     mains,
     factions,
     substats,
+    excludedSubstats: sortSubstatsForHistory(rule.excludedSubstats ?? []),
     substatMatch: normalizedSubstatMatch,
     substatWeights: weightEntries,
     // Normalize the quality floor so null and undefined both map to null.
@@ -350,6 +352,7 @@ function safeguardRuleSignaturesEqual(left: SafeguardRuleSignature, right: Safeg
   for (let idx = 0; idx < left.factions.length; idx += 1) if (left.factions[idx] !== right.factions[idx]) return false
   if (left.substats.length !== right.substats.length) return false
   for (let idx = 0; idx < left.substats.length; idx += 1) if (left.substats[idx] !== right.substats[idx]) return false
+  if (!arraysEqual(left.excludedSubstats, right.excludedSubstats)) return false
   if (left.substatWeights.length !== right.substatWeights.length) return false
   for (let idx = 0; idx < left.substatWeights.length; idx += 1) {
     const lw = left.substatWeights[idx]!
@@ -448,9 +451,14 @@ const formatSubstatMatch = (
   return `\u22651`
 }
 
-const formatSubstatList = (rule: SafeguardRule, t: TranslateFn): string => {
-  const variants = sortSubstatsForHistory(rule.substats ?? [])
-  if (variants.length === 0) return t('any')
+// `emptyLabel` names what no selection means: any substat, or nothing forbidden.
+const formatSubstatList = (
+  substats: readonly StatVariant[] | undefined,
+  emptyLabel: string,
+  t: TranslateFn,
+): string => {
+  const variants = sortSubstatsForHistory(substats ?? [])
+  if (variants.length === 0) return emptyLabel
   return variants.map((variant) => t(statVariantI18nKey(variant))).join(', ')
 }
 
@@ -499,7 +507,10 @@ function buildSafeguardRuleSnapshotLines(rule: SafeguardRule, metasets: Metaset[
   detailLines.push(makeMetasetSnapshotLine(rule, metasets, t))
   detailLines.push(makeMainStatsSnapshotLine(rule, t))
   // Substat filters behave like optional scope rules; keep the summary explicit.
-  detailLines.push(`${t('safeguardsSubstatLabel')}: ${formatSubstatList(rule, t)}`)
+  detailLines.push(`${t('safeguardsSubstatLabel')}: ${formatSubstatList(rule.substats, t('any'), t)}`)
+  if ((rule.excludedSubstats ?? []).length > 0) {
+    detailLines.push(`${t('safeguardsSubstatExcludedLabel')}: ${formatSubstatList(rule.excludedSubstats, t('historyValueEmpty'), t)}`)
+  }
   if ((rule.substats ?? []).length > 0) {
     detailLines.push(`${t('safeguardsSubstatRequirementLabel')}: ${formatSubstatMatch(rule.substatMatch, t)}`)
     const weightSummary = formatSubstatWeights(rule, t)
@@ -558,7 +569,15 @@ function buildSafeguardRuleDiffLines(
     detailLines.push(makeMainStatsDiffLine(prevMains, nextMains, t))
   }
   // Compare substat selection so ranked/unranked edits are visible.
-  pushDiffLine(detailLines, t, t('safeguardsSubstatLabel'), formatSubstatList(previous, t), formatSubstatList(next, t))
+  pushDiffLine(detailLines, t, t('safeguardsSubstatLabel'), formatSubstatList(previous.substats, t('any'), t), formatSubstatList(next.substats, t('any'), t))
+  // Forbidden substats get their own line; equal lists push nothing.
+  pushDiffLine(
+    detailLines,
+    t,
+    t('safeguardsSubstatExcludedLabel'),
+    formatSubstatList(previous.excludedSubstats, t('historyValueEmpty'), t),
+    formatSubstatList(next.excludedSubstats, t('historyValueEmpty'), t),
+  )
   if ((previous.substats ?? []).length > 0 || (next.substats ?? []).length > 0) {
     pushDiffLine(
       detailLines,

@@ -592,6 +592,8 @@ const overrides: Catalog = {
   safeguardsCountModePerRule: "Por salvaguarda",
   safeguardsCountModeHint: "**Chips de quota**\nPor predefinição (**Por salvaguarda**), todo o equipamento correspondente partilha uma única contagem. Cada chip divide essa contagem em baldes independentes:\n- **Por slot**: cada tipo de slot é contado separadamente\n- **Por set**: cada set ou metaset é contado separadamente\n- **Por facção**: cada facção é contada separadamente\n- **Por stat principal**: cada stat principal é contado separadamente\nCombina os chips livremente. Sem seleção de filtro, a quota cobre cada valor no teu inventário. Os chips aparecem sob todos os seletores exceto Rank e Raridade. **Por Substat** (secção substats) divide cada balde por substat.",
   safeguardsSubstatLabel: "Substats",
+  safeguardsSubstatExcludedLabel: "Não pode ter",
+  safeguardsSubstatExcludedTooltip: "Não pode ter: esta salvaguarda nunca mantém uma peça com este substat.",
   safeguardsSubstatRequirementLabel: "Requisito de substats",
   safeguardsSubstatRequirementPer: "Por Substat",
   safeguardsSubstatRequirementHint: "**Requisito de correspondência**\n- **≥1 – ≥4**: a peça tem de ter pelo menos esta quantidade dos substats selecionados. Os chips acima do número que selecionou ficam a cinzento.\n- **Por Substat**: aplica o requisito a cada substat selecionado individualmente.",

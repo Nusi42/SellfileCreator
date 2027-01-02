@@ -27,6 +27,7 @@ import {
   rarityCodeFromRankValue,
   rarityRankValueI18nKey,
   type RankValue,
+  type StatVariant,
 } from '../lib/types'
 import {
   GLYPH_WEIGHT_BY_RANK,
@@ -315,12 +316,16 @@ export function safeguardSummaryParts(
   // weights. The section label reflects the threshold ("Subs ≥N:", "Subs each:").
   // Custom weights surface as dotted underlines + hover tooltips, matching the
   // RecipeChip roll-target underline pattern so the visual language stays consistent.
+  // Stat name in its own color; shared by the wanted and the forbidden list below.
+  const substatNameProps = (vk: StatVariant) => ({
+    name: withNbsp(opts.t ? opts.t(statVariantI18nKey(vk)) : labelOfVariant(vk)),
+    fg: adaptSubstatFgOnSurface((opts.substatColors[vk]?.fg ?? DEFAULT_SUBSTAT_COLORS_FG_BY_VARIANT[vk] ?? undefined) as string | undefined, opts.surfacePaper ?? '#ffffff'),
+  })
   if (rule.substats && rule.substats.length > 0) {
     const sorted = [...rule.substats].sort(compareVariants)
     const weights = rule.substatWeights ?? {}
     const nodes = sorted.map((vk) => {
-      const name = withNbsp(opts.t ? opts.t(statVariantI18nKey(vk)) : labelOfVariant(vk))
-      const fg = adaptSubstatFgOnSurface((opts.substatColors[vk]?.fg ?? DEFAULT_SUBSTAT_COLORS_FG_BY_VARIANT[vk] ?? undefined) as string | undefined, opts.surfacePaper ?? '#ffffff')
+      const { name, fg } = substatNameProps(vk)
       const weight = weights[vk]
       // Show dotted underline when a non-default (≠1) weight is explicitly set.
       const hasCustomWeight = weight !== undefined && weight !== 1
@@ -376,6 +381,24 @@ export function safeguardSummaryParts(
       <>
         <Box component="span">{`${subsLabel}:${NBSP}`}</Box>
         {interleaved}
+      </>,
+    )
+  }
+  // Forbidden substats: struck through, like an excluded gear set.
+  if (rule.excludedSubstats && rule.excludedSubstats.length > 0) {
+    const sorted = [...rule.excludedSubstats].sort(compareVariants)
+    addNode(
+      <>
+        <Box component="span">{`${opts.t ? opts.t('safeguardsSubstatExcludedLabel') : 'Must not have'}:${NBSP}`}</Box>
+        {sorted.map((vk, idx) => {
+          const { name, fg } = substatNameProps(vk)
+          return (
+            <Box key={`not-${vk}`} component="span">
+              {idx > 0 ? ', ' : null}
+              <Box component="span" sx={{ color: opts.useStatButtonColors ? fg : undefined, textDecoration: 'line-through' }}>{name}</Box>
+            </Box>
+          )
+        })}
       </>,
     )
   }

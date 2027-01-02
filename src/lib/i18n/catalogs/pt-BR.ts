@@ -592,6 +592,8 @@ const catalog: Catalog = {
   safeguardsCountModePerRule: "Por salvaguarda",
   safeguardsCountModeHint: "**Chips de cota**\nPor padrão (**Por salvaguarda**), todo o equipamento correspondente compartilha uma única contagem. Cada chip divide essa contagem em baldes independentes:\n- **Por slot**: cada tipo de slot é contado separadamente\n- **Por conjunto**: cada conjunto ou metaconjunto é contado separadamente\n- **Por facção**: cada facção é contada separadamente\n- **Por stat principal**: cada stat principal é contado separadamente\nCombine os chips livremente. Sem seleção de filtro, a cota cobre cada valor no seu inventário. Os chips aparecem sob todos os seletores exceto Rank e Raridade. **Por Substat** (seção substats) divide cada balde por substat.",
   safeguardsSubstatLabel: "Substats",
+  safeguardsSubstatExcludedLabel: "Não pode ter",
+  safeguardsSubstatExcludedTooltip: "Não pode ter: esta salvaguarda nunca mantém uma peça com este substat.",
   safeguardsSubstatRequirementLabel: "Requisito de substats",
   safeguardsSubstatRequirementPer: "Por Substat",
   safeguardsSubstatRequirementHint: "**Requisito de correspondência**\n- **≥1 – ≥4**: a peça deve ter ao menos esta quantidade dos substats selecionados. Os chips acima do número que você selecionou ficam esmaecidos.\n- **Por Substat**: aplica o requisito a cada substat selecionado separadamente.",

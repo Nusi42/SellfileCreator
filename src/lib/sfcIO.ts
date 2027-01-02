@@ -36,6 +36,7 @@ import {
   RankCode,
   RANK_CODES,
   type ArtifactSetId,
+  type StatVariant,
 } from './types'
 import { NBSP } from './constants'
 import {
@@ -1350,6 +1351,8 @@ type ReadableSafeguardRuleEntry = {
   improvementChanceThreshold?: { atLevel0: number; atLevel4: number | null; atLevel8: number | null; atLevel12: number | null }
   tuple: ReadableSafeguardTuple
   substats?: string[]
+  // "Must not have" substats; written only when there are any (omitted → none on load).
+  excludedSubstats?: string[]
   substatMatch?: string
   substatWeights?: Record<string, number>
   // "Weight by Rank" toggle; written only when true (omitted → off on load, backward-compatible).
@@ -1426,12 +1429,17 @@ export const buildReadableSafeguardRuleEntry = (
   // Capture selected substats in readable form so exports stay user-friendly.
   const substatVariants = sortSafeguardSubstats(rule.substats ?? [])
   // Map variants to readable labels; fall back to numeric IDs if needed.
-  const substatLabels = substatVariants
+  const readableSubstatLabels = (variants: readonly StatVariant[]): string[] => variants
     .map((variant) => {
       const label = labelOfVariant(variant)
       return label && label.trim().length > 0 ? label : String(variant)
     })
     .filter((label) => Boolean(label && label.trim()))
+  const substatLabels = readableSubstatLabels(substatVariants)
+  // Sorting calls into wasm, so skip it for the common rule without forbidden substats.
+  const excludedSubstatLabels = (rule.excludedSubstats?.length ?? 0) > 0
+    ? readableSubstatLabels(sortSafeguardSubstats(rule.excludedSubstats ?? []))
+    : []
   // Substat matching only matters when a selection exists.
   const hasSubstatSelection = substatLabels.length > 0
   // Normalize the match so Min1 (the default) stays implicit unless overridden.
@@ -1491,6 +1499,7 @@ export const buildReadableSafeguardRuleEntry = (
   }
   // Capture substat filters when they are present.
   if (hasSubstatSelection) entry.substats = substatLabels
+  if (excludedSubstatLabels.length > 0) entry.excludedSubstats = excludedSubstatLabels
   // Avoid writing the implicit Any match.
   if (shouldSerializeMatch) entry.substatMatch = normalizedSubstatMatch
   // Only emit weights when they are non-default.

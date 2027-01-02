@@ -239,7 +239,7 @@ CR%, which sold that gear. Two additions cover it, for **Merciless and Zeal only
   chest/boots. They rank without CR%, so a CR% piece cannot take the place. Gloves need none: the
   plain `Protect: Damage - No Speed` CDMG% gloves rule already ranks DEF% first. They carry the
   `damage` tag and no factor tag, so activation and the 6★ clamp apply and the count stays 1.
-  They cannot forbid HP: when nothing better exists, the one piece they keep may carry it.
+  Like the recipes they forbid HP and HP%: when nothing better exists they keep nothing.
 
 `(Titus)` is a deliberate exception to the stat-only parens above: the build is known by the
 champion, as with `(Bomber)`.

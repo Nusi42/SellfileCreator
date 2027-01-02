@@ -20,7 +20,7 @@ use crate::generated_domain_constants::{
     RARITY_CODE_MYTHICAL, RARITY_CODE_RARE, RARITY_CODE_UNCOMMON,
 };
 use crate::recipe_builder::resolve_allowed_substats_for_slots_and_mains;
-use crate::safeguards::safeguard_variant_to_sub;
+use crate::safeguards::{safeguard_combinations, safeguard_variant_to_sub};
 use crate::{
     main_to_variant, rarity_mask, sub_to_variant, RuleRaw, RuleSubRaw, HSF_SUBSTAT_SLOT_COUNT, LEVEL_ANY_SENTINEL,
     LEVEL_MILESTONES, MAIN_STAT_F_DEFAULT_FLAG, STAT_ID_ANY,
@@ -99,21 +99,6 @@ fn named_variants(rule: &RuleRaw) -> Vec<i64> {
         .filter(|sub| sub.ID.unwrap_or(STAT_ID_ANY) != STAT_ID_ANY)
         .map(|sub| sub_to_variant(sub.ID.unwrap_or(STAT_ID_ANY), i64::from(sub.IsFlat.unwrap_or(false))))
         .collect()
-}
-
-// Every way to pick `count` variants from `pool`, in pool order.
-fn combinations(pool: &[i64], count: usize) -> Vec<Vec<i64>> {
-    if count == 0 {
-        return vec![Vec::new()];
-    }
-    let mut out = Vec::new();
-    for (idx, &variant) in pool.iter().enumerate() {
-        for mut rest in combinations(&pool[idx + 1..], count - 1) {
-            rest.insert(0, variant);
-            out.push(rest);
-        }
-    }
-    out
 }
 
 // The fewest rarity codes that together cover exactly `mask`.
@@ -228,7 +213,7 @@ pub(crate) fn expand_rule_for_not_substats(rule: &RuleRaw, not_variants: &[i64])
             let Some(open) = count.checked_sub(positives.len()) else {
                 continue;
             };
-            for fillers in combinations(&pool, open) {
+            for fillers in safeguard_combinations(&pool, open) {
                 let mut row = base.clone();
                 row.LVLForCheck = Some(level);
                 row.Rarity = Some(rarity);
@@ -267,7 +252,8 @@ pub(crate) fn expand_rules_for_not_substats(
     (out, false)
 }
 
-// Everything that differs between the rows of ONE recipe; the recipe-wide fields do not.
+// Everything that differs between the rows of ONE recipe or safeguard. Set, rank, faction and
+// bucket hash only vary between a safeguard's rows; a recipe's share one value.
 fn row_identity(row: &RuleRaw) -> String {
     let mut substats: Vec<String> = row
         .Substats
@@ -277,12 +263,16 @@ fn row_identity(row: &RuleRaw) -> String {
         .collect();
     substats.sort_unstable();
     format!(
-        "{:?}|{:?}|{:?}|{:?}|{:?}|{}",
+        "{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{:?}|{}",
         row.LVLForCheck,
         row.Rarity,
         row.ArtifactType,
         row.MainStatID,
         row.MainStatF,
+        row.ArtifactSet,
+        row.Rank,
+        row.Faction,
+        row.safeguard_hash,
         substats.join(",")
     )
 }

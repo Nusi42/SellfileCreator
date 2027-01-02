@@ -953,6 +953,7 @@ pub fn resolve_safeguard_rules_with_metasets_core(
                 .ignore_equipped_in_vault
                 .unwrap_or(SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_VAULT),
             substats: rule.substats.clone().unwrap_or_default(),
+            excluded_substats: rule.excluded_substats.clone().unwrap_or_default(),
             substat_match: safeguard_normalize_substat_match(rule.substat_match.as_deref().unwrap_or("")),
             substat_weights: rule
                 .substat_weights

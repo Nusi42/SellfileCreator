@@ -592,6 +592,8 @@ const enUS: Catalog = {
   safeguardsCountModePerRule: "Per Safeguard",
   safeguardsCountModeHint: "**Scope chips**\nBy default (**Per Safeguard**), all matching gear shares one count. Each scope chip splits that into independent buckets:\n- **Per Slot**: each slot type is kept separately\n- **Per Set**: each set or metaset is kept separately\n- **Per Faction**: each faction is kept separately\n- **Per Mainstat**: each main stat is kept separately\nCombine any chips freely. When no filter is set, that scope covers every value in your inventory. Scope chips appear under every picker except Rank and Rarity. **Per Substat** (in the substat section) further splits each bucket by substat.",
   safeguardsSubstatLabel: "Substats",
+  safeguardsSubstatExcludedLabel: "Must not have",
+  safeguardsSubstatExcludedTooltip: "Must not have: this safeguard never keeps a piece with this substat.",
   safeguardsSubstatRequirementLabel: "Substat requirement",
   safeguardsSubstatRequirementPer: "Per Substat",
   safeguardsSubstatRequirementHint: "**Match requirement**\n- **≥1 – ≥4**: the piece must have at least this many of the selected substats. Chips above the number you have selected are greyed out.\n- **Per Substat**: apply the requirement to each selected substat on its own.",

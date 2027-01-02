@@ -3909,8 +3909,9 @@ function SafeguardSummaryCard({
     })
   })()
 
-  const substatLabels = (() => {
-    const substats = Array.from(new Set<number>(rule.substats ?? []))
+  // Sorted, colored labels for one substat list (wanted or forbidden).
+  const buildSubstatLabels = (source: readonly number[] | undefined) => {
+    const substats = Array.from(new Set<number>(source ?? []))
     if (substats.length === 0) return []
     substats.sort((left, right) => {
       const leftOrder = NOTE_SUBSTAT_ORDER.get(left) ?? Number.MAX_SAFE_INTEGER
@@ -3925,7 +3926,9 @@ function SafeguardSummaryCard({
       const color = useStatButtonColors ? adaptStatFg(substatColors[variant]?.fg) : undefined
       return { label, color, key: `sub-${variant}` }
     })
-  })()
+  }
+  const substatLabels = buildSubstatLabels(rule.substats)
+  const excludedSubstatLabels = buildSubstatLabels(rule.excludedSubstats)
 
   const normalizedSubstatMatch = normalizeSafeguardSubstatMatch(rule.substatMatch)
   const substatMatchLabel = (() => {
@@ -4064,12 +4067,13 @@ function SafeguardSummaryCard({
       ),
     })
   }
-  if (substatLabels.length > 0) {
+  // One filter row per substat list.
+  const pushSubstatFilter = (label: string, entries: typeof substatLabels) => {
     filters.push({
-      label: t('noteSafeguardSubstatsLabel'),
+      label,
       value: (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', wordBreak: 'break-word' }}>
-          {substatLabels.map((entry, idx) => (
+          {entries.map((entry, idx) => (
             <React.Fragment key={entry.key}>
               {idx > 0 ? ', ' : null}
               <Box component="span" sx={{ color: entry.color }}>{entry.label}</Box>
@@ -4078,6 +4082,9 @@ function SafeguardSummaryCard({
         </Typography>
       ),
     })
+  }
+  if (substatLabels.length > 0) {
+    pushSubstatFilter(t('noteSafeguardSubstatsLabel'), substatLabels)
     filters.push({
       label: t('noteSafeguardSubstatRequirementLabel'),
       value: (
@@ -4097,6 +4104,7 @@ function SafeguardSummaryCard({
       })
     }
   }
+  if (excludedSubstatLabels.length > 0) pushSubstatFilter(t('safeguardsSubstatExcludedLabel'), excludedSubstatLabels)
 
   const renderRow = (
     label: string,

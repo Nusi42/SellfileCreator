@@ -491,6 +491,7 @@ const SAFEGUARD_OPERATION_TERM_META: Record<SafeguardAssignmentField, OperationT
   perset: [boolOp('perset', SCOPE_CHIP_LABEL_KEYS.perset)],
   perrule: [boolOp('perrule', SCOPE_CHIP_LABEL_KEYS.perrule)],
   substats: [listOp('substats', dslSubstatKeys(), 'safeguardsSubstatLabel', undefined, 'substats')],
+  notsubstats: [listOp('notsubstats', dslSubstatKeys(), 'safeguardsSubstatExcludedLabel', undefined, 'substats')],
   substatmatch: [enumOp('substatmatch', NOTE_SAFEGUARD_OVERRIDES_SUBSTAT_MATCH_VALS, 'noteOverridesEditorFieldSubstatMatch', { valueLabelKeys: SUBSTAT_MATCH_VALUE_LABEL_KEYS })],
   weight: [{ id: 'weight.stat', field: 'weight', ops: EQ_ONLY, widget: 'number', choices: null, stat: true, star: false, example: '1.5', labelKey: 'safeguardsSubstatWeightsLabel', range: WEIGHT_RANGE }],
   improvchance: [{ id: 'improvchance', field: 'improvchance', ops: EQ_ONLY, widget: 'text', choices: null, stat: false, star: false, example: '25  |  25,35,50,65  |  disabled', labelKey: 'safeguardsImprovementChanceShort' }],

@@ -592,6 +592,8 @@ const overrides: Catalog = {
   safeguardsCountModePerRule: "Pro Schutzregel",
   safeguardsCountModeHint: "**Bereichs-Chips**\nStandardmäßig (**Pro Schutzregel**) teilen sich alle passenden Ausrüstungen einen Zähler. Jeder Chip teilt diesen in unabhängige Töpfe auf:\n- **Pro Art**: jede Art wird separat gezählt\n- **Pro Set**: jedes Set oder Metaset wird separat gezählt\n- **Pro Fraktion**: jede Fraktion wird separat gezählt\n- **Pro Hauptwert**: jeder Hauptwert wird separat gezählt\nKombiniere Chips frei. Ohne Filter deckt ein Bereich alle Werte in deinem Inventar ab. Chips befinden sich unter allen Auswahlfeldern außer Rang und Seltenheit. **Pro Unterwert** (im Unterwert-Bereich) unterteilt jeden Topf weiter nach Unterwert.",
   safeguardsSubstatLabel: "Unterwerte",
+  safeguardsSubstatExcludedLabel: "Darf nicht haben",
+  safeguardsSubstatExcludedTooltip: "Darf nicht haben: Diese Schutzregel behält nie ein Teil mit diesem Unterwert.",
   safeguardsSubstatRequirementLabel: "Unterwert-Anforderung",
   safeguardsSubstatRequirementPer: "Pro Unterwert",
   safeguardsSubstatRequirementHint: "**Abgleich-Anforderung**\n- **≥1 – ≥4**: das Teil muss mindestens so viele der ausgewählten Unterwerte haben. Chips über der von dir gewählten Zahl sind ausgegraut.\n- **Pro Unterwert**: die Anforderung wird auf jeden ausgewählten Unterwert einzeln angewendet.",

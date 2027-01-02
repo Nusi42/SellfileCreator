@@ -15272,6 +15272,10 @@
         "CDMG%",
         "DEF%"
       ],
+      "excludedSubstats": [
+        "HP",
+        "HP%"
+      ],
       "substatMatch": "2",
       "substatWeights": {
         "CDMG%": 1.15,
@@ -15334,6 +15338,10 @@
       "substats": [
         "CDMG%",
         "RES"
+      ],
+      "excludedSubstats": [
+        "HP",
+        "HP%"
       ],
       "substatMatch": "2",
       "substatWeights": {
@@ -15399,6 +15407,10 @@
       },
       "substats": [
         "CDMG%"
+      ],
+      "excludedSubstats": [
+        "HP",
+        "HP%"
       ],
       "substatWeights": {
         "CDMG%": 1.15

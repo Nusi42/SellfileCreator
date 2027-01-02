@@ -406,6 +406,13 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
         ...op.add.map((v) => ({ prefix: '+' as const, name: statVariantToKey(v) })),
         ...op.remove.map((v) => ({ prefix: '-' as const, name: statVariantToKey(v) })),
       ])
+    // An empty replace is legal here: it lifts every ban and reads back as `any`.
+    case 'excludedSubstats': return op.mode === 'replace'
+      ? emitClearableList(field, op.stats.map((v) => ({ prefix: '' as const, name: statVariantToKey(v) })))
+      : emitList(field, [
+        ...op.add.map((v) => ({ prefix: '+' as const, name: statVariantToKey(v) })),
+        ...op.remove.map((v) => ({ prefix: '-' as const, name: statVariantToKey(v) })),
+      ])
     // Value strings ('1'…'4' / 'perSubstat') lowercase into the accepted keyword set.
     case 'substatMatch': return `${field}=${String(op.value).toLowerCase()}`
     case 'substatWeight': return `${field}.${statVariantToKey(op.stat)}=${op.value}`

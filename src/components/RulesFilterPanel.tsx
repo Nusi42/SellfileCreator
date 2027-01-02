@@ -46,6 +46,7 @@ import {
   includesAnomalousSubstatVariant,
 } from '../lib/anomalousAccessories'
 import { anomalousSubstatTooltipMarkdown } from '../lib/substatDisplay'
+import { SUBSTAT_NOT_LABEL_SX } from './SubstatToggleDisplay'
 import { createSectionToggler, defaultSectionToggleAriaLabel, isCollapsedWithContent } from '../lib/collapsibleSections'
 import React from 'react'
 import { flushSync } from 'react-dom'
@@ -240,26 +241,6 @@ function toggleVariantOn(
   const base = Array.isArray(selected) ? selected : []
   if (base.some((v) => Number(v) === Number(variant))) return sortVariantsInUiOrder(base)
   return sortVariantsInUiOrder([...base, variant])
-}
-
-const SUBSTAT_NOT_LABEL_SX: SxProps<Theme> = {
-  // Draw a diagonal strike on the label to indicate "must not have".
-  position: 'relative',
-  display: 'inline-block',
-  // Rising diagonal (left-bottom -> right-top).
-  '&::after': {
-    content: '""',
-    position: 'absolute',
-    left: '-8%',
-    right: '-8%',
-    top: '60%',
-    height: '2px',
-    backgroundColor: 'currentColor',
-    opacity: 0.9,
-    transform: 'translateY(-50%) rotate(-20deg)',
-    transformOrigin: 'center',
-    pointerEvents: 'none',
-  },
 }
 
 const toggleBorderColor = (theme: Theme) => theme.vars?.palette.divider ?? theme.palette.divider

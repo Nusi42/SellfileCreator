@@ -635,6 +635,8 @@ export const cloneSafeguardRule = (rule: SafeguardRule): SafeguardRule => ({
   countMode: { ...rule.countMode },
   // Clone substat selections so edits don't mutate the snapshot.
   substats: [...(rule.substats ?? [])],
+  // Same for the "must not have" list; absent stays absent.
+  ...(rule.excludedSubstats ? { excludedSubstats: [...rule.excludedSubstats] } : {}),
   // Keep the substat match scalar aligned with the stored rule.
   substatMatch: rule.substatMatch,
   // Copy weights so ranking edits are isolated.
@@ -679,6 +681,9 @@ export type SafeguardRule = {
   ignoreEquippedInVault: boolean
   // Optional substat filters (empty array = any substat).
   substats: StatVariant[]
+  // "Must not have": a piece with any of these is never protected by this rule, whatever the
+  // match mode. Never overlaps `substats`. Absent or empty = nothing is forbidden.
+  excludedSubstats?: StatVariant[]
   // Match behavior for multiple selected substats.
   substatMatch: SafeguardSubstatMatch
   // Per-substat weights for ranked scoring (only non-default values are stored).
@@ -729,6 +734,7 @@ export const safeguardRuleContentFingerprint = (rule: SafeguardRule): string => 
   ignoreEquippedInCollection: rule.ignoreEquippedInCollection,
   ignoreEquippedInVault: rule.ignoreEquippedInVault,
   substats: rule.substats,
+  excludedSubstats: rule.excludedSubstats ?? [],
   substatMatch: rule.substatMatch,
   substatWeights: rule.substatWeights,
   weightMainStatByRank: rule.weightMainStatByRank,
@@ -776,6 +782,7 @@ export const createFactorySafeguardBuilderDefaults = (): SafeguardRule =>
     ignoreEquippedInCollection: SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_COLLECTION,
     ignoreEquippedInVault: SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_VAULT,
     substats: [],
+    excludedSubstats: [],
     substatMatch: SafeguardSubstatMatch.Min1,
     substatWeights: {},
     // New rules opt into rank-aware main-stat scoring by default (UI default ON).
@@ -810,6 +817,7 @@ export const createSafeguardRuleContentSnapshot = (rule: SafeguardRule): Safegua
   ignoreEquippedInCollection: rule.ignoreEquippedInCollection,
   ignoreEquippedInVault: rule.ignoreEquippedInVault,
   substats: rule.substats ?? [],
+  excludedSubstats: rule.excludedSubstats ?? [],
   substatMatch: rule.substatMatch ?? SafeguardSubstatMatch.Min1,
   substatWeights: rule.substatWeights ?? {},
   improvementChanceThreshold: rule.improvementChanceThreshold ?? null,
@@ -1402,20 +1410,21 @@ export function normalizeSafeguardRule(value: unknown): SafeguardRule | null {
       : sanitizeCountMode(SAFEGUARD_DEFAULT_COUNT_MODE)
   )
 
-  const parsedSubstats = (() => {
+  // Read one substat list from a payload field; unknown labels and wildcards drop out.
+  const parseSubstatList = (source: unknown): StatVariant[] => {
     const out: StatVariant[] = []
-    const collectFrom = (source: unknown): void => {
-      collectRecursive(source, (leaf) => {
-        const parsed = parseStatVariant(leaf)
-        if (parsed === StatVariantEnum.Any || parsed === StatVariantEnum.RollCount) return
-        out.push(parsed)
-      })
-    }
-    collectFrom(record.substats)
-    if (out.length === 0) collectFrom(record.substatTargets)
-    if (out.length === 0) collectFrom(record.substat)
-    return sortSafeguardSubstats(Array.from(new Set(out)))
-  })()
+    collectRecursive(source, (leaf) => {
+      const parsed = parseStatVariant(leaf)
+      if (parsed === StatVariantEnum.Any || parsed === StatVariantEnum.RollCount) return
+      out.push(parsed)
+    })
+    return out.length > 0 ? sortSafeguardSubstats(Array.from(new Set(out))) : out
+  }
+  // The first field that holds a list wins; the later two are legacy spellings.
+  const parsedSubstats = [record.substats, record.substatTargets, record.substat]
+    .map(parseSubstatList)
+    .find((list) => list.length > 0) ?? []
+  const parsedExcludedSubstats = parseSubstatList(record.excludedSubstats)
   const parsedSubstatMatch = (
     Object.prototype.hasOwnProperty.call(record, 'substatMatch')
       // Pass substat count so legacy "all" migrates to the correct numeric threshold.
@@ -1457,6 +1466,8 @@ export function normalizeSafeguardRule(value: unknown): SafeguardRule | null {
     ignoreEquippedInCollection: toBoolish(record.ignoreEquippedInCollection) ?? SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_COLLECTION,
     ignoreEquippedInVault: toBoolish(record.ignoreEquippedInVault) ?? SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_VAULT,
     substats: parsedSubstats,
+    // Absent in files without forbidden substats, so those load exactly as before.
+    excludedSubstats: parsedExcludedSubstats,
     substatMatch,
     substatWeights: parseSubstatWeights(weightsSource),
     // Absent in older SFC payloads → false, preserving their original (substat-only) scoring.
@@ -1493,16 +1504,43 @@ export function normalizeSafeguardFactionSlotScope(rule: SafeguardRule): Safegua
 }
 
 /**
+ * Set the wanted substats. A substat cannot be wanted and forbidden at once, so the ones named
+ * here leave the "must not have" list: the last choice wins. Touches only the two lists; run
+ * normalizeSafeguardSubstatDependents afterwards for match mode and weights.
+ */
+export function withSafeguardSubstats(rule: SafeguardRule, substats: readonly StatVariant[]): SafeguardRule {
+  return {
+    ...rule,
+    substats: [...substats],
+    excludedSubstats: (rule.excludedSubstats ?? []).filter((variant) => !substats.includes(variant)),
+  }
+}
+
+/** Set the "must not have" substats; the mirror of withSafeguardSubstats. */
+export function withSafeguardExcludedSubstats(rule: SafeguardRule, excluded: readonly StatVariant[]): SafeguardRule {
+  return {
+    ...rule,
+    excludedSubstats: [...excluded],
+    substats: (rule.substats ?? []).filter((variant) => !excluded.includes(variant)),
+  }
+}
+
+/**
  * normalizeSafeguardSubstatDependents
  *
  * Post-parse gate called by normalizeSafeguardRule (covering all load paths) and
  * re-used by the multi-edit apply pipeline in safeguardMultiEditDraft.ts.
  * - Zero substats: clears improvement-chance, substat-match, and substat-weights.
  * - One substat: coerces Min2–Min4 to Min1 (impossible thresholds for a single substat).
+ * - A substat both wanted and forbidden (hand-edited file): the wanted side wins, as in the engine.
  */
 export function normalizeSafeguardSubstatDependents(rule: SafeguardRule): SafeguardRule {
   const substats = rule.substats ?? []
   let next = rule
+  // Only rebuild on a real overlap so unchanged rules keep their reference.
+  if (rule.excludedSubstats?.some((variant) => substats.includes(variant))) {
+    next = withSafeguardSubstats(rule, substats)
+  }
 
   // With N substats, a numeric threshold > N can never be satisfied — clamp to N.
   // Covers all cases: 1 substat with >=2, 2 substats with >=3, etc.
@@ -2235,22 +2273,26 @@ export function constrainSafeguardSubstats(
   // Sort the combination first so exports and comparisons stay deterministic.
   const sortedCombination = sortSafeguardCombination(combination)
   // Determine which substats are still valid for the updated slot/main scope.
-  const filtered = sortSafeguardSubstats(retainAllowedSubstats(
-    rule.substats ?? [],
+  const retainPossible = (variants: StatVariant[]): StatVariant[] => sortSafeguardSubstats(retainAllowedSubstats(
+    variants,
     (v) => v,
     { slots: sortedCombination.slots, mainStats: sortedCombination.mainStats },
   ))
+  const filtered = retainPossible(rule.substats ?? [])
+  // A forbidden substat the scope cannot roll anyway says nothing, so it goes too.
+  const filteredExcluded = retainPossible(rule.excludedSubstats ?? [])
   // Substat match only applies when a selection exists; reset otherwise.
   const nextMatch = filtered.length > 0 ? rule.substatMatch : SafeguardSubstatMatch.Min1
   // Drop weight entries that no longer have a corresponding substat.
   const nextWeights = pruneSafeguardsSubstatWeights(rule.substatWeights, filtered)
   // Bail early when only the combination changed; avoids a needless re-render.
   const substatsUnchanged = arraysEqual(filtered, rule.substats ?? [])
+    && arraysEqual(filteredExcluded, rule.excludedSubstats ?? [])
   const matchUnchanged = nextMatch === rule.substatMatch
   const weightsUnchanged = areWeightMapsEqual(nextWeights, rule.substatWeights)
   if (substatsUnchanged && matchUnchanged && weightsUnchanged) {
     return { ...rule, combination: sortedCombination }
   }
-  return { ...rule, combination: sortedCombination, substats: filtered, substatMatch: nextMatch, substatWeights: nextWeights }
+  return { ...rule, combination: sortedCombination, substats: filtered, excludedSubstats: filteredExcluded, substatMatch: nextMatch, substatWeights: nextWeights }
 }
 

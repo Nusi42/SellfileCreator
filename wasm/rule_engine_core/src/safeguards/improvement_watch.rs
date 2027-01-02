@@ -1056,6 +1056,7 @@ mod improvement_watch_tests {
             ignore_equipped_in_collection: None,
             ignore_equipped_in_vault: None,
             substats: Some(vec![STAT_VARIANT_SPD]),
+            excluded_substats: None,
             substat_match: Some("1".to_string()),
             substat_weights: None,
             weight_main_stat_by_rank: None,

@@ -1371,6 +1371,7 @@ fn parse_sfc_safeguard_rule(raw: &serde_json::Value) -> Result<SafeguardWasmRule
             ignore_equipped_in_collection: None,
             ignore_equipped_in_vault: None,
             substats: None,
+            excluded_substats: None,
             substat_match: None,
             substat_weights: None,
             weight_main_stat_by_rank: None,
@@ -1424,18 +1425,20 @@ fn parse_sfc_safeguard_rule(raw: &serde_json::Value) -> Result<SafeguardWasmRule
     // (see `parse_sfc_safeguard_entries`). A lone rule record is therefore ungrouped.
     let group = None;
 
-    // Substats: stored as string label array in the SFC.
-    let substats = rec.get("substats").and_then(|v| v.as_array()).map(|arr| {
-        arr.iter()
+    // Substats: stored as string label arrays in the SFC; an empty list reads as absent.
+    let read_substat_labels = |key: &str| -> Option<Vec<i64>> {
+        let variants = rec
+            .get(key)?
+            .as_array()?
+            .iter()
             .filter_map(|v| v.as_str())
             .filter_map(stat_variant_from_label)
-            .collect::<Vec<i64>>()
-    });
-    let substats = if substats.as_ref().map(|v: &Vec<i64>| v.is_empty()).unwrap_or(true) {
-        None
-    } else {
-        substats
+            .collect::<Vec<i64>>();
+        (!variants.is_empty()).then_some(variants)
     };
+    let substats = read_substat_labels("substats");
+    // "Must not have" substats, same encoding.
+    let excluded_substats = read_substat_labels("excludedSubstats");
 
     // Substat match mode.
     let substat_match = rec.get("substatMatch").and_then(|v| v.as_str()).map(|s| s.to_string());
@@ -1488,6 +1491,7 @@ fn parse_sfc_safeguard_rule(raw: &serde_json::Value) -> Result<SafeguardWasmRule
         ignore_equipped_in_collection: ignore_coll,
         ignore_equipped_in_vault: ignore_vault,
         substats,
+        excluded_substats,
         substat_match,
         substat_weights,
         // Group membership carried verbatim; resolve_safeguard_groups owns the run semantics.
@@ -1986,6 +1990,32 @@ mod label_tests {
             "legacy ignorePreviousSafeguards must still be read as a fallback"
         );
     }
+
+    // "Must not have" substats are read by label like the wanted ones; most files have none.
+    #[test]
+    fn safeguard_excluded_substats_are_read() {
+        let sfc = |extra: &str| {
+            format!(
+                r#"{{ "Version": "1.0", "Recipes": [], "Metasets": [], "SafeguardsEnabled": true,
+                "Safeguards": [ {{ "activation": "protectExisting", "requiredCount": 1,
+                "substats": ["CDMG%"]{extra} }} ] }}"#
+            )
+        };
+        let parsed = parse_sfc(&sfc(r#", "excludedSubstats": ["HP%", "HP"]"#)).expect("SFC must parse");
+        let rule = &parsed.safeguard_rules[0];
+        assert_eq!(rule.substats, Some(vec![STAT_VARIANT_CDMG]));
+        assert_eq!(
+            rule.excluded_substats,
+            Some(vec![STAT_VARIANT_HP_PERCENT, STAT_VARIANT_HP_FLAT])
+        );
+        let parsed = parse_sfc(&sfc("")).expect("SFC must parse");
+        assert!(parsed.safeguard_rules[0]
+            .excluded_substats
+            .as_deref()
+            .unwrap_or(&[])
+            .is_empty());
+    }
+
     // A safeguard rule that names ONLY a metaset must arrive with that metaset's member sets
     // expanded into its own set list. The bucket resolver builds its set gate purely from
     // `combination.sets`, so leaving the list empty reads as "no set gate" and the rule would
