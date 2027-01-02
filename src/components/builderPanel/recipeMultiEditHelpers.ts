@@ -1,5 +1,5 @@
+import type { MultiEditArrayPatch } from '../../lib/multiEditArrayPatch'
 import type {
-  MultiEditArrayPatch,
   MultiEditRollPatch,
   MultiEditRollPatchEntry,
   MultiEditTargetPatch,
@@ -15,42 +15,39 @@ export type TriStateBase = 'all' | 'mixed' | 'none'
 /**
  * applyArrayPatchCount
  *
- * Given a base count (how many of the N total rules/recipes include `element`),
- * applies a pending multi-edit number-array patch and returns the effective count.
- * Encodes the shared patch-application logic used by both RecipeBuilderPanel
- * (as resolveTokenPresence) and SafeguardBuilderPanel (as getArrayPresence) — SSOT.
+ * Given a base count (how many of the N selected entries include `element`), applies a staged
+ * array patch and returns the effective count. Used for id and name lists in both builders.
  */
-export const applyArrayPatchCount = (
+export const applyArrayPatchCount = <T extends number | string>(
   baseCount: number,
   total: number,
-  patch: MultiEditArrayPatch<number> | null | undefined,
-  element: number,
+  patch: MultiEditArrayPatch<T> | null | undefined,
+  element: T,
 ): number => {
   if (!patch) return baseCount
   if (patch.clear) return 0
-  if (patch.replace) return patch.replace.map(Number).includes(element) ? total : 0
+  if (patch.replace) return patch.replace.includes(element) ? total : 0
   let count = baseCount
-  if (patch.remove?.map(Number).includes(element)) count = 0
-  else if (patch.add?.map(Number).includes(element)) count = total
+  if (patch.remove?.includes(element)) count = 0
+  else if (patch.add?.includes(element)) count = total
   return Math.max(0, Math.min(total, count))
 }
 
-// String-keyed analogue of applyArrayPatchCount (e.g. metaset-name presence).
-// SSOT for resolving how many rules carry a string token after a staged patch.
-const applyStringArrayPatchCount = (
-  baseCount: number,
+/**
+ * True when at least one selected entry still holds a value once the staged patch is applied.
+ * Drives a section's highlight and clear button in multi-edit, in both builders.
+ */
+export const selectionHoldsAnyValue = <T extends number | string>(
+  // Values held by any selected entry, and how many entries hold each one.
+  baseValues: Iterable<T>,
+  baseCountOf: (value: T) => number,
   total: number,
-  patch: MultiEditArrayPatch<string> | null | undefined,
-  token: string,
-): number => {
-  if (!patch) return baseCount
-  if (patch.clear) return 0
-  if (patch.replace) return patch.replace.map(String).includes(token) ? total : 0
-  let count = baseCount
-  if (patch.remove?.map(String).includes(token)) count = 0
-  else if (patch.add?.map(String).includes(token)) count = total
-  return Math.max(0, Math.min(total, count))
-}
+  patch: MultiEditArrayPatch<T> | null | undefined,
+): boolean => (
+  // Added and replacing values are not in the base values yet, so look at all three.
+  [...baseValues, ...(patch?.add ?? []), ...(patch?.replace ?? [])]
+    .some((value) => applyArrayPatchCount(baseCountOf(value), total, patch, value) > 0)
+)
 
 export const deriveBaseTriState = (count: number, total: number): TriStateBase => {
   if (total <= 0 || count <= 0) return 'none'
@@ -62,71 +59,55 @@ export const toTriStateBase = (state: 'none' | 'partial' | 'all'): TriStateBase 
   state === 'partial' ? 'mixed' : state
 )
 
-// Clone helpers always return fresh patch objects so derived reducers can mutate
-// freely before React comparisons run; they also cleanly handle `undefined`.
-const cloneNumberArrayPatch = (
-  patch: MultiEditArrayPatch<number> | null | undefined,
-): MultiEditArrayPatch<number> | null => {
-  if (!patch) return null
-  return {
-    clear: patch.clear,
-    replace: patch.replace ? [...patch.replace] : undefined,
-    add: patch.add ? [...patch.add] : undefined,
-    remove: patch.remove ? [...patch.remove] : undefined,
-  }
-}
-
 // Toggle helpers translate checkbox clicks into additive patches so multi-edit
 // previews stay faithful even when several controls touch the same arrays.
+const computeArrayPatchToggle = <T extends number | string>(
+  patch: MultiEditArrayPatch<T> | null | undefined,
+  value: T,
+  baseState: TriStateBase,
+  target: 'all' | 'none',
+  compare: (left: T, right: T) => number,
+): MultiEditArrayPatch<T> | null => {
+  const on = target === 'all'
+  // After a clear the field holds nothing, so switching one value on makes it the whole list.
+  if (patch?.clear) return on ? { replace: [value] } : { clear: true }
+  if (patch?.replace) {
+    const values = new Set(patch.replace)
+    if (on) values.add(value)
+    else values.delete(value)
+    return values.size === 0 ? { clear: true } : { replace: Array.from(values).sort(compare) }
+  }
+  const addSet = new Set(patch?.add ?? [])
+  const removeSet = new Set(patch?.remove ?? [])
+  // The newest click wins over an opposite one staged earlier.
+  addSet.delete(value)
+  removeSet.delete(value)
+  // Only stage what differs from the current state of the selection.
+  if (on && baseState !== 'all') addSet.add(value)
+  if (!on && baseState !== 'none') removeSet.add(value)
+  const nextPatch: MultiEditArrayPatch<T> = {}
+  if (addSet.size > 0) nextPatch.add = Array.from(addSet)
+  if (removeSet.size > 0) nextPatch.remove = Array.from(removeSet)
+  return (nextPatch.add || nextPatch.remove) ? nextPatch : null
+}
+
 export const computeNumberPatchToggle = (
   patch: MultiEditArrayPatch<number> | null | undefined,
   variant: number,
   baseState: TriStateBase,
   target: 'all' | 'none',
-): MultiEditArrayPatch<number> | null => {
-  const draft = cloneNumberArrayPatch(patch)
-  if (draft?.clear) {
-    if (target === 'all') {
-      return { replace: [variant] }
-    }
-    return { clear: true }
-  }
-  if (draft?.replace) {
-    const values = new Set(draft.replace.map(Number))
-    if (target === 'all') {
-      values.add(variant)
-    } else {
-      values.delete(variant)
-    }
-    if (values.size === 0) {
-      return { clear: true }
-    }
-    return { replace: Array.from(values).sort((a, b) => a - b) }
-  }
-  const addSet = new Set<number>((draft?.add ?? []).map(Number))
-  const removeSet = new Set<number>((draft?.remove ?? []).map(Number))
+): MultiEditArrayPatch<number> | null => (
+  computeArrayPatchToggle(patch, variant, baseState, target, (a, b) => a - b)
+)
 
-  if (target === 'all') {
-    removeSet.delete(variant)
-    if (baseState !== 'all') {
-      addSet.add(variant)
-    } else {
-      addSet.delete(variant)
-    }
-  } else {
-    addSet.delete(variant)
-    if (baseState !== 'none') {
-      removeSet.add(variant)
-    } else {
-      removeSet.delete(variant)
-    }
-  }
-
-  const nextPatch: MultiEditArrayPatch<number> = {}
-  if (addSet.size > 0) nextPatch.add = Array.from(addSet)
-  if (removeSet.size > 0) nextPatch.remove = Array.from(removeSet)
-  return (nextPatch.add || nextPatch.remove) ? nextPatch : null
-}
+export const computeStringPatchToggle = (
+  patch: MultiEditArrayPatch<string> | null | undefined,
+  token: string,
+  baseState: TriStateBase,
+  target: 'all' | 'none',
+): MultiEditArrayPatch<string> | null => (
+  computeArrayPatchToggle(patch, token, baseState, target, (a, b) => a.localeCompare(b))
+)
 
 // Set selection toggles operate on entry objects to preserve exclusion metadata.
 export const computeArtifactSetPatchToggle = (
@@ -355,7 +336,7 @@ export const resolveMetasetTriState = (opts: {
   singleEditSelected: boolean
 }): SetTriState => {
   if (!opts.active) return opts.singleEditSelected ? 'all' : 'none'
-  return presenceToTriState(applyStringArrayPatchCount(opts.baseCount, opts.total, opts.patch, opts.name), opts.total)
+  return presenceToTriState(applyArrayPatchCount(opts.baseCount, opts.total, opts.patch, opts.name), opts.total)
 }
 
 // Union of set ids excluded on ANY selected rule (or the staged patch). Drives
@@ -375,68 +356,6 @@ export const resolveExcludedSetUnion = (opts: {
     if (entry.excluded) ids.add(Number(entry.id))
   }
   return Array.from(ids).sort((a, b) => a - b)
-}
-
-const cloneStringArrayPatch = (
-  patch: MultiEditArrayPatch<string> | null | undefined,
-): MultiEditArrayPatch<string> | null => {
-  if (!patch) return null
-  return {
-    clear: patch.clear,
-    replace: patch.replace ? [...patch.replace] : undefined,
-    add: patch.add ? [...patch.add] : undefined,
-    remove: patch.remove ? [...patch.remove] : undefined,
-  }
-}
-
-export const computeStringPatchToggle = (
-  patch: MultiEditArrayPatch<string> | null | undefined,
-  token: string,
-  baseState: TriStateBase,
-  target: 'all' | 'none',
-): MultiEditArrayPatch<string> | null => {
-  const draft = cloneStringArrayPatch(patch)
-  if (draft?.clear) {
-    if (target === 'all') {
-      return { replace: [token] }
-    }
-    return { clear: true }
-  }
-  if (draft?.replace) {
-    const values = new Set(draft.replace.map(String))
-    if (target === 'all') {
-      values.add(token)
-    } else {
-      values.delete(token)
-    }
-    if (values.size === 0) {
-      return { clear: true }
-    }
-    return { replace: Array.from(values).sort((a, b) => a.localeCompare(b)) }
-  }
-  const addSet = new Set<string>((draft?.add ?? []).map(String))
-  const removeSet = new Set<string>((draft?.remove ?? []).map(String))
-
-  if (target === 'all') {
-    removeSet.delete(token)
-    if (baseState !== 'all') {
-      addSet.add(token)
-    } else {
-      addSet.delete(token)
-    }
-  } else {
-    addSet.delete(token)
-    if (baseState !== 'none') {
-      removeSet.add(token)
-    } else {
-      removeSet.delete(token)
-    }
-  }
-
-  const nextPatch: MultiEditArrayPatch<string> = {}
-  if (addSet.size > 0) nextPatch.add = Array.from(addSet)
-  if (removeSet.size > 0) nextPatch.remove = Array.from(removeSet)
-  return (nextPatch.add || nextPatch.remove) ? nextPatch : null
 }
 
 // Merge functions compose per-variant roll edits so typing in the context menu

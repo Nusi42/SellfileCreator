@@ -13,7 +13,9 @@ import {
   BUILDER_TOGGLE_BUTTON_HEIGHT_PX,
   BUILDER_TOGGLE_BUTTON_MIN_WIDTH_PX,
   BUILDER_SUBSTAT_IDLE_GUTTER_PX,
+  GLYPH_NOT,
 } from '../lib/constants'
+import { clampRollMax, clampRollMin } from '../lib/recipeNormalization'
 import { buildWarningBadgeBase } from '../lib/badgeStyles'
 // Use MarkdownTooltip for both the lock badge and roll indicator so builders see consistent multi-line copy.
 import MarkdownTooltip from './MarkdownTooltip'
@@ -86,8 +88,8 @@ export function SubstatToggleDisplay({
 }: SubstatToggleDisplayProps) {
   const wildcard = indicator?.wildcard === true
   const notSub = indicator?.not === true
-  const min = typeof indicator?.min === 'number' ? Math.max(0, Math.min(5, indicator!.min!)) : undefined
-  const max = typeof indicator?.max === 'number' ? Math.max(0, Math.min(4, indicator!.max!)) : undefined
+  const min = typeof indicator?.min === 'number' ? clampRollMin(indicator!.min!) : undefined
+  const max = typeof indicator?.max === 'number' ? clampRollMax(indicator!.max!) : undefined
   const hasMin = typeof min === 'number'
   const hasMax = typeof max === 'number'
   const tooltip = indicator?.tooltip ?? ''
@@ -96,7 +98,7 @@ export function SubstatToggleDisplay({
   const showIndicatorWarning = indicatorWarning && (selected || indicatorMixed)
   const indicatorLabel = (() => {
     if (indicatorMixed) return ''
-    if (notSub) return '¬'
+    if (notSub) return GLYPH_NOT
     if (hasMax) return String(max)
     if (wildcard) return '★'
     if (hasMin) return String(min)

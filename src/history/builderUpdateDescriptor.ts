@@ -1,7 +1,7 @@
 // builderUpdateDescriptor keeps builder history data separate from localization.
 import type { BuilderRecipe } from '../lib/hsfBuilder'
 import type { Metaset } from '../lib/metasets'
-import { NBSP } from '../lib/constants'
+import { GLYPH_NOT, NBSP } from '../lib/constants'
 import { isLockedAggregateScopeActive } from '../lib/recipeNormalization'
 import { collectMetasetSnapshotEntries, normalizeNumberArray, type MetasetSnapshotEntry } from './historyDescriptorUtils'
 import { formatRecipeLabelFromRecipe } from './historyLabelUtils'
@@ -396,7 +396,7 @@ function formatArtifactSetListFallback(selection: NormalizedSetSelection, t: Tra
   const excludedLabels = selection.excluded
     .map((setId) => getLocalizedGearSetName(Number(setId) as ArtifactSetId, t, lang).trim())
     .filter((label) => label.length > 0)
-    .map((label) => `¬ ${label}`)
+    .map((label) => `${GLYPH_NOT} ${label}`)
   const labels = [...includedLabels, ...excludedLabels]
   if (labels.length === 0) return t('any')
   return labels.join(', ')

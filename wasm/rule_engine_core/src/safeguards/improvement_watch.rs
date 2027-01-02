@@ -39,6 +39,7 @@ use super::{
     safeguard_combinations,
     safeguard_default_bucket_sample,
     safeguard_is_activation_anticipate_improvements,
+    safeguard_is_real_stat_variant,
     safeguard_normalize_substat_match,
     safeguard_placeholder_substat_possible,
     safeguard_slot_substat_filter,
@@ -55,10 +56,7 @@ use super::{
     SafeguardWatchCornerSubstatOut,
 };
 use crate::safeguards::fast_path_types::{SafeguardWasmArtifactIn, SafeguardWasmSubstatIn};
-use crate::{
-    SafeguardCollectRowIn, HSF_SUBSTAT_SLOT_COUNT, SAFEGUARD_SUBSTAT_PER_SUBSTAT, STAT_VARIANT_ANY,
-    STAT_VARIANT_ROLL_COUNT,
-};
+use crate::{SafeguardCollectRowIn, HSF_SUBSTAT_SLOT_COUNT, SAFEGUARD_SUBSTAT_PER_SUBSTAT};
 use std::collections::{BTreeMap, BTreeSet};
 
 // ─── constants ───────────────────────────────────────────────────────────────
@@ -340,11 +338,8 @@ fn resolve_watch_substat_pool(source: &[i64], sample: &SafeguardWasmBucketSample
     let slot_filter = safeguard_slot_substat_filter(&[sample.slot]);
     let mut pool = Vec::<i64>::new();
     for &variant in source {
-        // Mirror normalize_selected_substats: positive, non-sentinel, unique variants only.
-        if variant <= 0 || variant == STAT_VARIANT_ANY || variant == STAT_VARIANT_ROLL_COUNT {
-            continue;
-        }
-        if pool.contains(&variant) {
+        // Real stats only, each once: the same rule normalize_selected_substats applies.
+        if !safeguard_is_real_stat_variant(variant) || pool.contains(&variant) {
             continue;
         }
         // Shared possibility predicate (SSOT with merge-time placeholder filtering).

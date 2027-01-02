@@ -1,3 +1,4 @@
+import { clampRollMax, clampRollMin } from '../../lib/recipeNormalization'
 import { SUBSTAT_TARGET_MAX_ROLLS } from '../../lib/constants'
 import { quantizeTargetValueForVariant } from '../../lib/hsfBuilder'
 import type { SubstatRollTargetEntry } from '../../lib/hsfBuilder'
@@ -32,9 +33,6 @@ export type SubstatMenuDraftState = {
   targetRolls: Array<number | null>
 }
 
-export const clampRollMin = (value: number): number => Math.max(0, Math.min(5, Math.round(Number(value))))
-export const clampRollMax = (value: number): number => Math.max(0, Math.min(4, Math.round(Number(value))))
-
 // Bounds normalization trims NaN payloads, clamps min/max to legal ranges, and
 // normalizes wildcard entries back to `{ any: true }` for consistent diffs.
 // `not: true` takes precedence — it clears all other fields and is mutually exclusive.
@@ -48,8 +46,8 @@ export const normalizeRollBoundsEntry = (entry: SubstatRollBoundsEntry | null | 
   const hasMax = typeof entry.max === 'number' && Number.isFinite(entry.max)
   if (hasMin) next.min = clampRollMin(entry.min!)
   if (hasMax) next.max = clampRollMax(entry.max!)
-  if (typeof next.min === 'number' && typeof next.max === 'number' && next.max < Math.min(next.min, 4)) {
-    next.max = Math.min(4, next.min)
+  if (typeof next.min === 'number' && typeof next.max === 'number' && next.max < clampRollMax(next.min)) {
+    next.max = clampRollMax(next.min)
   }
   if (!hasMin && !hasMax) {
     return entry.any ? { any: true } : null

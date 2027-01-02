@@ -1,3 +1,4 @@
+import { arraysEqual } from '../array'
 import { SUBSTAT_TARGET_MAX_ROLLS } from '../constants'
 import {
   ANOMALOUS_MIN_TARGET_VALUE,
@@ -142,13 +143,8 @@ export const targetEntriesEqual = (
   if (!a && !b) return true
   if (!a || !b) return false
   if (a.base !== b.base) return false
-  const leftIncrements = a.increments ?? []
-  const rightIncrements = b.increments ?? []
-  if (leftIncrements.length !== rightIncrements.length) return false
-  for (let i = 0; i < leftIncrements.length; i += 1) {
-    if (leftIncrements[i] !== rightIncrements[i]) return false
-  }
-  return true
+  // An absent increments list means the same as an empty one.
+  return arraysEqual(a.increments ?? [], b.increments ?? [])
 }
 
 // Resolves the effective roll target threshold for a given roll count.

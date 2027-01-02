@@ -1,6 +1,6 @@
 use super::*;
 use crate::matcher_evaluator::{collect_safeguard_candidates_core, prepare_rule, BucketedRules};
-use crate::not_substat_overflow::expand_rules_for_not_substats;
+use crate::not_substat_overflow::{expand_rules_for_not_substats, presence_substat_entry};
 use crate::SafeguardCollectedAndProtectedSnapshotOut;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1905,36 +1905,14 @@ pub fn safeguard_variant_to_sub(variant: i64) -> (i64, bool) {
 // Four-substat ANY padding for emitted rules. Rust owns this shape outright — the former TS
 // twin was retired when rule building consolidated here.
 pub fn safeguard_clone_any_substats() -> Vec<RuleSubRaw> {
-    vec![
-        RuleSubRaw {
-            ID: Some(STAT_ID_ANY),
-            Value: Some(0.0),
-            IsFlat: Some(true),
-            NotAvailable: Some(false),
-            Condition: Some(Arc::from("")),
-        },
-        RuleSubRaw {
-            ID: Some(STAT_ID_ANY),
-            Value: Some(0.0),
-            IsFlat: Some(true),
-            NotAvailable: Some(false),
-            Condition: Some(Arc::from("")),
-        },
-        RuleSubRaw {
-            ID: Some(STAT_ID_ANY),
-            Value: Some(0.0),
-            IsFlat: Some(true),
-            NotAvailable: Some(false),
-            Condition: Some(Arc::from("")),
-        },
-        RuleSubRaw {
-            ID: Some(STAT_ID_ANY),
-            Value: Some(0.0),
-            IsFlat: Some(true),
-            NotAvailable: Some(false),
-            Condition: Some(Arc::from("")),
-        },
-    ]
+    let any = RuleSubRaw {
+        ID: Some(STAT_ID_ANY),
+        Value: Some(0.0),
+        IsFlat: Some(true),
+        NotAvailable: Some(false),
+        Condition: Some(Arc::from("")),
+    };
+    vec![any; HSF_SUBSTAT_SLOT_COUNT]
 }
 
 fn safeguard_build_substats_for_artifact(substats: &[SafeguardWasmSubstatOut]) -> Vec<RuleSubRaw> {
@@ -1999,23 +1977,9 @@ fn safeguard_build_watch_corner_substats(substats: &[&SafeguardWatchCornerSubsta
     cloned
 }
 
+// A placeholder for one missing substat: the same rule row as a bucket holding only that stat.
 fn safeguard_build_placeholder_substats(variant: i64) -> Vec<RuleSubRaw> {
-    let mut cloned = safeguard_clone_any_substats();
-    if variant == STAT_VARIANT_ANY {
-        return cloned;
-    }
-    let (id, is_flat) = safeguard_variant_to_sub(variant);
-    if id == STAT_ID_ANY {
-        return cloned;
-    }
-    cloned[0] = RuleSubRaw {
-        ID: Some(id),
-        Value: Some(1.0),
-        IsFlat: Some(is_flat),
-        NotAvailable: Some(false),
-        Condition: Some(Arc::from(">=")),
-    };
-    cloned
+    safeguard_build_placeholder_substats_bucket(&[variant])
 }
 
 // Slot-scoped allowed-substat table row, applied to single-slot rules only — multi-slot
@@ -2100,17 +2064,11 @@ fn safeguard_build_placeholder_substats_bucket(variants: &[i64]) -> Vec<RuleSubR
         if !seen.insert(*variant) {
             continue;
         }
-        let (id, is_flat) = safeguard_variant_to_sub(*variant);
-        if id == STAT_ID_ANY {
+        // Unknown variants have no rule encoding, so they leave their slot open.
+        if safeguard_variant_to_sub(*variant).0 == STAT_ID_ANY {
             continue;
         }
-        cloned[idx] = RuleSubRaw {
-            ID: Some(id),
-            Value: Some(1.0),
-            IsFlat: Some(is_flat),
-            NotAvailable: Some(false),
-            Condition: Some(Arc::from(">=")),
-        };
+        cloned[idx] = presence_substat_entry(*variant);
         idx += 1;
     }
     cloned
@@ -3281,15 +3239,19 @@ fn safeguard_artifact_matches_rule(artifact: &SafeguardWasmArtifactIn, rule: &Sa
     !safeguard_has_excluded_substat(artifact, &rule.excluded_substats)
 }
 
+/// Can a piece carry this variant? Any and roll-count are selectors, not stats, and anything
+/// below one is no variant at all.
+pub(super) fn safeguard_is_real_stat_variant(variant: i64) -> bool {
+    variant > 0 && variant != STAT_VARIANT_ANY && variant != STAT_VARIANT_ROLL_COUNT
+}
+
 /// The rule's "must not have" substats: real variants only, and never one the rule also asks
 /// for (a hand-edited file may list a stat on both sides; the wanted side wins, as in the app).
 pub(super) fn safeguard_excluded_substats(rule: &SafeguardWasmRuleIn) -> Vec<i64> {
     let wanted = rule.substats.as_deref().unwrap_or(&[]);
     let mut out = Vec::<i64>::new();
     for &variant in rule.excluded_substats.as_deref().unwrap_or(&[]) {
-        // Any / roll-count are selectors, not stats a piece can carry.
-        let is_stat = variant > 0 && variant != STAT_VARIANT_ANY && variant != STAT_VARIANT_ROLL_COUNT;
-        if is_stat && !wanted.contains(&variant) && !out.contains(&variant) {
+        if safeguard_is_real_stat_variant(variant) && !wanted.contains(&variant) && !out.contains(&variant) {
             out.push(variant);
         }
     }
@@ -7457,7 +7419,10 @@ mod no_substat_protect_all_tests {
             let subs = rule.Substats.as_ref().expect("banned rule must carry substats");
             let floor = &plain.Substats.as_ref().expect("plain rule has substats")[0];
             assert_eq!((subs[0].ID, subs[0].Value), (floor.ID, floor.Value));
-            let bans: Vec<_> = subs.iter().filter(|s| s.Condition.as_deref() == Some("¬")).collect();
+            let bans: Vec<_> = subs
+                .iter()
+                .filter(|s| s.Condition.as_deref() == Some(crate::not_substat_overflow::CONDITION_NOT))
+                .collect();
             assert_eq!(bans.len(), 1, "exactly the possible ban is written");
             assert_eq!((bans[0].ID, bans[0].IsFlat), (Some(hp_id), Some(hp_flat)));
         }

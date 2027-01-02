@@ -231,6 +231,8 @@ export const EMPTY_THEME_CUSTOMIZATION: ThemeCustomization = {
 
 // Non-breaking space for UI formatting (keeps labels glued to following token)
 export const NBSP = '\u00A0'
+// "Must not have": the HSF condition token that demands a substat's absence, shown as is in the UI.
+export const GLYPH_NOT = '¬'
 // Rightward arrow glyph for diff/rename summaries across the UI.
 export const GLYPH_ARROW_RIGHT = '→'
 export const GLYPH_TOGGLE_ON = '⦿'

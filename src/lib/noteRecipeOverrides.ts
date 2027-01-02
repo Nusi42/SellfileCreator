@@ -78,7 +78,6 @@ import {
 // Case-insensitive set display name → ArtifactSetId (SSOT defined next to the tuple parser).
 import { normalizeRollTargetEntry, quantizeTargetValueForVariant } from './hsfBuilder/targets'
 import { cloneBuilderRecipe } from './recipeMultiEditDraft'
-import { countPositiveSubstats } from './recipeNormalization'
 import { cloneSubstatTargets } from './substatTargets'
 import {
   ArtifactType,
@@ -110,6 +109,7 @@ import {
   normalizeLevelWindow,
   normalizeSlotsOverrideFaction,
   pruneSubstatDependents,
+  resolveAutoMinCount,
   type AutoRaritySupplementsThreshold,
 } from './recipeNormalization'
 import { pickAutoRaritySupplementsThreshold } from './raritySupplements'
@@ -1232,8 +1232,7 @@ const resolveEffectiveMinCount = (recipe: Pick<BuilderRecipe, 'autoMinCount' | '
   const locked = resolveLockedSubstatCount(recipe)
   if (recipe.autoMinCount) {
     // "Not" substats never count toward the positive minimum — exclude them.
-    const positiveCount = countPositiveSubstats(recipe.substatsV, recipe.substatRollBoundsV as Record<number, { not?: boolean }>)
-    return Math.min(NOTE_RECIPE_OVERRIDES_MIN_SUBSTATS_MAX, Math.max(0, positiveCount))
+    return resolveAutoMinCount(recipe.substatsV, recipe.substatRollBoundsV)
   }
   const clamped = clampMinSubstats(Number(recipe.minCount ?? 0))
   return Math.min(NOTE_RECIPE_OVERRIDES_MIN_SUBSTATS_MAX, Math.max(clamped, locked))
@@ -2562,15 +2561,6 @@ const normalizeSelectionOrder = (
   return options.filter((option) => selectedSet.has(option.id)).map((option) => option.id)
 }
 
-// Compare ordered selections without allocating set wrappers.
-const isSameOrderedSelection = (
-  left: string[],
-  right: string[],
-): boolean => (
-  left.length === right.length
-  && left.every((value, index) => value === right[index])
-)
-
 // Question-scoped option IDs are prefixed with "{questionId}:...".
 const getOptionQuestionScopeId = (optionId: string): string => {
   const separatorIndex = optionId.indexOf(':')
@@ -2728,7 +2718,7 @@ const resolveSelectionWithOptionRules = (
     const withExclusions = applyQuestionExclusions(withDirectives, options, preferredId)
     const withFallbacks = applySingleGroupFallbackSelections(withExclusions, groups, options, preferredId)
     const next = normalizeSelectionOrder(withFallbacks, options)
-    if (isSameOrderedSelection(next, current)) return next
+    if (arraysEqual(next, current)) return next
     current = next
   }
   return current
@@ -3020,7 +3010,8 @@ export const resolveRecipeOverridesTags = (
 
 /**
  * Merge a single answer change into the stored recipe-overrides answers, mirroring the
- * dialog's persist + normalize flow (store only non-default answers).
+ * dialog's persist + normalize flow. Returns the full resolved selection of every question,
+ * defaults included, so the saved answers do not shift when the note's defaults change.
  *
  * An account-tier preset describes a fixed set of answers, so any change that contradicts
  * one of its directives (unchecking a box it sets, checking one it unsets, picking another
@@ -3051,7 +3042,8 @@ export const applyRecipeOverridesAnswerChange = (
   // unrelated answers it set.
   resolveRecipeOverridesTags(note, prev).questions
     .forEach((resolved) => { next[resolved.id] = resolved.answer.slice() })
-  // Default selections are omitted from storage; non-default (incl. empty) are persisted.
+  // A default selection goes into the resolve as "unanswered", so a directive may still change it;
+  // anything else (an empty selection too) counts as an explicit answer.
   if (matchesDefault) delete next[question.id]
   else next[question.id] = orderedSelection
   // Re-resolve to enforce cross-question directives/exclusions with preferred/removed.

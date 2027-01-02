@@ -9,6 +9,7 @@ import {
   DEFAULT_SUBSTAT_COLORS_BG_BY_VARIANT,
   statVariantI18nKey,
 } from '../lib/types'
+import { GLYPH_NOT } from '../lib/constants'
 import { useI18n } from '../lib/i18n'
 import { compositeOnBase, ensureContrastOnBg, parseHexWithAlpha } from '../lib/colorUtils'
 import { formatRuleSubstatPlain, normalizeRuleSubstats, substatSupportsColor, maxDigitsForVariant, formatSubstatValueForDisplay, type RuleSubstatDetail } from '../lib/substatDisplay'
@@ -161,7 +162,7 @@ export default function RuleSubstatChips({
         }}
       >
         {detail.negated ? (
-          <Box component="span" sx={{ color: 'text.secondary' }}>¬</Box>
+          <Box component="span" sx={{ color: 'text.secondary' }}>{GLYPH_NOT}</Box>
         ) : null}
         <Box component="span" sx={{ color: labelColor }}>{label}</Box>
         {showCondition ? (

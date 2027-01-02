@@ -8,10 +8,79 @@
  *   clear   — always wins and empties the field.
  *   replace — when present, becomes the new value (deduplicated).
  *   remove  — dropped from the current value first, then `add` is merged in.
+ *
+ * Copying, comparing and the "does this patch change anything" test live here too, so both
+ * builders agree on those as well.
  */
-import type { MultiEditArrayPatch } from './recipeMultiEditDraft'
-import { normalizeArtifactSetSelections, type ArtifactSetSelectionEntry } from './gearSets/selection'
+import { optionalArraysEqual } from './array'
+import {
+  areArtifactSetSelectionsEqual,
+  normalizeArtifactSetSelections,
+  type ArtifactSetSelectionEntry,
+} from './gearSets/selection'
 import { mergeTags } from './tagHelpers'
+
+export interface MultiEditArrayPatch<T> {
+  add?: readonly T[] | undefined
+  remove?: readonly T[] | undefined
+  replace?: readonly T[] | undefined
+  clear?: boolean | undefined
+}
+
+// Copy a patch list by list; an absent list stays absent.
+function mapPatchLists<T>(
+  patch: MultiEditArrayPatch<T>,
+  copyList: (list: readonly T[]) => T[],
+): MultiEditArrayPatch<T> {
+  return {
+    add: patch.add ? copyList(patch.add) : undefined,
+    remove: patch.remove ? copyList(patch.remove) : undefined,
+    replace: patch.replace ? copyList(patch.replace) : undefined,
+    clear: patch.clear === true ? true : undefined,
+  }
+}
+
+// Detached copy of a patch over plain values (ids, tags).
+export const cloneArrayPatch = <T>(patch: MultiEditArrayPatch<T>): MultiEditArrayPatch<T> => (
+  mapPatchLists(patch, (list) => [...list])
+)
+
+// Set selections hold objects, so the normalizer rebuilds every entry.
+export const cloneArtifactSetPatch = (
+  patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
+): MultiEditArrayPatch<ArtifactSetSelectionEntry> => mapPatchLists(patch, normalizeArtifactSetSelections)
+
+// True when applying the patch cannot change a field. A present but empty `replace` is NOT
+// empty: it replaces the field with nothing.
+export function isArrayPatchEmpty<T>(patch: MultiEditArrayPatch<T> | null | undefined): boolean {
+  if (!patch) return true
+  if (patch.clear || patch.replace) return false
+  return !patch.add?.length && !patch.remove?.length
+}
+
+// Same staged change over plain values.
+export const areArrayPatchesEqual = <T>(
+  left: MultiEditArrayPatch<T>,
+  right: MultiEditArrayPatch<T>,
+): boolean => (
+  Boolean(left.clear) === Boolean(right.clear)
+  && optionalArraysEqual(left.replace, right.replace)
+  && optionalArraysEqual(left.add, right.add)
+  && optionalArraysEqual(left.remove, right.remove)
+)
+
+// Same staged change over set selections, compared by id and exclusion instead of identity.
+export const areArtifactSetPatchesEqual = (
+  left: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
+  right: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
+): boolean => (
+  Boolean(left.clear) === Boolean(right.clear)
+  // An absent `replace` leaves the field alone while an empty one clears it, so tell them apart.
+  && (left.replace == null) === (right.replace == null)
+  && areArtifactSetSelectionsEqual(left.replace, right.replace)
+  && areArtifactSetSelectionsEqual(left.add, right.add)
+  && areArtifactSetSelectionsEqual(left.remove, right.remove)
+)
 
 type NumberArrayPatchOptions = {
   // Ascending sort of the result; on unless a caller opts out.

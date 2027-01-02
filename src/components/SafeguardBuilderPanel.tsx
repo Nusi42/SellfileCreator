@@ -48,7 +48,6 @@ import {
   SafeguardSubstatMatch,
   constrainSafeguardSubstats,
   normalizeSafeguardSubstatMatch,
-  normalizeSafeguardRule,
   normalizeSafeguardSubstatDependents,
   withSafeguardExcludedSubstats,
   withSafeguardSubstats,
@@ -60,9 +59,11 @@ import {
   sortSafeguardCombination,
   sortSafeguardSubstats,
   createFactorySafeguardBuilderDefaults,
-  createSafeguardRuleContentSnapshot,
+  areSafeguardRuleContentsEqual,
   detectImprovementChancePresetId,
   resolveImprovementChanceThresholds,
+  formatImprovementChanceThresholds,
+  type SafeguardSubstatList,
   parseMainStatRankWeightFactor,
   bumpMainStatRankWeightFactor,
   SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_DEFAULT,
@@ -206,6 +207,7 @@ import {
 import {
   deriveBaseTriState,
   applyArrayPatchCount,
+  selectionHoldsAnyValue,
   computeSlotPatchToggle,
   computeMainStatPatchToggle,
   computeSubstatPatchToggle,
@@ -222,7 +224,9 @@ import {
   type TriStateBase,
   type SetTriState,
 } from './builderPanel/safeguardMultiEditHelpers'
-import type { MultiEditArrayPatch } from '../lib/recipeMultiEditDraft'
+import type { MultiEditArrayPatch } from '../lib/multiEditArrayPatch'
+import { arraysEqual } from '../lib/array'
+import { loadSafeguardBuilderDefaults, saveSafeguardBuilderDefaults } from '../lib/safeguardBuilderDefaults'
 import type { ArtifactSetSelectionEntry } from '../lib/gearSets/selection'
 import { useSafeguardMultiEditSummary } from './builderPanel/useSafeguardMultiEditSummary'
 import { resolveSafeguardActivationTextColor } from './safeguardSummaryParts'
@@ -243,6 +247,15 @@ import { TINT } from '../lib/colorTints'
 import { GROUP_HEADER_ROW_SX } from '../lib/goldSkin'
 
 // ── constants ────────────────────────────────────────────────────────────────
+
+// Same substats picked? Order carries no meaning, so both lists are sorted copies.
+const haveSameSubstats = (
+  left: readonly StatVariant[] | undefined,
+  right: readonly StatVariant[] | undefined,
+): boolean => arraysEqual(
+  [...(left ?? [])].sort((a, b) => a - b),
+  [...(right ?? [])].sort((a, b) => a - b),
+)
 
 const SAFEGUARDS_CHIP_LABEL_ELLIPSIS_SX = {
   '& .MuiChip-label': {
@@ -404,6 +417,9 @@ export default function SafeguardBuilderPanel({
   improvementChanceByItemKey,
   tagVocabulary,
 }: SafeguardBuilderPanelProps) {
+  // The popover close handlers below read refs, which the React Compiler cannot memoize safely;
+  // opt out of compilation for this component so its behavior stays as written.
+  'use no memo'
   const { t, lang } = useI18n()
   // ── multi-edit mode derived state ─────────────────────────────────────────
   const multiEditSelectionCount = multiEdit?.state.selection.length ?? 0
@@ -529,21 +545,7 @@ export default function SafeguardBuilderPanel({
 
   const isDefaultRule = useMemo(() => {
     void defaultsEpoch // recompute when user defaults change
-    // Build effective defaults: user-saved if present, factory otherwise.
-    const factory = createFactorySafeguardBuilderDefaults()
-    let effectiveDefaults: Omit<SafeguardRule, 'id'> = factory
-    try {
-      const raw = localStorage.getItem(SAFEGUARD_BUILDER_USER_DEFAULTS_KEY)
-      if (raw) {
-        const normalized = normalizeSafeguardRule(JSON.parse(raw))
-        if (normalized) {
-          // Merge user defaults over factory values; no id field exists on SafeguardRule.
-          effectiveDefaults = { ...factory, ...normalized }
-        }
-      }
-    } catch {}
-    // Compare via SSOT snapshot so key order matches createFactorySafeguardBuilderDefaults.
-    return JSON.stringify(createSafeguardRuleContentSnapshot(rule)) === JSON.stringify(effectiveDefaults)
+    return areSafeguardRuleContentsEqual(rule, loadSafeguardBuilderDefaults())
   }, [rule, defaultsEpoch])
 
   const [builderCollapsed, setBuilderCollapsed] = useBuilderSafeguardCollapsedPreference()
@@ -806,8 +808,21 @@ export default function SafeguardBuilderPanel({
     : undefined
 
   const slotSelection = combination.slots
+  // True when any selected rule still holds a value in this multi-edit field. In multi-edit the
+  // flags below read the whole selection plus the staged edit, not the focused rule alone.
+  const multiFieldHoldsAny = (
+    counts: ReadonlyMap<number, number>,
+    field: { patch: unknown } | null,
+  ): boolean => selectionHoldsAnyValue(
+    counts.keys(),
+    (value) => counts.get(value) ?? 0,
+    multiSummary?.total ?? 0,
+    field?.patch as MultiEditArrayPatch<number> | null,
+  )
   // Section dirty flag: shared by the label color and the X-clear button (SSOT).
-  const slotSectionDirty = slotSelection.length > 0
+  const slotSectionDirty = multiEditActive && multiSummary
+    ? multiFieldHoldsAny(multiSummary.slotCounts, multiSlotsField)
+    : slotSelection.length > 0
   const allowedSetPool = resolveAllowedSetPool(slotSelection)
   const setSelection = normalizeArtifactSetSelections(combination.sets)
     .filter((entry) => allowedSetPool.includes(Number(entry.id)))
@@ -832,7 +847,9 @@ export default function SafeguardBuilderPanel({
     : slotSelection
   const mainStatOptions = getMainStatOptionsForSlots(effectiveSlotsForMask)
   const mainStatSelection = dedupeNumericArray((combination.mainStats ?? []).filter((v) => mainStatOptions.includes(v)))
-  const mainStatSectionDirty = mainStatSelection.length > 0
+  const mainStatSectionDirty = multiEditActive && multiSummary
+    ? multiFieldHoldsAny(multiSummary.mainStatCounts, multiMainStatsField)
+    : mainStatSelection.length > 0
   // Dirty/clear state stays on the STORED combination — an override must not make the X-clear
   // button vanish while the user still has factions saved on the rule. Display follows the
   // effective one, like every other display value here.
@@ -864,7 +881,10 @@ export default function SafeguardBuilderPanel({
   const excludedSubstatSelection = (effectiveRule.excludedSubstats ?? [])
     .filter((v) => allowedSubstatOptions.includes(v))
   // Anything set in the section, wanted or forbidden: section highlight and clear button.
-  const substatSectionDirty = hasSubstatSelection || excludedSubstatSelection.length > 0
+  const substatSectionDirty = multiEditActive && multiSummary
+    ? multiFieldHoldsAny(multiSummary.substatCounts, multiSubstatsField)
+      || multiFieldHoldsAny(multiSummary.excludedSubstatCounts, multiExcludedSubstatsField)
+    : hasSubstatSelection || excludedSubstatSelection.length > 0
   // Anomalous half of the same selection — drives the highlight on the second label.
   const hasAnomalousSubstatSelection = includesAnomalousSubstatVariant([...substatSelection, ...excludedSubstatSelection])
   const effectiveSubstatMatch = hasSubstatSelection
@@ -932,20 +952,11 @@ export default function SafeguardBuilderPanel({
   // or "≥N%" when all stages equal, or "N–M%" range when mixed.
   const formatThresholdChipLabel = (thr: SafeguardImprovementChanceLevelThresholds): string => {
     const presetId = detectImprovementChancePresetId(thr)
-    if (presetId) {
-      // Uniform presets (all stages equal after resolution): show "≥N%" for compactness.
-      // Non-uniform presets (graduated, soft, …): show the preset's localized name.
-      const preset = IMPROVEMENT_CHANCE_PRESETS.find((p) => p.id === presetId)!
-      const [l0, l4, l8, l12] = resolveImprovementChanceThresholds(preset.thresholds)
-      if (l0 === l4 && l4 === l8 && l8 === l12) return t('safeguardsImprovementChanceWithValue', { value: l0 })
-      return t(`safeguardsImprovementChancePreset${presetId.charAt(0).toUpperCase()}${presetId.slice(1)}` as Parameters<typeof t>[0])
-    }
-    const [l0, l4, l8, l12] = resolveImprovementChanceThresholds(thr)
-    const allSame = l0 === l4 && l4 === l8 && l8 === l12
-    if (allSame) return t('safeguardsImprovementChanceWithValue', { value: l0 })
-    const minVal = Math.min(l0, l4, l8, l12)
-    const maxVal = Math.max(l0, l4, l8, l12)
-    return `${minVal}–${maxVal}%`
+    // Only the rising preset has a name worth showing; an equal threshold reads better as "≥N%".
+    if (presetId === 'graduated') return t('safeguardsImprovementChancePresetGraduated')
+    const levels = resolveImprovementChanceThresholds(thr)
+    if (levels.every((level) => level === levels[0])) return t('safeguardsImprovementChanceWithValue', { value: levels[0] })
+    return formatImprovementChanceThresholds(thr)
   }
 
   const handleScopeChipToggle = (scope: KeepOverrideScopeKey) => {
@@ -991,11 +1002,9 @@ export default function SafeguardBuilderPanel({
   const perSetOverrideActive = !multiEditActive
     && !!effectiveRule.countMode?.perSet !== !!rule.countMode?.perSet
   const substatsOverrideActive = !multiEditActive
-    && JSON.stringify([...(effectiveRule.substats ?? [])].sort())
-       !== JSON.stringify([...(rule.substats ?? [])].sort())
+    && !haveSameSubstats(effectiveRule.substats, rule.substats)
   const excludedSubstatsOverrideActive = !multiEditActive
-    && JSON.stringify([...(effectiveRule.excludedSubstats ?? [])].sort())
-       !== JSON.stringify([...(rule.excludedSubstats ?? [])].sort())
+    && !haveSameSubstats(effectiveRule.excludedSubstats, rule.excludedSubstats)
   const substatMatchOverrideActive = !multiEditActive && effectiveRule.substatMatch !== rule.substatMatch
   const substatWeightsOverrideActive = !multiEditActive && (() => {
     // Compare each substat's weight treating absent entries as the default (1×).
@@ -1369,7 +1378,7 @@ export default function SafeguardBuilderPanel({
 
   // Single-edit chip click: toggle the variant in the wanted or the "must not have" list.
   // Starts from the displayed selection, so an active override is taken over like before.
-  const handleSubstatToggle = (variant: StatVariant, list: 'substats' | 'excludedSubstats') => {
+  const handleSubstatToggle = (variant: StatVariant, list: SafeguardSubstatList) => {
     const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
     const toggled = shown.includes(variant) ? shown.filter((v) => v !== variant) : [...shown, variant]
     const sorted = sortSafeguardSubstats(toggled)
@@ -1761,18 +1770,18 @@ export default function SafeguardBuilderPanel({
     }
     // No active overrides — clear directly.
     updateRule((prev) => ({ ...prev, tags: [] }))
-  }, [effectiveRule, rule, multiEdit, multiEditActive, multiTagsField?.value, tagsClearable, updateRule])
+  }, [effectiveRule, rule, multiEdit, multiEditActive, multiTagsField?.value, setClearTagsConfirmOpen, tagsClearable, updateRule])
   // Handles "Clear Without Applying" — discards any active override values and clears tags.
   const handleClearTagsConfirm = useCallback(() => {
     setClearTagsConfirmOpen(false)
     updateRule((prev) => ({ ...prev, tags: [] }))
-  }, [updateRule])
+  }, [setClearTagsConfirmOpen, updateRule])
   // Handles "Apply and Clear" — bakes the current override-derived values into the rule,
   // then removes the tags so overrides no longer target it.
   const handleClearTagsApplyAndClear = useCallback(() => {
     setClearTagsConfirmOpen(false)
     updateRule(() => ({ ...effectiveRule, tags: [] }))
-  }, [effectiveRule, updateRule])
+  }, [effectiveRule, setClearTagsConfirmOpen, updateRule])
 
   // ── render ────────────────────────────────────────────────────────────────
 
@@ -1799,18 +1808,18 @@ export default function SafeguardBuilderPanel({
 
   // Pre-compute substat toggle group props so no IIFE appears inside JSX.
   // Returns 'none' | 'partial' | 'all' presence for a given substat variant under multi-edit.
+  // What the panel knows about one substat list: the shown values plus its multi-edit state.
+  const substatListState = (list: SafeguardSubstatList) => (list === 'substats'
+    ? { shown: substatSelection, counts: multiSummary?.substatCounts, field: multiSubstatsField }
+    : { shown: excludedSubstatSelection, counts: multiSummary?.excludedSubstatCounts, field: multiExcludedSubstatsField })
   // `list` picks the wanted or the "must not have" side.
   const getSubstatPresence = (
     variant: StatVariant,
-    list: 'substats' | 'excludedSubstats',
+    list: SafeguardSubstatList,
   ): 'none' | 'partial' | 'all' => {
-    if (!multiEditActive || !multiSummary) {
-      const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
-      return shown.includes(variant) ? 'all' : 'none'
-    }
-    const counts = list === 'substats' ? multiSummary.substatCounts : multiSummary.excludedSubstatCounts
-    const field = list === 'substats' ? multiSubstatsField : multiExcludedSubstatsField
-    const count = applyArrayPatchCount(counts.get(variant) ?? 0, multiSummary.total, field?.patch as MultiEditArrayPatch<number> | null, variant)
+    const { shown, counts, field } = substatListState(list)
+    if (!multiEditActive || !multiSummary) return shown.includes(variant) ? 'all' : 'none'
+    const count = applyArrayPatchCount(counts?.get(variant) ?? 0, multiSummary.total, field?.patch as MultiEditArrayPatch<number> | null, variant)
     const triState = deriveBaseTriState(count, multiSummary.total)
     return triState === 'mixed' ? 'partial' : triState
   }
@@ -1821,23 +1830,21 @@ export default function SafeguardBuilderPanel({
     .filter((v) => getSubstatPresence(v, 'substats') === 'all' || getSubstatPresence(v, 'excludedSubstats') === 'all')
     .map(String)
   // Multi-edit: stage one list's add/remove patch for a variant across every selected rule.
-  const stageSubstatPatch = (variant: StatVariant, list: 'substats' | 'excludedSubstats', target: 'all' | 'none') => {
+  const stageSubstatPatch = (variant: StatVariant, list: SafeguardSubstatList, target: 'all' | 'none') => {
     if (!multiEdit || !multiSummary) return
-    const counts = list === 'substats' ? multiSummary.substatCounts : multiSummary.excludedSubstatCounts
-    const field = list === 'substats' ? multiSubstatsField : multiExcludedSubstatsField
+    const { shown, counts, field } = substatListState(list)
     const nextPatch = computeSubstatPatchToggle(
       field?.patch as MultiEditArrayPatch<number> | null,
       variant,
-      deriveBaseTriState(counts.get(variant) ?? 0, multiSummary.total),
+      deriveBaseTriState(counts?.get(variant) ?? 0, multiSummary.total),
       target,
     )
     // Nothing left to stage: back to the untouched field, or a mixed one would be overwritten.
     if (!nextPatch) { multiEdit.resetField(list); return }
-    const shown = list === 'substats' ? substatSelection : excludedSubstatSelection
     multiEdit.updateField(list, { value: shown, status: 'common', patch: nextPatch })
   }
   // Left click = wanted, right click = must not have; the same click again clears it.
-  const handleSubstatChipClick = (variant: StatVariant, list: 'substats' | 'excludedSubstats') => {
+  const handleSubstatChipClick = (variant: StatVariant, list: SafeguardSubstatList) => {
     if (!multiEditActive) { handleSubstatToggle(variant, list); return }
     const target = getSubstatPresence(variant, list) === 'all' ? 'none' : 'all'
     stageSubstatPatch(variant, list, target)
@@ -2066,14 +2073,14 @@ export default function SafeguardBuilderPanel({
   const mainStatFactorEnabled = weightByRankValue || weightByRankMixed
   // Commit a bumped/reset factor to the rule (or multi-edit draft) and rescore the preview live,
   // passing the pending factor so the preview reflects it before the async state update lands.
-  const commitMainStatFactor = useCallback((nextFactor: number) => {
+  const commitMainStatFactor = (nextFactor: number) => {
     if (multiEditActive && multiEdit) {
       multiEdit.updateField('mainStatRankWeightFactor', { value: nextFactor, status: 'common' })
     } else {
       updateRule((prev) => ({ ...prev, mainStatRankWeightFactor: nextFactor }))
     }
     triggerLiveRescore(effectiveRule.substatWeights ?? {}, substatSelection, nextFactor)
-  }, [multiEditActive, multiEdit, updateRule, triggerLiveRescore, effectiveRule.substatWeights, substatSelection])
+  }
   // The bonus only applies when substats are selected (otherwise the rank tie-break already
   // orders same-mainstat ranks), so the chip is disabled when none are. In multi-edit,
   // substatSelection reflects only the representative rule, so check whether ANY selected
@@ -3054,6 +3061,10 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                   aria-label={t('builderClearMainStats')}
                   tooltip={t('builderClearMainStats')}
                   onClick={() => {
+                    if (multiEditActive && multiEdit) {
+                      multiEdit.updateField('mainStats', { value: [], status: 'common', patch: { clear: true } })
+                      return
+                    }
                     updateRule((prev) => constrainSafeguardSubstats(prev, { ...prev.combination, mainStats: [] }))
                   }}
                 />
@@ -3272,6 +3283,12 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                   aria-label={t('clear')}
                   tooltip={t('clear')}
                   onClick={() => {
+                    if (multiEditActive && multiEdit) {
+                      // Wanted and forbidden go together; match mode and weights reset on apply.
+                      multiEdit.updateField('substats', { value: [], status: 'common', patch: { clear: true } })
+                      multiEdit.updateField('excludedSubstats', { value: [], status: 'common', patch: { clear: true } })
+                      return
+                    }
                     updateRule((prev) => ({ ...prev, substats: [], excludedSubstats: [], substatMatch: SafeguardSubstatMatch.Min1, substatWeights: {} }))
                   }}
                 />
@@ -3598,6 +3615,10 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
                   aria-label={t('builderClearSlots')}
                   tooltip={t('builderClearSlots')}
                   onClick={() => {
+                    if (multiEditActive && multiEdit) {
+                      multiEdit.updateField('slots', { value: [], status: 'common', patch: { clear: true } })
+                      return
+                    }
                     updateRule((prev) => {
                       const nextCombination = sanitizeCombinationForSlots([], prev.combination)
                       return constrainSafeguardSubstats(prev, nextCombination)
@@ -3962,34 +3983,8 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
           <MenuItem
             onClick={() => {
               closeResetMenu()
-              // Save current rule (minus id) as user defaults; if identical to factory, clear the override.
-              const factory = createFactorySafeguardBuilderDefaults()
-              const current: Omit<SafeguardRule, 'id'> = {
-                combination: rule.combination,
-                ...(rule.appearance ? { appearance: rule.appearance } : {}),
-                requiredCount: rule.requiredCount,
-                activation: rule.activation,
-                countMode: rule.countMode,
-                ignorePreviousSafeguards: rule.ignorePreviousSafeguards,
-                ignoreEquippedInCollection: rule.ignoreEquippedInCollection,
-                ignoreEquippedInVault: rule.ignoreEquippedInVault,
-                weightMainStatByRank: rule.weightMainStatByRank,
-                mainStatRankWeightFactor: rule.mainStatRankWeightFactor,
-                improvementChanceThreshold: rule.improvementChanceThreshold ?? null,
-                substats: rule.substats ?? [],
-                excludedSubstats: rule.excludedSubstats ?? [],
-                substatMatch: rule.substatMatch ?? SafeguardSubstatMatch.Min1,
-                substatWeights: rule.substatWeights ?? {},
-              }
-              const same = JSON.stringify(current) === JSON.stringify(factory)
-              try {
-                if (same) {
-                  localStorage.removeItem(SAFEGUARD_BUILDER_USER_DEFAULTS_KEY)
-                } else {
-                  // Store with a placeholder id so normalizeSafeguardRule can parse it on read.
-                  localStorage.setItem(SAFEGUARD_BUILDER_USER_DEFAULTS_KEY, JSON.stringify({ id: '__defaults__', ...current }))
-                }
-              } catch {}
+              // Saving a rule that equals the factory one clears the override instead.
+              saveSafeguardBuilderDefaults(rule)
               setDefaultsEpoch((x) => x + 1)
             }}
           >
@@ -4135,6 +4130,7 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{
           paper: {
+            // eslint-disable-next-line react-hooks/refs -- the close handler reads its ref on click, never during render
             ...buildContextMenuPaperSlotProps({
               component: ContextMenuPaper,
               contextMenuGuard: improvementChancePopoverGuard,
@@ -4161,6 +4157,7 @@ ${t('safeguardsGroupModeHint')}` : ruleModeScopeTooltip}>
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{
           paper: {
+            // eslint-disable-next-line react-hooks/refs -- the close handler reads its ref on click, never during render
             ...buildContextMenuPaperSlotProps({
               component: ContextMenuPaper,
               contextMenuGuard: weightsPopoverGuard,

@@ -1,4 +1,5 @@
 use super::*;
+use crate::not_substat_overflow::CONDITION_NOT;
 
 // Substat domination only supports >= and <= conditions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -195,7 +196,7 @@ fn builder_condition_value_covers(condition: &str, base_value: f64, candidate_va
         ">=" => candidate_value >= base_value,
         "<=" => candidate_value <= base_value,
         "=" => candidate_value == base_value,
-        "¬" => candidate_value == base_value,
+        CONDITION_NOT => candidate_value == base_value,
         _ => false,
     }
 }
@@ -517,7 +518,7 @@ fn parse_export_dedupe_condition(value: Option<&str>) -> Option<ExportDedupeCond
         ">=" => Some(ExportDedupeCondition::Gte),
         "<=" => Some(ExportDedupeCondition::Lte),
         "=" | "==" => Some(ExportDedupeCondition::Eq),
-        "¬" => Some(ExportDedupeCondition::Not),
+        CONDITION_NOT => Some(ExportDedupeCondition::Not),
         _ => None,
     }
 }

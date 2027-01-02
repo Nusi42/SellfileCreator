@@ -11,7 +11,7 @@ import EllipsisTooltip from './EllipsisTooltip'
 import type { Metaset } from '../lib/metasets'
 import { filterAndSortSetEntries, getLocalizedGearSetName, type ArtifactSetId } from '../lib/types'
 import { useGearSetCatalogVersion } from '../hooks/useGearSetCatalogVersion'
-import { cloneMetaset, defaultMetasets } from '../lib/metasets'
+import { areMetasetSetsEqual, cloneMetaset, defaultMetasets } from '../lib/metasets'
 import { DEFAULT_METASET_ICON_ID, normalizeMetasetIconId, randomMetasetIconId } from '../lib/metasetIcons'
 import { GlyphPicker } from './GlyphPicker'
 import type { MetasetIconId } from '../lib/metasetIcons'
@@ -47,12 +47,6 @@ import { TINT } from '../lib/colorTints'
 // dialog remains responsive while previews rebuild in the background.
 const METASETS_DIALOG_SYNC_DEBOUNCE_MS = 120 as const
 
-function normalizeSetArray(values: readonly number[]): number[] {
-  const deduped = new Set<number>()
-  for (const id of values) deduped.add(Number(id))
-  return Array.from(deduped).sort((a, b) => a - b)
-}
-
 function metasetStateEqual(a: Metaset, b: Metaset): boolean {
   if (a.name !== b.name) return false
   const visibleA = a.show !== false
@@ -61,13 +55,7 @@ function metasetStateEqual(a: Metaset, b: Metaset): boolean {
   const iconA = normalizeMetasetIconId(a.iconId ?? DEFAULT_METASET_ICON_ID)
   const iconB = normalizeMetasetIconId(b.iconId ?? DEFAULT_METASET_ICON_ID)
   if (iconA !== iconB) return false
-  const setsA = normalizeSetArray(a.sets)
-  const setsB = normalizeSetArray(b.sets)
-  if (setsA.length !== setsB.length) return false
-  for (let i = 0; i < setsA.length; i += 1) {
-    if (setsA[i] !== setsB[i]) return false
-  }
-  return true
+  return areMetasetSetsEqual(a.sets, b.sets)
 }
 
 
@@ -413,11 +401,7 @@ export default function MetasetsDialog({
       if ((baseMeta.show !== false) !== (nextMeta.show !== false)) {
         descriptors.push({ kind: 'metasetVisibilityChanged', previous: cloneMetaset(baseMeta), next: cloneMetaset(nextMeta) })
       }
-      const baseSets = normalizeSetArray(baseMeta.sets)
-      const nextSets = normalizeSetArray(nextMeta.sets)
-      const setsChanged = baseSets.length !== nextSets.length
-        || baseSets.some((value, idx) => value !== nextSets[idx])
-      if (setsChanged) {
+      if (!areMetasetSetsEqual(baseMeta.sets, nextMeta.sets)) {
         descriptors.push({ kind: 'metasetSetsChanged', previous: cloneMetaset(baseMeta), next: cloneMetaset(nextMeta) })
       } else if (normalizeMetasetIconId(baseMeta.iconId ?? DEFAULT_METASET_ICON_ID) !== normalizeMetasetIconId(nextMeta.iconId ?? DEFAULT_METASET_ICON_ID)) {
         descriptors.push({ kind: 'metasetIconChanged', previous: cloneMetaset(baseMeta), next: cloneMetaset(nextMeta) })

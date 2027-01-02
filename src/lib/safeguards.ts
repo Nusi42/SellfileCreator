@@ -220,6 +220,21 @@ export function resolveImprovementChanceThresholds(
   return [l0, l4, l8, l12]
 }
 
+/** Short display form of a threshold: "≥25%" when every stage is the same, "25→65%" for the
+ *  rising preset, otherwise the range "10–60%". `gap` goes between the sign and the number. */
+export function formatImprovementChanceThresholds(
+  t: SafeguardImprovementChanceLevelThresholds,
+  gap = '',
+): string {
+  const levels = resolveImprovementChanceThresholds(t)
+  const min = Math.min(...levels)
+  const max = Math.max(...levels)
+  if (min === max) return `≥${gap}${min}%`
+  // The preset rises with every stage, so an arrow says more than a plain range.
+  const separator = detectImprovementChancePresetId(t) === 'graduated' ? '→' : '–'
+  return `${min}${separator}${max}%`
+}
+
 /** Converts a legacy single-number threshold (or unknown payload) to the per-level form.
  *  A bare number is expanded with all later stages null (inherit from atLevel0). */
 export function normalizeLegacyImprovementChanceThreshold(
@@ -655,6 +670,9 @@ export const cloneSafeguardRules = (rules: readonly SafeguardRule[]): SafeguardR
   rules.map((rule) => cloneSafeguardRule(rule))
 )
 
+// The two substat lists of a rule: the wanted ones and the "must not have" ones.
+export type SafeguardSubstatList = 'substats' | 'excludedSubstats'
+
 export type SafeguardRule = {
   // Optional display appearance (name + foreground color). Absent means unnamed and unstyled.
   appearance?: NameAppearance
@@ -792,11 +810,19 @@ export const createFactorySafeguardBuilderDefaults = (): SafeguardRule =>
     improvementChanceThreshold: SAFEGUARD_DEFAULT_IMPROVEMENT_CHANCE_THRESHOLD,
   })
 
-// Extracts the content fields of a SafeguardRule in the same stable key order as
-// createFactorySafeguardBuilderDefaults. Used as the SSOT for equality checks:
-// isDefaultRule (vs effective defaults) and dirty detection (vs selected rule).
+// The content of a rule in one fixed shape: optional fields filled in, keys always in this order.
+// Two rules with the same content therefore serialize to the same text, wherever they came from.
 export const createSafeguardRuleContentSnapshot = (rule: SafeguardRule): SafeguardRule => ({
-  combination: rule.combination,
+  // Rebuilt field by field: a rule from a file orders its combination differently than a draft.
+  combination: {
+    slots: rule.combination.slots,
+    sets: rule.combination.sets,
+    metaSetNames: rule.combination.metaSetNames ?? [],
+    ranks: rule.combination.ranks,
+    rarities: rule.combination.rarities,
+    mainStats: rule.combination.mainStats,
+    factions: rule.combination.factions,
+  },
   // appearance included so equality checks detect name/color changes correctly.
   ...(rule.appearance ? { appearance: rule.appearance } : {}),
   // Separator flag included (absent on normal rules — matches the factory default shape).
@@ -822,6 +848,12 @@ export const createSafeguardRuleContentSnapshot = (rule: SafeguardRule): Safegua
   substatWeights: rule.substatWeights ?? {},
   improvementChanceThreshold: rule.improvementChanceThreshold ?? null,
 })
+
+/** Same content? Snapshots BOTH sides, so neither field order nor absent defaults matter. */
+export const areSafeguardRuleContentsEqual = (left: SafeguardRule, right: SafeguardRule): boolean => (
+  JSON.stringify(createSafeguardRuleContentSnapshot(left))
+    === JSON.stringify(createSafeguardRuleContentSnapshot(right))
+)
 
 export type SafeguardDetectionArtifact = {
   itemKey: number
@@ -2163,8 +2195,8 @@ const RARITY_CODE_TO_VALUES: Readonly<Partial<Record<number, readonly RankValue[
  * Derive a SafeguardCombination from an existing BuilderRecipe.
  * Rank/rarity codes are expanded to discrete RankValue arrays;
  * factionCode is lifted into a single-element factions array (or empty if Any).
- * Substat and roll-bounds info is intentionally not mapped — safeguards work
- * by slot/set/stat presence, not by roll requirements.
+ * Substats are not part of a combination; the caller fills the rule's own wanted and
+ * "must not have" lists. Roll requirements have no safeguard counterpart.
  */
 export function buildSafeguardCombinationFromRecipe(recipe: BuilderRecipe): SafeguardCombination {
   // Expand single rank code to an array of matching star values.

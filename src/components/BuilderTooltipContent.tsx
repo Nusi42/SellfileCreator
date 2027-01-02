@@ -6,7 +6,7 @@ import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { GLYPH_ARROW_RIGHT } from '../lib/constants'
+import { GLYPH_ARROW_RIGHT, GLYPH_NOT } from '../lib/constants'
 import { useI18n } from '../lib/i18n'
 import { useDisplayPreferences } from '../state/preferencesState'
 import { renderColoredStatText, type SubstatColorMap, type HighlightSpec } from '../lib/renderColoredStatText'
@@ -1270,7 +1270,7 @@ function renderExcludedSetLabels(params: {
   const labels = ids
     .map((setId) => getLocalizedGearSetName(setId as ArtifactSetId, t, lang).trim())
     .filter((label) => label.length > 0)
-    .map((label) => `¬ ${label}`)
+    .map((label) => `${GLYPH_NOT} ${label}`)
   if (labels.length === 0) return null
   return (
     <Typography

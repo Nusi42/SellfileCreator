@@ -40,7 +40,7 @@ import type { Theme } from '@mui/material/styles'
 import { adaptSubstatFgOnSurface } from '../lib/themeCustomTokens'
 
 const METASET_ICON_BOX_PX = 16
-import { type SafeguardRule, SafeguardRuleActivation, SafeguardSubstatMatch, resolveImprovementChanceThresholds, detectImprovementChancePresetId, IMPROVEMENT_CHANCE_PRESETS, SAFEGUARD_DEFAULT_COUNT_MODE, safeguardEffectiveCountModeForDisplay } from '../lib/safeguards'
+import { type SafeguardRule, SafeguardRuleActivation, SafeguardSubstatMatch, formatImprovementChanceThresholds, SAFEGUARD_DEFAULT_COUNT_MODE, safeguardEffectiveCountModeForDisplay } from '../lib/safeguards'
 import MarkdownTooltip from './MarkdownTooltip'
 import { slotSelectionAllowsAccessories } from '../lib/gearInspectorDomain'
 import type { Metaset } from '../lib/metasets'
@@ -407,26 +407,7 @@ export function safeguardSummaryParts(
   // Only shown when threshold is active. Summarises as "Improvement chance ≥ N%"
   // or "N–M%" for per-level configs. Preset names are not resolved here (no i18n).
   if (rule.improvementChanceThreshold !== null && rule.improvementChanceThreshold !== undefined) {
-    const thr = rule.improvementChanceThreshold
-    const presetId = detectImprovementChancePresetId(thr)
-    let label: string
-    if (presetId === 'graduated') {
-      label = `${GLYPH_IMPROVEMENT_CHANCE}${NBSP}25→65%`
-    } else {
-      const [l0, l4, l8, l12] = resolveImprovementChanceThresholds(thr)
-      const allSame = l0 === l4 && l4 === l8 && l8 === l12
-      const displayVal = allSame ? l0 : null
-      if (presetId && displayVal !== null) {
-        const [p0] = resolveImprovementChanceThresholds(IMPROVEMENT_CHANCE_PRESETS.find((p) => p.id === presetId)!.thresholds)
-        label = `${GLYPH_IMPROVEMENT_CHANCE}${NBSP}≥${NBSP}${p0}%`
-      } else if (allSame) {
-        label = `${GLYPH_IMPROVEMENT_CHANCE}${NBSP}≥${NBSP}${l0}%`
-      } else {
-        const minVal = Math.min(l0, l4, l8, l12)
-        const maxVal = Math.max(l0, l4, l8, l12)
-        label = `${GLYPH_IMPROVEMENT_CHANCE}${NBSP}${minVal}–${maxVal}%`
-      }
-    }
+    const label = `${GLYPH_IMPROVEMENT_CHANCE}${NBSP}${formatImprovementChanceThresholds(rule.improvementChanceThreshold, NBSP)}`
     addText(label)
   }
 

@@ -18,11 +18,8 @@ import type { BuilderRecipe } from '../lib/hsfBuilder'
 import {
   createMultiEditDraft,
   syncMultiEditDraft,
-  cloneBuilderFieldValue,
-  cloneFieldPatch,
-  normalizeFieldPatch,
-  areFieldPatchesEqual,
-  areBuilderFieldValuesEqual,
+  commitBuilderField,
+  resetBuilderField,
   BUILDER_FIELD_KEYS,
   applyMultiEditFieldsToRecipe,
   getDirtyBuilderFieldKeys,
@@ -33,7 +30,6 @@ import {
   type MultiEditFieldCommit,
   type MultiEditDraftHandle,
   type MultiEditFields,
-  type MultiEditFieldPatch,
 } from '../lib/recipeMultiEditDraft'
 import { SELECTION_SCROLL_SOURCE_USER, type SelectionScrollSource } from '../lib/constants'
 import type { DescribeNextChangeFn } from '../hooks/useSfcHistory'
@@ -206,166 +202,39 @@ export function useRecipeSelection({
     key: K,
     commit: MultiEditFieldCommit<BuilderFieldValue<K>, K>,
   ) => {
-    setMultiEditDraftState(prev => {
-      if (!prev) return prev
-      const currentField = prev.fields[key]
-      if (!currentField) return prev
-      const nextStatus = commit.status ?? 'common'
-      const nextValue = cloneBuilderFieldValue(key, commit.value)
-      const nextPatch = normalizeFieldPatch(
-        key,
-        cloneFieldPatch(key, commit.patch),
-      )
-      const cloneMixed = (values: unknown[] | null | undefined): unknown[] | null => {
-        if (!values || values.length === 0) return null
-        return values.map((entry) => cloneBuilderFieldValue(key, entry))
-      }
-      const mixedEqual = (left: unknown[] | null, right: unknown[] | null): boolean => {
-        if (!left && !right) return true
-        if (!left || !right) return false
-        if (left.length !== right.length) return false
-        for (let i = 0; i < left.length; i += 1) {
-          if (!areBuilderFieldValuesEqual(key, left[i], right[i])) return false
-        }
-        return true
-      }
-      const matchesInitial = nextStatus === currentField.initialStatus
-        && areBuilderFieldValuesEqual(key, nextValue, currentField.initialValue)
-        && nextPatch === null
-      const resolvedMixedValues = nextStatus === 'mixed'
-        ? (() => {
-            if (Array.isArray(commit.mixedValues) && commit.mixedValues.length > 0) {
-              return cloneMixed(commit.mixedValues as unknown[])
-            }
-            return cloneMixed([commit.value] as unknown[])
-          })()
-        : null
-      const nextField = matchesInitial
-        ? {
-            ...currentField,
-            status: currentField.initialStatus,
-            value: cloneBuilderFieldValue(key, currentField.initialValue),
-            mixedValues: cloneMixed(currentField.initialMixedValues),
-            patch: null,
-            dirty: false,
-          }
-        : {
-            ...currentField,
-            status: nextStatus,
-            value: nextValue,
-            mixedValues: resolvedMixedValues,
-            patch: nextPatch,
-            dirty: true,
-          }
-      if (currentField.status === nextField.status
-        && areBuilderFieldValuesEqual(key, currentField.value, nextField.value)
-        && mixedEqual(currentField.mixedValues, nextField.mixedValues)
-        && areFieldPatchesEqual(
-          key,
-          currentField.patch as MultiEditFieldPatch<typeof key> | null,
-          nextField.patch as MultiEditFieldPatch<typeof key> | null,
-        )
-        && currentField.dirty === nextField.dirty
-      ) {
-        return prev
-      }
-      const nextFields: MultiEditFields = { ...prev.fields }
-      nextFields[key] = nextField
-      return {
-        ...prev,
-        fields: nextFields,
-      }
+    setMultiEditDraftState((prev) => {
+      const currentField = prev?.fields[key]
+      if (!prev || !currentField) return prev
+      // An unchanged field keeps the draft object, so React skips the render.
+      const nextField = commitBuilderField(key, currentField, commit)
+      if (nextField === currentField) return prev
+      return { ...prev, fields: { ...prev.fields, [key]: nextField } }
     })
   }, [setMultiEditDraftState])
 
   const resetMultiEditField = useCallback((key: BuilderFieldKey) => {
-    setMultiEditDraftState(prev => {
-      if (!prev) return prev
-      const currentField = prev.fields[key]
-      if (!currentField) return prev
-      const cloneMixed = (values: unknown[] | null): unknown[] | null => {
-        if (!values || values.length === 0) return null
-        return values.map((entry) => cloneBuilderFieldValue(key, entry))
-      }
-      const alreadyInitial = !currentField.dirty
-        && currentField.status === currentField.initialStatus
-        && areBuilderFieldValuesEqual(key, currentField.value, currentField.initialValue)
-        && (currentField.patch == null)
-        && (() => {
-          const left = currentField.mixedValues
-          const right = currentField.initialMixedValues
-          if (!left && !right) return true
-          if (!left || !right) return false
-          if (left.length !== right.length) return false
-          for (let i = 0; i < left.length; i += 1) {
-            if (!areBuilderFieldValuesEqual(key, left[i], right[i])) return false
-          }
-          return true
-        })()
-      if (alreadyInitial) return prev
-      const resetField = {
-        ...currentField,
-        status: currentField.initialStatus,
-        value: cloneBuilderFieldValue(key, currentField.initialValue),
-        mixedValues: cloneMixed(currentField.initialMixedValues),
-        patch: null,
-        dirty: false,
-      }
-      const nextFields: MultiEditFields = { ...prev.fields }
-      nextFields[key] = resetField
-      return {
-        ...prev,
-        fields: nextFields,
-      }
+    setMultiEditDraftState((prev) => {
+      const currentField = prev?.fields[key]
+      if (!prev || !currentField) return prev
+      const nextField = resetBuilderField(key, currentField)
+      if (nextField === currentField) return prev
+      return { ...prev, fields: { ...prev.fields, [key]: nextField } }
     })
   }, [setMultiEditDraftState])
 
   const resetAllMultiEditFields = useCallback(() => {
-    setMultiEditDraftState(prev => {
+    setMultiEditDraftState((prev) => {
       if (!prev) return prev
-      let changed = false
       const nextFields: MultiEditFields = { ...prev.fields }
+      let changed = false
       for (const key of BUILDER_FIELD_KEYS) {
         const currentField = prev.fields[key]
         if (!currentField) continue
-        const cloneMixed = (values: unknown[] | null): unknown[] | null => {
-          if (!values || values.length === 0) return null
-          return values.map((entry) => cloneBuilderFieldValue(key, entry))
-        }
-        const mixedEqual = (left: unknown[] | null, right: unknown[] | null): boolean => {
-          if (!left && !right) return true
-          if (!left || !right) return false
-          if (left.length !== right.length) return false
-          for (let i = 0; i < left.length; i += 1) {
-            if (!areBuilderFieldValuesEqual(key, left[i], right[i])) return false
-          }
-          return true
-        }
-        const needsReset = currentField.dirty
-          || currentField.status !== currentField.initialStatus
-          || !areBuilderFieldValuesEqual(key, currentField.value, currentField.initialValue)
-          || (currentField.patch != null)
-          || !mixedEqual(currentField.mixedValues, currentField.initialMixedValues)
-        if (!needsReset) {
-          nextFields[key] = currentField
-          continue
-        }
-        changed = true
-        const resetField = {
-          ...currentField,
-          status: currentField.initialStatus,
-          value: cloneBuilderFieldValue(key, currentField.initialValue),
-          mixedValues: cloneMixed(currentField.initialMixedValues),
-          patch: null,
-          dirty: false,
-        }
-        nextFields[key] = resetField
+        nextFields[key] = resetBuilderField(key, currentField)
+        // Clean fields come back as the same object, so only real resets count.
+        if (nextFields[key] !== currentField) changed = true
       }
-      if (!changed) return prev
-      return {
-        ...prev,
-        fields: nextFields,
-      }
+      return changed ? { ...prev, fields: nextFields } : prev
     })
   }, [setMultiEditDraftState])
 

@@ -18,6 +18,7 @@
  */
 import type { StatVariant, RankValue, FactionId, ArtifactSetId } from './types'
 import { artifactSetNames, findArtifactSetIdByName } from './types'
+import { arraysEqual } from './array'
 import type { ArtifactSetSelectionEntry } from './gearSets/selection'
 import type {
   RecipeOverridesSelectorBlock, RecipeOverridesInstructions, RecipeOverridesOperation,
@@ -35,6 +36,7 @@ import type {
   SafeguardImprovementChanceLevelThresholds,
   SafeguardRuleCountMode,
   SafeguardGroupSettings,
+  SafeguardSubstatList,
 } from './safeguards'
 import {
   SafeguardRuleActivation,
@@ -476,7 +478,7 @@ const sortDedupNumeric = <T extends number>(arr: T[]): T[] =>
 // Apply one substat list operation (replace, or remove then add) to the current list.
 const applyStatListOp = (
   current: readonly StatVariant[],
-  op: Extract<SafeguardOverridesOperation, { kind: 'substats' | 'excludedSubstats' }>,
+  op: Extract<SafeguardOverridesOperation, { kind: SafeguardSubstatList }>,
 ): StatVariant[] => {
   if (op.mode === 'replace') return [...op.stats]
   const next = new Set(current)
@@ -957,6 +959,15 @@ export const buildSafeguardAnswerParts = (
 }
 
 /**
+ * The value a slider rests at while unanswered: its declared default, else the low end of its
+ * track, else 1. The dialog, the storage rule and the resolver all read it here, so the
+ * number shown is always the number applied.
+ */
+export const getSliderRestingValue = (
+  option: { sliderMin?: number; sliderDefault?: number } | null | undefined,
+): number => option?.sliderDefault ?? option?.sliderMin ?? 1
+
+/**
  * True when a question's candidate answer equals its default in BOTH parts: the option-id set
  * matches the default option ids, and the slider value (if the question has a slider) equals the
  * slider default. Used to decide whether to omit the answer from storage (defaults are implicit).
@@ -977,7 +988,7 @@ export const safeguardAnswerMatchesDefault = (
   if (hasSlider) {
     const sliderOpt = question.groups.find((g) => g.type === 'slider')?.options[0]
     const defVal = def.sliderValue
-      ?? String(sliderOpt?.sliderDefault ?? sliderOpt?.sliderMin ?? 1)
+      ?? String(getSliderRestingValue(sliderOpt))
     const candVal = cand.sliderValue ?? defVal
     if (candVal !== defVal) return false
   }
@@ -1117,10 +1128,6 @@ const normalizeSgOrder = (selection: string[], options: SgConstraintOption[]): s
   return options.filter((o) => s.has(o.id)).map((o) => o.id)
 }
 
-const isSameSgOrder = (left: string[], right: string[]): boolean => (
-  left.length === right.length && left.every((v, i) => v === right[i])
-)
-
 const pickSgSingleGroupFallback = (
   group: SgConstraintGroup,
   selected: Set<string>,
@@ -1250,7 +1257,7 @@ const resolveWithSgOptionRules = (
     const withExclusions = applySgExclusions(withDirectives, options, preferredId)
     const withFallbacks = applySgSingleGroupFallbacks(withExclusions, groups, options, preferredId)
     const next = normalizeSgOrder(withFallbacks, options)
-    if (isSameSgOrder(next, current)) return next
+    if (arraysEqual(next, current)) return next
     current = next
   }
   return current
@@ -1401,7 +1408,7 @@ const buildResolvedQuestion = (
     if (sliderOpt) {
       defaultAnswer.push(sliderOpt.sliderToggle?.default === 'off'
         ? SLIDER_TOGGLE_OFF
-        : String(sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1))
+        : String(getSliderRestingValue(sliderOpt)))
     }
   })
   const id = question.questionId
@@ -1446,7 +1453,7 @@ const resolveAnswer = (
       if (storedVal !== undefined) { sliderAnswers.push(storedVal); return }
       // No usable stored value — fall back to the toggle-aware default answer.
       const defVal = question.defaultAnswer.find(accept)
-      sliderAnswers.push(defVal ?? String(sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1))
+      sliderAnswers.push(defVal ?? String(getSliderRestingValue(sliderOpt)))
       return
     }
     // multi group
@@ -1570,7 +1577,7 @@ export const buildSafeguardSliderTokenMap = (
     if (slider?.token) {
       map.set(slider.token, {
         questionId: question.id,
-        defaultNum: slider.sliderDefault ?? slider.sliderMin ?? 1,
+        defaultNum: getSliderRestingValue(slider),
       })
     }
   }
@@ -1655,7 +1662,7 @@ export const applySafeguardOptionWrites = (
     }
     // Skip no-op writes so callers keep reference equality when nothing moved.
     const prevStored = next[questionId]
-    if (prevStored && prevStored.length === candidate.length && prevStored.every((v, i) => v === candidate[i])) continue
+    if (prevStored && arraysEqual(prevStored, candidate)) continue
     next[questionId] = candidate
     changed = true
   }
@@ -1720,7 +1727,7 @@ export const resolveNoteSafeguardOverridesTags = (
       // which silently fell back to the slider default whenever a radio id came first.
       const raw = buildSafeguardAnswerParts(answers?.[question.id] ?? []).sliderValue ?? ''
       const val = Number.parseFloat(raw)
-      const def = option.sliderDefault ?? option.sliderMin ?? 1
+      const def = getSliderRestingValue(option)
       sliderValueByToken.set(option.token, Number.isFinite(val) ? val : def)
     }
   }
@@ -1753,7 +1760,7 @@ export const resolveNoteSafeguardOverridesTags = (
           continue
         }
         const sliderValue = Number.parseFloat(rawAnswer ?? '')
-        const defaultValue = option.sliderDefault ?? 1
+        const defaultValue = getSliderRestingValue(option)
         const resolvedValue = Number.isFinite(sliderValue) ? sliderValue : defaultValue
         // Flat improvement-chance threshold (0–100, one decimal) from the slider position.
         const improvPct = Math.round(Math.max(0, Math.min(100, resolvedValue)) * 10) / 10

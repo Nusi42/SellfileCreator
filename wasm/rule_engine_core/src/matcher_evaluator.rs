@@ -1,4 +1,5 @@
 use super::*;
+use crate::not_substat_overflow::CONDITION_NOT;
 use std::sync::Arc;
 // ts-rs auto-generates TS interfaces from `#[derive(TS)]` structs during cargo
 // test runs, dropping the .ts files at `export_to` (see derives below).
@@ -465,7 +466,7 @@ fn parse_sub_condition(raw_condition: Option<&str>) -> PreparedRuleSubCondition 
         // Keep equality aliases mapped to exact-value comparisons.
         "==" | "=" => PreparedRuleSubCondition::Equal,
         // "¬" means the stat must be absent from the item.
-        "¬" => PreparedRuleSubCondition::Not,
+        CONDITION_NOT => PreparedRuleSubCondition::Not,
         // Treat all other tokens as `>=` to preserve fallback semantics.
         _ => PreparedRuleSubCondition::AtLeast,
     }

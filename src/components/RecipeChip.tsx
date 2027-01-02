@@ -23,13 +23,13 @@ import {
   factionI18nKey,
   getLocalizedGearSetName,
 } from '../lib/types'
-import { GLYPH_KEEP_MODE_EARLY, GLYPH_KEEP_MODE_LATE, NBSP, RECIPE_CHIP_CONTROL_BUTTON_SIZE_PX, RECIPE_CHIP_VERTICAL_PADDING_PX, SUBSTAT_TARGET_MAX_ROLLS } from '../lib/constants'
+import { GLYPH_KEEP_MODE_EARLY, GLYPH_KEEP_MODE_LATE, GLYPH_NOT, NBSP, RECIPE_CHIP_CONTROL_BUTTON_SIZE_PX, RECIPE_CHIP_VERTICAL_PADDING_PX, SUBSTAT_TARGET_MAX_ROLLS } from '../lib/constants'
 // Shared flag-chip registry: glyph + term + read predicate for each behaviour flag, so the
 // badge and the builder's Flags row can never name the same state differently.
 import { activeRecipeFlagChips } from './recipeFlagChips'
 import { CircledDigitBadge } from './CircledDigitBadge'
 import { engineAppliedTargetValue, normalizeLooseRollTargetEntry, resolveAutoRarityCode } from '../lib/hsfBuilder'
-import { isLockedAggregateScopeActive, isMilestoneThresholdsActive } from '../lib/recipeNormalization'
+import { clampRollMax, clampRollMin, isForbiddenSubstat, isLockedAggregateScopeActive, isMilestoneThresholdsActive } from '../lib/recipeNormalization'
 import { artifactTypeIconFor } from './artifactTypeIcons'
 import { useI18n } from '../lib/i18n'
 import { FactionIcon } from './FactionIcon'
@@ -737,7 +737,7 @@ export function summaryParts(
     // Sort substats by the same preferred order
     sv.sort(compareVariants)
     const fv = (recipe as unknown as { fixedSubstatsV?: number[] }).fixedSubstatsV ?? []
-    const bounds = (recipe as unknown as { substatRollBoundsV?: Record<number, { min?: number; max?: number; any?: boolean }> }).substatRollBoundsV as Record<number, { min?: number; max?: number; any?: boolean }> | undefined
+    const bounds = (recipe as BuilderRecipe).substatRollBoundsV
     if (sv.length > 0) {
       const fixedSet = new Set<number>(fv as number[])
       let nodes: JSX.Element[]
@@ -749,9 +749,9 @@ export function summaryParts(
         // like the Builder’s roll badge, but without fill: a red (cap/not) or green (min/any)
         // outlined circle with the symbol inside.
         const b = bounds ? bounds[vk] : undefined
-        const isNot = Boolean((b as { not?: boolean } | undefined)?.not)
-        const min = (!isNot && b && typeof b.min === 'number') ? Math.max(0, Math.min(5, Math.floor(b.min))) : undefined
-        const max = (!isNot && b && typeof b.max === 'number') ? Math.max(0, Math.min(4, Math.floor(b.max))) : undefined
+        const isNot = isForbiddenSubstat(bounds, vk)
+        const min = (!isNot && b && typeof b.min === 'number') ? clampRollMin(Math.floor(b.min)) : undefined
+        const max = (!isNot && b && typeof b.max === 'number') ? clampRollMax(Math.floor(b.max)) : undefined
         const showCap = max !== undefined
         const showMin = !showCap && (min !== undefined)
         const showNot = isNot && !showCap && !showMin
@@ -790,7 +790,7 @@ export function summaryParts(
           const indicatorColor = (showCap || showNot) ? 'error.main' : 'success.main'
           const indicator = (showCap || showMin || showNot) ? (
           <CircledDigitBadge
-            value={showNot ? '¬' : showCap ? max! : min!}
+            value={showNot ? GLYPH_NOT : showCap ? max! : min!}
             sx={{
               fontSize: '1em',
               width: '1.25em',

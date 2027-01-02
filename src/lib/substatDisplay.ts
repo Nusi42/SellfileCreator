@@ -6,7 +6,7 @@ import {
   hsfValueScaleForVariant,
   hsfValueToDisplay,
 } from './anomalousAccessories'
-import { NBSP } from './constants'
+import { GLYPH_NOT, NBSP } from './constants'
 import {
   anomalousSubstatTooltipI18nKey,
   compareHsfSubstats,
@@ -72,7 +72,7 @@ export function normalizeRuleSubstats(substats: HsfRule['Substats']): RuleSubsta
   return filtered.map((sub, index) => {
     const variant = subToVariant(sub.ID, sub.IsFlat)
     const condition = sub.Condition ?? ''
-    const negated = condition === '¬'
+    const negated = condition === GLYPH_NOT
     const threshold: ThresholdKind | null =
       condition === '>=' ? 'gte' : condition === '<=' ? 'lte' : null
     return {
@@ -173,7 +173,7 @@ export function formatRuleSubstatSummary(
   return normalized
     .map((detail) => {
       const label = t(statVariantI18nKey(detail.variant))
-      const prefix = detail.negated ? '¬' : ''
+      const prefix = detail.negated ? GLYPH_NOT : ''
       const parts: string[] = [`${prefix}${label}`]
 
       if (detail.threshold) {
@@ -203,7 +203,7 @@ export function formatRuleSubstatPlain(
   return normalized
     .map((detail) => {
       const label = t(statVariantI18nKey(detail.variant))
-      const prefix = detail.negated ? '¬' : ''
+      const prefix = detail.negated ? GLYPH_NOT : ''
       const parts: string[] = [`${prefix}${label}`]
 
       if (detail.threshold) {

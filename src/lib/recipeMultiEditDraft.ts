@@ -8,17 +8,34 @@
 import type { BuilderRecipe, SubstatRollTargetEntry } from './hsfBuilder'
 // Roll-target normalization/equality have one definition (variant-aware, quantizer-backed).
 import { normalizeRollTargetEntry, targetEntriesEqual } from './hsfBuilder'
-import { normalizeKeepMode, canEnableSubstatFlex, normalizeAutoRaritySupplements, normalizeLevelWindow, normalizeAutoSubstatFlex, countPositiveSubstats, normalizeFactionSlotScope } from './recipeNormalization'
+import { normalizeKeepMode, canEnableSubstatFlex, normalizeAutoRaritySupplements, normalizeLevelWindow, normalizeAutoSubstatFlex, resolveAutoMinCount, clampRollMax, clampRollMin, normalizeFactionSlotScope } from './recipeNormalization'
 import { isAccessorySlot, slotPatchIntroducesArtifact } from './gearInspectorDomain'
 import type { ArtifactSetSelectionEntry } from './gearSets/selection'
 import { areArtifactSetSelectionsEqual, normalizeArtifactSetSelections, pruneImplicitAnyExclusions } from './gearSets/selection'
-import { arraysEqual, optionalArraysEqual } from './array'
+import { SUBSTAT_SLOT_COUNT } from './generated/domainConstants'
+import { arraysEqual } from './array'
 import {
   applyArtifactSetSelectionPatch,
   applyNumberArrayPatch,
   applyStringArrayPatch,
   applyTagListPatch,
+  areArrayPatchesEqual,
+  areArtifactSetPatchesEqual,
+  cloneArrayPatch,
+  cloneArtifactSetPatch,
+  isArrayPatchEmpty,
+  type MultiEditArrayPatch,
 } from './multiEditArrayPatch'
+import {
+  cloneMixedValues,
+  commitMultiEditFieldState,
+  createMultiEditFieldState,
+  resetMultiEditFieldState,
+  type MultiEditFieldCommitOf,
+  type MultiEditFieldOps,
+  type MultiEditFieldStateOf,
+  type MultiEditStatus,
+} from './multiEditFieldState'
 import type { NameAppearance } from './nameAppearance'
 // Omit-when-default write rule for the two behaviour flags — one definition, shared with
 // the single-edit path in RecipeBuilderPanel and the overrides apply step.
@@ -72,15 +89,6 @@ export type BuilderFieldValue<K extends BuilderFieldKey> =
   K extends keyof BuilderRecipe ? BuilderRecipe[K] :
   never
 
-export type MultiEditStatus = 'common' | 'mixed'
-
-export interface MultiEditArrayPatch<T> {
-  add?: readonly T[] | undefined
-  remove?: readonly T[] | undefined
-  replace?: readonly T[] | undefined
-  clear?: boolean | undefined
-}
-
 export interface MultiEditRollPatchEntry {
   min?: number | null | undefined
   max?: number | null | undefined
@@ -111,20 +119,11 @@ type FieldPatchByKey = {
   artifactMetaSets: MultiEditArrayPatch<string>
 }
 
-export type MultiEditFieldPatch<K extends BuilderFieldKey> = K extends keyof FieldPatchByKey
+type MultiEditFieldPatch<K extends BuilderFieldKey> = K extends keyof FieldPatchByKey
   ? FieldPatchByKey[K]
   : never
 
-export interface MultiEditFieldState {
-  status: MultiEditStatus
-  value: unknown
-  dirty: boolean
-  initialStatus: MultiEditStatus
-  initialValue: unknown
-  mixedValues: unknown[] | null
-  initialMixedValues: unknown[] | null
-  patch: MultiEditFieldPatch<BuilderFieldKey> | null
-}
+export type MultiEditFieldState = MultiEditFieldStateOf<MultiEditFieldPatch<BuilderFieldKey>>
 
 export type MultiEditFields = Record<BuilderFieldKey, MultiEditFieldState>
 
@@ -201,7 +200,10 @@ export function syncMultiEditDraft(previous: MultiEditDraftState | null, base: M
           ...prevField,
           initialStatus: baseField.initialStatus,
           initialValue: baseField.initialValue,
-          initialMixedValues: cloneMixedValues(key, baseField.initialMixedValues),
+          initialMixedValues: cloneMixedValues(
+            baseField.initialMixedValues,
+            (entry) => cloneBuilderFieldValue(key, entry),
+          ),
         }
   }
   return {
@@ -241,7 +243,7 @@ export function areBuilderFieldValuesEqual(key: BuilderFieldKey, left: unknown, 
   }
 }
 
-export function cloneBuilderFieldValue(key: BuilderFieldKey, value: unknown): unknown {
+function cloneBuilderFieldValue(key: BuilderFieldKey, value: unknown): unknown {
   if (value == null) return value
   switch (key) {
     case 'tags':
@@ -252,7 +254,8 @@ export function cloneBuilderFieldValue(key: BuilderFieldKey, value: unknown): un
     case 'artifactTypes':
       return Array.isArray(value) ? [...value] : value
     case 'artifactSets':
-      return cloneArtifactSetSelections(value)
+      // The normalizer rebuilds every entry, so its result never shares references.
+      return normalizeArtifactSetSelections(value)
     case 'artifactMetaSets':
       return Array.isArray(value) ? [...value] : value
     case 'substatRollBoundsV':
@@ -330,34 +333,35 @@ export function cloneBuilderRecipe(source: BuilderRecipe): BuilderRecipe {
   return clone
 }
 
+// Value copy/compare plus patch handling for one field, as the shared field-state steps need them.
+const builderFieldOps = (key: BuilderFieldKey): MultiEditFieldOps<MultiEditFieldPatch<BuilderFieldKey>> => ({
+  cloneValue: (value) => cloneBuilderFieldValue(key, value),
+  valuesEqual: (left, right) => areBuilderFieldValuesEqual(key, left, right),
+  clonePatch: (patch) => normalizeFieldPatch(key, cloneFieldPatch(key, patch)),
+  patchesEqual: (left, right) => areFieldPatchesEqual(key, left, right),
+})
+
 function createFieldStateForKey(recipes: BuilderRecipe[], key: BuilderFieldKey): MultiEditFieldState {
-  const first = recipes[0]!
-  const firstValue = getRecipeFieldValue(first, key)
-  const uniqueValues = collectUniqueValues(recipes, key)
-  const status: MultiEditStatus = uniqueValues.length > 1 ? 'mixed' : 'common'
-  const clonedValue = cloneBuilderFieldValue(key, firstValue)
-  const initialValue = cloneBuilderFieldValue(key, firstValue)
-  const mixedValues = status === 'mixed' ? cloneMixedValues(key, uniqueValues) : null
-  const initialMixedValues = mixedValues ? cloneMixedValues(key, mixedValues) : null
-  return {
-    status,
-    value: clonedValue,
-    dirty: false,
-    initialStatus: status,
-    initialValue,
-    mixedValues,
-    initialMixedValues,
-    patch: null,
-  }
+  return createMultiEditFieldState(recipes.map((recipe) => getRecipeFieldValue(recipe, key)), builderFieldOps(key))
 }
 
-const cloneArtifactSetSelections = (value: unknown): ArtifactSetSelectionEntry[] => {
-  // Normalize first so every entry has a consistent shape.
-  const normalized = normalizeArtifactSetSelections(value)
-  // Clone entries so recipes never share object references.
-  return normalized.map((entry) => (
-    entry.excluded ? { id: entry.id, excluded: true } : { id: entry.id }
-  ))
+/** Stage an edit on one recipe field; the same object comes back when nothing changed. */
+export function commitBuilderField<K extends BuilderFieldKey>(
+  key: K,
+  field: MultiEditFieldState,
+  commit: MultiEditFieldCommit<BuilderFieldValue<K>, K>,
+): MultiEditFieldState {
+  // The key already ties the commit's patch to its field; the shared step is key-agnostic.
+  return commitMultiEditFieldState(
+    field,
+    commit as MultiEditFieldCommitOf<MultiEditFieldPatch<BuilderFieldKey>>,
+    builderFieldOps(key),
+  )
+}
+
+/** Drop the staged edit of one recipe field; the same object comes back when it was clean. */
+export function resetBuilderField(key: BuilderFieldKey, field: MultiEditFieldState): MultiEditFieldState {
+  return resetMultiEditFieldState(field, builderFieldOps(key))
 }
 
 function areRollBoundsEqual(
@@ -381,26 +385,7 @@ function areRollBoundsEqual(
   return true
 }
 
-function collectUniqueValues(recipes: BuilderRecipe[], key: BuilderFieldKey): unknown[] {
-  const unique: unknown[] = []
-  outer: for (const recipe of recipes) {
-    const candidate = getRecipeFieldValue(recipe, key)
-    for (const existing of unique) {
-      if (areBuilderFieldValuesEqual(key, existing, candidate)) {
-        continue outer
-      }
-    }
-    unique.push(candidate)
-  }
-  return unique
-}
-
-function cloneMixedValues(key: BuilderFieldKey, values: unknown[] | null): unknown[] | null {
-  if (!values || values.length === 0) return null
-  return values.map((entry) => cloneBuilderFieldValue(key, entry))
-}
-
-export function cloneFieldPatch<K extends BuilderFieldKey>(
+function cloneFieldPatch<K extends BuilderFieldKey>(
   key: K,
   patch: MultiEditFieldPatch<K> | null | undefined,
 ): MultiEditFieldPatch<K> | null {
@@ -424,27 +409,6 @@ export function cloneFieldPatch<K extends BuilderFieldKey>(
   }
 }
 
-function cloneArrayPatch<T>(patch: MultiEditArrayPatch<T>): MultiEditArrayPatch<T> {
-  return {
-    add: patch.add ? [...patch.add] as readonly T[] : undefined,
-    remove: patch.remove ? [...patch.remove] as readonly T[] : undefined,
-    replace: patch.replace ? [...patch.replace] as readonly T[] : undefined,
-    clear: patch.clear === true ? true : undefined,
-  }
-}
-
-function cloneArtifactSetPatch(
-  patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-): MultiEditArrayPatch<ArtifactSetSelectionEntry> {
-  return {
-    // Clone each list so patches never share references.
-    add: patch.add ? cloneArtifactSetSelections(patch.add) : undefined,
-    remove: patch.remove ? cloneArtifactSetSelections(patch.remove) : undefined,
-    replace: patch.replace ? cloneArtifactSetSelections(patch.replace) : undefined,
-    clear: patch.clear === true ? true : undefined,
-  }
-}
-
 function cloneRollPatch(patch: MultiEditRollPatch): MultiEditRollPatch {
   const result: MultiEditRollPatch = {}
   for (const [key, entry] of Object.entries(patch)) {
@@ -452,15 +416,6 @@ function cloneRollPatch(patch: MultiEditRollPatch): MultiEditRollPatch {
     result[idx] = { ...entry }
   }
   return result
-}
-
-function isArrayPatchEmpty<T>(patch: MultiEditArrayPatch<T> | null | undefined): boolean {
-  if (!patch) return true
-  if (patch.clear) return false
-  if (patch.replace && patch.replace.length > 0) return false
-  if (patch.add && patch.add.length > 0) return false
-  if (patch.remove && patch.remove.length > 0) return false
-  return true
 }
 
 function isRollPatchEmpty(patch: MultiEditRollPatch | null | undefined): boolean {
@@ -475,7 +430,7 @@ function isRollPatchEmpty(patch: MultiEditRollPatch | null | undefined): boolean
   return true
 }
 
-export function normalizeFieldPatch<K extends BuilderFieldKey>(
+function normalizeFieldPatch<K extends BuilderFieldKey>(
   key: K,
   patch: MultiEditFieldPatch<K> | null | undefined,
 ): MultiEditFieldPatch<K> | null {
@@ -498,7 +453,7 @@ export function normalizeFieldPatch<K extends BuilderFieldKey>(
   }
 }
 
-export function areFieldPatchesEqual<K extends BuilderFieldKey>(
+function areFieldPatchesEqual<K extends BuilderFieldKey>(
   key: K,
   left: MultiEditFieldPatch<K> | null,
   right: MultiEditFieldPatch<K> | null,
@@ -525,25 +480,6 @@ export function areFieldPatchesEqual<K extends BuilderFieldKey>(
     default:
       return left === right
   }
-}
-
-function areArrayPatchesEqual<T>(left: MultiEditArrayPatch<T>, right: MultiEditArrayPatch<T>): boolean {
-  if (left.clear !== right.clear) return false
-  if (!optionalArraysEqual(left.replace, right.replace)) return false
-  if (!optionalArraysEqual(left.add, right.add)) return false
-  if (!optionalArraysEqual(left.remove, right.remove)) return false
-  return true
-}
-
-function areArtifactSetPatchesEqual(
-  left: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-  right: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-): boolean {
-  if (left.clear !== right.clear) return false
-  if (!areArtifactSetSelectionsEqual(left.replace, right.replace)) return false
-  if (!areArtifactSetSelectionsEqual(left.add, right.add)) return false
-  if (!areArtifactSetSelectionsEqual(left.remove, right.remove)) return false
-  return true
 }
 
 function areRollPatchesEqual(left: MultiEditRollPatch, right: MultiEditRollPatch): boolean {
@@ -872,12 +808,12 @@ function applySubstatsPatch(recipe: BuilderRecipe, patch: MultiEditArrayPatch<nu
   if (patch.clear || next.length === 0) {
     nextMinCount = 0
   } else if (recipe.autoMinCount) {
-    nextMinCount = Math.min(4, countPositiveSubstats(next, prunedBounds as Record<number, { not?: boolean }>))
+    nextMinCount = resolveAutoMinCount(next, prunedBounds)
   } else {
     if (nextMinCount === 0 && next.length > 0) nextMinCount = 1
     if (nextMinCount > next.length) nextMinCount = next.length
   }
-  nextMinCount = Math.max(0, Math.min(4, nextMinCount))
+  nextMinCount = Math.max(0, Math.min(SUBSTAT_SLOT_COUNT, nextMinCount))
 
   let nextRecipe: BuilderRecipe = {
     ...recipe,
@@ -966,7 +902,7 @@ function applySubstatRollPatch(recipe: BuilderRecipe, patch: MultiEditRollPatch)
           changed = true
         }
       } else {
-        const clamped = Math.max(0, Math.min(5, Number(entry.min)))
+        const clamped = clampRollMin(entry.min)
         if (current.min !== clamped) {
           current.min = clamped
           delete current.not
@@ -981,7 +917,7 @@ function applySubstatRollPatch(recipe: BuilderRecipe, patch: MultiEditRollPatch)
           changed = true
         }
       } else {
-        const clamped = Math.max(0, Math.min(4, Number(entry.max)))
+        const clamped = clampRollMax(entry.max)
         if (current.max !== clamped) {
           current.max = clamped
           delete current.not
@@ -1005,8 +941,7 @@ function applySubstatRollPatch(recipe: BuilderRecipe, patch: MultiEditRollPatch)
   }
   // Bounds patch can flip not/positive; re-sync minCount to match current positive count.
   if (nextRecipe.autoMinCount) {
-    const positiveCount = countPositiveSubstats(nextRecipe.substatsV, nextRecipe.substatRollBoundsV as Record<number, { not?: boolean }>)
-    nextRecipe = { ...nextRecipe, minCount: Math.min(4, Math.max(0, positiveCount)) as 0 | 1 | 2 | 3 | 4 }
+    nextRecipe = { ...nextRecipe, minCount: resolveAutoMinCount(nextRecipe.substatsV, nextRecipe.substatRollBoundsV) }
   }
   nextRecipe = normalizeKeepMode(nextRecipe)
   nextRecipe = normalizeAutoRaritySupplements(nextRecipe)
@@ -1104,8 +1039,8 @@ function normalizeBoundsObject(
     } else if (entry.any) {
       normalized.any = true
     } else {
-      if (typeof entry.min === 'number') normalized.min = Math.max(0, Math.min(5, Number(entry.min)))
-      if (typeof entry.max === 'number') normalized.max = Math.max(0, Math.min(4, Number(entry.max)))
+      if (typeof entry.min === 'number') normalized.min = clampRollMin(entry.min)
+      if (typeof entry.max === 'number') normalized.max = clampRollMax(entry.max)
     }
     if (Object.keys(normalized).length > 0) {
       result[idx] = normalized

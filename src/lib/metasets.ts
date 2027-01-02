@@ -4,6 +4,7 @@
  * Metaset model and helpers. A metaset is a named group of artifact set IDs
  * that can be referenced by recipes to include multiple sets conveniently.
  */
+import { arraysEqual } from './array'
 import { ArtifactSet, type ArtifactSetId } from './types'
 import { DEFAULT_METASET_ICON_ID, metasetIconOptionById, normalizeMetasetIconId, type MetasetIconId } from './metasetIcons'
 
@@ -29,6 +30,18 @@ export const cloneMetasets = (list: readonly Metaset[]): Metaset[] => (
   // Reuse the per-entry clone to keep behavior consistent.
   list.map((metaset) => cloneMetaset(metaset))
 )
+
+// normalizeMetasetSetIds: a metaset's set ids as a deduplicated, ascending list. Membership is
+// what matters, so summaries and comparisons never depend on the order sets were picked in.
+export const normalizeMetasetSetIds = (values: readonly ArtifactSetId[]): number[] => (
+  Array.from(new Set(values.map(Number))).sort((a, b) => a - b)
+)
+
+// areMetasetSetsEqual: THE "same member sets" test, shared by the dialog and the history log.
+export const areMetasetSetsEqual = (
+  left: readonly ArtifactSetId[],
+  right: readonly ArtifactSetId[],
+): boolean => arraysEqual(normalizeMetasetSetIds(left), normalizeMetasetSetIds(right))
 
 // Default metasets (curated).
 // Note: These defaults mirror `presets/beginner.sfc` — same names, same order — so a

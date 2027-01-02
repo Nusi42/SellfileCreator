@@ -75,3 +75,27 @@ test('several selected safeguards show a mixed ban and take one together', async
   await safeguardChip(page, 0).click()
   await expect(spd).toHaveAttribute('data-excluded', 'true')
 })
+
+test('the clear button empties the substats of every selected safeguard', async ({ page }) => {
+  const spd = substatChip(page, 'SPD')
+  const acc = substatChip(page, 'ACC')
+  // Only the second safeguard has substats, so the clear button must look past the focused one.
+  // Adding a safeguard leaves it selected, so pick the other one first or the click deselects it.
+  await safeguardChip(page, 0).click()
+  await safeguardChip(page, 1).click()
+  await spd.click()
+  await acc.click({ button: 'right' })
+  await page.getByRole('button', { name: 'Apply as Safeguard #2' }).click()
+  await safeguardChip(page, 0).click({ modifiers: ['Control'] })
+  await expect(spd).toHaveAttribute('data-mixed', 'true')
+  const clear = page.getByRole('button', { name: 'Clear', exact: true })
+  await clear.click()
+  // The staged state shows at once and leaves nothing to clear.
+  await expect(spd).not.toHaveAttribute('data-mixed', 'true')
+  await expect(clear).toHaveCount(0)
+  await page.getByRole('button', { name: 'Apply to 2 Safeguards' }).click()
+  // Applied, the second safeguard wants and forbids nothing any more.
+  await safeguardChip(page, 1).click()
+  await expect(spd).toHaveAttribute('aria-pressed', 'false')
+  await expect(acc).not.toHaveAttribute('data-excluded', 'true')
+})

@@ -14,7 +14,7 @@ import { StatLabel } from './StatLabel'
 import { SlotTintControlScope } from '../lib/slotTintContext'
 import { useStatControlColorMap } from '../lib/statColorContext'
 import { variantToSub } from '../lib/hsfTypes'
-import { ACCESSORY_NO_SET_ID, NBSP, GLYPH_TOGGLE_ON, GLYPH_TOGGLE_OFF } from '../lib/constants'
+import { ACCESSORY_NO_SET_ID, NBSP, GLYPH_NOT, GLYPH_TOGGLE_ON, GLYPH_TOGGLE_OFF } from '../lib/constants'
 // The gate's own type; its wire VALUES now come from the flag-chip registry below, so this
 // panel no longer spells them itself.
 import type { ReworkGate } from '../lib/hsfBuilder'
@@ -37,7 +37,6 @@ import { useGearSetCatalogVersion } from '../hooks/useGearSetCatalogVersion'
 import { useSlotMetrics } from '../hooks/useSlotMetrics'
 import type { HistoryPreview, DescribeNextChangeFn, HistoryTimelineEntry } from '../hooks/useSfcHistory'
 import {
-  normalizeExportModeFields,
   resolveAutoRarityCode,
   baseMinForStarV,
   starForRankCode,
@@ -55,14 +54,18 @@ import {
 } from '../lib/hsfBuilder'
 import {
   canEnableSubstatFlex,
-  countPositiveSubstats,
+  clampRollMax,
+  clampRollMin,
   deriveRollBaselineMode,
+  isForbiddenSubstat,
   isMilestoneThresholdsActive,
   normalizeRecipeKeepState,
   normalizeLevelWindow,
   normalizeSlotsOverrideFaction,
   pruneSubstatDependents,
+  resolveAutoMinCount,
 } from '../lib/recipeNormalization'
+import { SUBSTAT_SLOT_COUNT } from '../lib/generated/domainConstants'
 import { pickAutoRaritySupplementsThreshold } from '../lib/raritySupplements'
 import {
   aggregateRollStateFromRecipe,
@@ -124,14 +127,13 @@ import { FactionOptionLabel } from './FactionIcon'
 import { resolveRecipeOverridesEffectiveRecipe, type RecipeOverridesInstructions } from '../lib/noteRecipeOverrides'
 import {
   type MultiEditDraftHandle,
-
-  type MultiEditArrayPatch,
   type MultiEditRollPatch,
   type MultiEditRollPatchEntry,
   type MultiEditTargetPatch,
   applyMultiEditFieldsToRecipe,
   getDirtyBuilderFieldKeys,
 } from '../lib/recipeMultiEditDraft'
+import type { MultiEditArrayPatch } from '../lib/multiEditArrayPatch'
 import { canonicalTagTokens, mergeTags, normalizeTagValue, summarizeTagPresence, type TagVocabulary } from '../lib/tagHelpers'
 import { BuilderTagChipStrip, BuilderTagChipList, BuilderTagPicker, TAG_FLYOUT_WIDTH_PX } from './BuilderTagChips'
 import { useDisplayPreferences } from '../state/preferencesState'
@@ -141,10 +143,11 @@ import { useBuilderPanelPrefs } from './builderPanel/useBuilderPanelPrefs'
 import BuilderSectionHeader from './BuilderSectionToggle'
 import { HistoryContextMenu } from './HistoryContextMenu'
 import { NumberSpinnerAdornment, HIDE_NATIVE_NUMBER_SPINNER_SX } from './NumberSpinnerAdornment'
-import { createFactoryBuilderDefaults } from './builderPanel/defaults'
+import { createFactoryBuilderDefaults, loadRecipeBuilderDefaults, matchesBuilderDefaults } from './builderPanel/defaults'
 import {
   applyArtifactSetPatchPreview,
   applyArrayPatchCount,
+  selectionHoldsAnyValue,
   applyNumberPatchPreview,
   applyStringPatchPreview,
   computeArtifactSetPatchToggle,
@@ -163,8 +166,6 @@ import {
 } from './builderPanel/recipeMultiEditHelpers'
 import {
   buildTargetEntryFromDraft,
-  clampRollMax,
-  clampRollMin,
   clampTargetValue,
   cloneTargetRolls,
   createEmptyTargetRolls,
@@ -421,8 +422,7 @@ const applySingleSubstatBounds = React.useCallback((variant: number, builder: (c
   // Bounds changes can flip a substat between positive and "not"; re-sync minCount so
   // autoMinCount always reflects the current positive-substat count.
   if (baseRecipe.autoMinCount) {
-    const positiveCount = countPositiveSubstats(baseRecipe.substatsV, normalizedBounds as Record<number, { not?: boolean }>)
-    baseRecipe = { ...baseRecipe, minCount: Math.min(4, Math.max(0, positiveCount)) as 0 | 1 | 2 | 3 | 4 }
+    baseRecipe = { ...baseRecipe, minCount: resolveAutoMinCount(baseRecipe.substatsV, normalizedBounds) }
   }
   onChange(normalizeKeepWithAuto(baseRecipe))
 }, [recipe, normalizeKeepWithAuto, onChange])
@@ -609,8 +609,8 @@ const multiSummary = useMultiEditSummary(multiEditActive, multiSourceRecipes)
       const bounds = boundsForSingle(variant)
       if (bounds?.not === true) return { kind: 'not', presence: 1 }
       if (!bounds || bounds.any) return { kind: 'any', presence: 1 }
-      const min = typeof bounds.min === 'number' ? Math.max(0, Math.min(5, Number(bounds.min))) : undefined
-      const max = typeof bounds.max === 'number' ? Math.max(0, Math.min(4, Number(bounds.max))) : undefined
+      const min = typeof bounds.min === 'number' ? clampRollMin(bounds.min) : undefined
+      const max = typeof bounds.max === 'number' ? clampRollMax(bounds.max) : undefined
       if (typeof max === 'number') {
         return { kind: 'max', presence: 1, max, ...(typeof min === 'number' ? { min } : {}) }
       }
@@ -652,7 +652,7 @@ const multiSummary = useMultiEditSummary(multiEditActive, multiSourceRecipes)
         if (patchEntry.min == null) {
           minValues = new Set<number>()
         } else {
-          const clamped = Math.max(0, Math.min(5, Number(patchEntry.min)))
+          const clamped = clampRollMin(patchEntry.min)
           minValues = new Set<number>([clamped])
           anyCount = 0
           notCount = 0
@@ -662,7 +662,7 @@ const multiSummary = useMultiEditSummary(multiEditActive, multiSourceRecipes)
         if (patchEntry.max == null) {
           maxValues = new Set<number>()
         } else {
-          const clamped = Math.max(0, Math.min(4, Number(patchEntry.max)))
+          const clamped = clampRollMax(patchEntry.max)
           maxValues = new Set<number>([clamped])
           anyCount = 0
           notCount = 0
@@ -678,8 +678,8 @@ const multiSummary = useMultiEditSummary(multiEditActive, multiSourceRecipes)
     if (anyCount === presenceCount && notCount === 0 && minValues.size === 0 && maxValues.size === 0) {
       return { kind: 'any', presence: presenceCount }
     }
-    const minArray = Array.from(minValues).map((v) => Math.max(0, Math.min(5, Number(v))))
-    const maxArray = Array.from(maxValues).map((v) => Math.max(0, Math.min(4, Number(v))))
+    const minArray = Array.from(minValues).map((v) => clampRollMin(v))
+    const maxArray = Array.from(maxValues).map((v) => clampRollMax(v))
     const minUnique = minArray.length === 1 ? minArray[0] : undefined
     const maxUnique = maxArray.length === 1 ? maxArray[0] : undefined
     let mixed = false
@@ -2510,71 +2510,13 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
   const [defaultsEpoch, setDefaultsEpoch] = useState(0)
   const isDefaultBuilder = React.useMemo(() => {
     void defaultsEpoch // intentionally depend on defaultsEpoch to recompute when user defaults change
-    const factoryDefaults = (): BuilderRecipe => createFactoryBuilderDefaults()
-    const loadUserDefaults = (): BuilderRecipe | null => {
-      try {
-        const raw = localStorage.getItem(BUILDER_USER_DEFAULTS_KEY)
-        if (!raw) return null
-        const parsed = JSON.parse(raw)
-        if (!parsed || typeof parsed !== 'object') return null
-        const normalized = normalizeExportModeFields(parsed as Record<string, unknown>)
-        return { ...createFactoryBuilderDefaults(), ...normalized } as BuilderRecipe
-      } catch { return null }
-    }
-    const target = loadUserDefaults() ?? factoryDefaults()
-    const asNumArr = (v: unknown): number[] => Array.isArray(v) ? (v as number[]) : []
-    const empty = (v: unknown) => {
-      if (Array.isArray(v)) return v.length === 0
-      if (v && typeof v === 'object') return Object.keys(v as object).length === 0
-      return !v
-    }
-    return (
-      (recipe.appearance?.name ?? '') === (target.appearance?.name ?? '') &&
-      (recipe.appearance?.fgColor ?? '') === (target.appearance?.fgColor ?? '') &&
-      recipe.keep === Boolean(target.keep) &&
-      recipe.exportMode === target.exportMode &&
-      Number(recipe.rankCode) === Number(target.rankCode) &&
-      Number((recipe as unknown as { rarityCode?: number }).rarityCode ?? 0) === Number((target as unknown as { rarityCode?: number }).rarityCode ?? 0) &&
-      (((recipe as unknown as { rarityMode?: 'auto' | 'code' }).rarityMode ?? 'code') === ((target as unknown as { rarityMode?: 'auto' | 'code' }).rarityMode ?? 'code')) &&
-      (((recipe as unknown as { autoRaritySupplementsThreshold?: 'uncommon'|'rare'|'epic' }).autoRaritySupplementsThreshold ?? 'rare') === ((target as unknown as { autoRaritySupplementsThreshold?: 'uncommon'|'rare'|'epic' }).autoRaritySupplementsThreshold ?? 'rare')) &&
-      Number((recipe as unknown as { factionCode?: number }).factionCode ?? 0) === Number((target as unknown as { factionCode?: number }).factionCode ?? 0) &&
-      JSON.stringify(asNumArr((recipe as unknown as { mainStatsV?: number[] }).mainStatsV).slice().sort()) === JSON.stringify(asNumArr((target as unknown as { mainStatsV?: number[] }).mainStatsV).slice().sort()) &&
-      (recipe as unknown as { minLevel?: LevelMilestone }).minLevel === (target as unknown as { minLevel?: LevelMilestone }).minLevel &&
-      (recipe as unknown as { maxLevel?: LevelMilestone }).maxLevel === (target as unknown as { maxLevel?: LevelMilestone }).maxLevel &&
-      ((recipe as unknown as { earlyKeepMode?: 'early'|'late' }).earlyKeepMode ?? 'early') === ((target as unknown as { earlyKeepMode?: 'early'|'late' }).earlyKeepMode ?? 'early') &&
-      JSON.stringify(asNumArr((recipe as unknown as { substatsV?: number[] }).substatsV).slice().sort()) === JSON.stringify(asNumArr((target as unknown as { substatsV?: number[] }).substatsV).slice().sort()) &&
-      JSON.stringify(asNumArr((recipe as unknown as { fixedSubstatsV?: number[] }).fixedSubstatsV).slice().sort()) === JSON.stringify(asNumArr((target as unknown as { fixedSubstatsV?: number[] }).fixedSubstatsV).slice().sort()) &&
-      Number(recipe.minCount) === Number(target.minCount) &&
-      Boolean(recipe.autoMinCount) === Boolean(target.autoMinCount) &&
-      Boolean((recipe as unknown as { autoSubstatFlex?: boolean }).autoSubstatFlex ?? false) === Boolean((target as unknown as { autoSubstatFlex?: boolean }).autoSubstatFlex ?? false) &&
-      Number((recipe as unknown as { minRequiredRolls?: number }).minRequiredRolls ?? 0) === Number((target as unknown as { minRequiredRolls?: number }).minRequiredRolls ?? 0) &&
-      Boolean((recipe as unknown as { autoMinRequiredRolls?: boolean }).autoMinRequiredRolls ?? true) === Boolean((target as unknown as { autoMinRequiredRolls?: boolean }).autoMinRequiredRolls ?? true) &&
-      empty((recipe as unknown as { substatRollBoundsV?: Record<number, unknown> }).substatRollBoundsV ?? {}) === empty((target as unknown as { substatRollBoundsV?: Record<number, unknown> }).substatRollBoundsV ?? {}) &&
-      JSON.stringify(asNumArr((recipe as unknown as { artifactTypes?: number[] }).artifactTypes).slice().sort()) === JSON.stringify(asNumArr((target as unknown as { artifactTypes?: number[] }).artifactTypes).slice().sort()) &&
-      JSON.stringify(normalizeArtifactSetSelections((recipe as unknown as { artifactSets?: ArtifactSetSelectionEntry[] }).artifactSets ?? [])) === JSON.stringify(normalizeArtifactSetSelections((target as unknown as { artifactSets?: ArtifactSetSelectionEntry[] }).artifactSets ?? [])) &&
-      JSON.stringify(((recipe as unknown as { artifactMetaSets?: string[] }).artifactMetaSets ?? []).slice().sort()) === JSON.stringify(((target as unknown as { artifactMetaSets?: string[] }).artifactMetaSets ?? []).slice().sort())
-    )
+    return matchesBuilderDefaults(recipe, loadRecipeBuilderDefaults())
   }, [recipe, defaultsEpoch])
   // Default builders reset the cached toggles so they mirror the factory state.
   if (isDefaultBuilder) {
     userDisabledFlexRef.current = false
     userKeepModeRef.current = 'auto'
   }
-
-  // Compute the effective defaults (user overrides if present; otherwise factory)
-  const getEffectiveDefaults = React.useCallback((): BuilderRecipe => {
-    try {
-      const raw = localStorage.getItem(BUILDER_USER_DEFAULTS_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed === 'object') {
-          const normalized = normalizeExportModeFields(parsed as Record<string, unknown>)
-          return { ...createFactoryBuilderDefaults(), ...normalized } as BuilderRecipe
-        }
-      }
-    } catch {}
-    return createFactoryBuilderDefaults()
-  }, [])
 
   const {
     insert: {
@@ -2628,7 +2570,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
   } = useBuilderPanelPrefs({ onAutoApplyDisabled: clearAutoApplyTimeout })
 
   const handleResetBuilder = React.useCallback(() => {
-    const eff = getEffectiveDefaults()
+    const eff = loadRecipeBuilderDefaults()
     // Drop appearance before spreading so the reset never inherits the old name — factory
     // defaults have no appearance key, so a plain spread would silently preserve it.
     const { appearance: _dropped, ...recipeBase } = recipe
@@ -2639,14 +2581,14 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
     setNameDraft('')
     setNameDraftKey(null)
     setHoverReset(false)
-  }, [recipe, getEffectiveDefaults, normalizeKeepWithAuto, onChange])
+  }, [recipe, normalizeKeepWithAuto, onChange])
 
   // Wrap insert to optionally reset builder controls to defaults (no dialog)
   const handleAddToCustom = () => {
     commitNameDraftIfNeeded()
     onAddToCustom()
     if (autoResetAfterInsert) {
-      const eff = getEffectiveDefaults()
+      const eff = loadRecipeBuilderDefaults()
       // Drop appearance before spreading — same reasoning as handleResetBuilder.
       const { appearance: _dropped, ...recipeBase } = recipe
       // Same normalization as handleResetBuilder to avoid stale threshold in next builder state.
@@ -2915,21 +2857,8 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
   // Show clear button for substats when any are selected; placeholder otherwise.
   const substatsClearButton = (() => {
     if (multiEditActive && multiSummary) {
-      if (substatsPatch?.clear) {
-        return (<Box sx={CLEAR_BUTTON_STRUT_SX} />)
-      }
-      const projectedHas = (() => {
-        if (substatsPatch?.replace) return substatsPatch.replace.length > 0
-        const variants = new Set<number>()
-        for (const key of multiSummary.subCounts.keys()) variants.add(Number(key))
-        if (substatsPatch?.add) substatsPatch.add.forEach((v) => variants.add(Number(v)))
-        if (substatsPatch?.remove) substatsPatch.remove.forEach((v) => variants.add(Number(v)))
-        for (const variant of variants) {
-          if (getSubstatPresenceCount(variant) > 0) return true
-        }
-        return false
-      })()
-      return projectedHas
+      const { subCounts } = multiSummary
+      return selectionHoldsAnyValue(subCounts.keys(), (v) => subCounts.get(v)?.present ?? 0, multiSummary.total, substatsPatch)
         ? (
           <ClearIconButton
             size="small"
@@ -3027,11 +2956,11 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       not: Boolean((bounds as { not?: boolean } | undefined)?.not),
       // Clamp min to the roll bounds the builder enforces.
       min: (typeof bounds?.min === 'number' && Number.isFinite(bounds.min))
-        ? Math.max(0, Math.min(5, Math.floor(bounds.min)))
+        ? clampRollMin(Math.floor(bounds.min))
         : undefined,
       // Clamp max to the cap the builder exposes.
       max: (typeof bounds?.max === 'number' && Number.isFinite(bounds.max))
-        ? Math.max(0, Math.min(4, Math.floor(bounds.max)))
+        ? clampRollMax(Math.floor(bounds.max))
         : undefined,
     })
     // Compare normalized bounds to detect recipe-overrides overrides.
@@ -3073,13 +3002,13 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       if (isAny) {
         setBounds(vKey, { min: 0 })                                          // ★ → min:0
       } else if (hasMin) {
-        const n = Math.max(0, Math.min(5, Number(b?.min)))
+        const n = clampRollMin(b?.min)
         if (n < 5) setBounds(vKey, { min: n + 1 })                           // min:n → min:(n+1)
         else setBounds(vKey, { any: true })                                  // min:5 → ★ (right-end wrap)
       } else if (isNot) {
         setBounds(vKey, { any: true })                                       // ¬ → ★
       } else if (hasMax) {
-        const n = Math.max(0, Math.min(4, Number(b?.max)))
+        const n = clampRollMax(b?.max)
         if (n > 0) setBounds(vKey, { max: n - 1 })                           // max:n → max:(n-1)
         else setBounds(vKey, { not: true })                                  // max:0 → ¬
       } else {
@@ -3099,11 +3028,11 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       } else if (isNot) {
         setBounds(vKey, { max: 0 })                                          // ¬ → max:0
       } else if (hasMax) {
-        const n = Math.max(0, Math.min(4, Number(b?.max)))
+        const n = clampRollMax(b?.max)
         if (n < 4) setBounds(vKey, { max: n + 1 })                           // max:n → max:(n+1)
         else setBounds(vKey, { any: true })                                  // max:4 → ★ (left-end wrap)
       } else if (hasMin) {
-        const n = Math.max(0, Math.min(5, Number(b?.min)))
+        const n = clampRollMin(b?.min)
         if (n <= 0) setBounds(vKey, { any: true })                           // min:0 → ★
         else setBounds(vKey, { min: n - 1 })                                 // min:n → min:(n-1)
       } else {
@@ -3124,7 +3053,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
         const nextLen = nextV.length
         const bVAll = { ...((recipe.substatRollBoundsV ?? {}) as Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }>) }
         bVAll[vKey] = { any: true }
-        const nextMin = (recipe.autoMinCount ? Math.min(4, countPositiveSubstats(nextV, bVAll)) : ((recipe.minCount === 0 && nextLen > 0) ? 1 : recipe.minCount)) as 0 | 1 | 2 | 3 | 4
+        const nextMin = (recipe.autoMinCount ? resolveAutoMinCount(nextV, bVAll) : ((recipe.minCount === 0 && nextLen > 0) ? 1 : recipe.minCount)) as 0 | 1 | 2 | 3 | 4
         onChange(normalizeKeepWithAuto({ ...recipe, substatsV: nextV, minCount: nextMin, substatRollBoundsV: bVAll }))
         return
       }
@@ -3137,7 +3066,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
       const bVAll = { ...((recipe.substatRollBoundsV ?? {}) as Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }>) }
       const { [vKey]: _omit, ...restV } = bVAll
       const prunedV: Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }> = restV
-      const nextMin = (recipe.autoMinCount ? Math.min(4, countPositiveSubstats(nextSubsV, prunedV)) : (recipe.minCount > nextSubsV.length ? (nextSubsV.length as 0 | 1 | 2 | 3 | 4) : recipe.minCount)) as 0 | 1 | 2 | 3 | 4
+      const nextMin = (recipe.autoMinCount ? resolveAutoMinCount(nextSubsV, prunedV) : (recipe.minCount > nextSubsV.length ? (nextSubsV.length as 0 | 1 | 2 | 3 | 4) : recipe.minCount)) as 0 | 1 | 2 | 3 | 4
       // Check if this removal deactivates Milestone Thresholds; if so, normalize to Early.
       onChange(normalizeKeepWithAuto({ ...recipe, substatsV: nextSubsV, fixedSubstatsV: nextFixedV, substatRollBoundsV: prunedV, minCount: nextMin }))
     }
@@ -3153,7 +3082,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
         const nextFixed = Array.from(new Set([...prevFixed, vKey]))
         const nextLen = nextSubs.length
         const nextBounds: Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }> = { ...(boundsSource as Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }>), [vKey]: { any: true } }
-        const nextMin = (recipe.autoMinCount ? Math.min(4, countPositiveSubstats(nextSubs, nextBounds)) : ((recipe.minCount === 0 && nextLen > 0) ? 1 : Math.min(recipe.minCount, nextLen))) as 0 | 1 | 2 | 3 | 4
+        const nextMin = (recipe.autoMinCount ? resolveAutoMinCount(nextSubs, nextBounds) : ((recipe.minCount === 0 && nextLen > 0) ? 1 : Math.min(recipe.minCount, nextLen))) as 0 | 1 | 2 | 3 | 4
         const nextRecipe = normalizeKeepWithAuto({
           ...recipe,
           substatsV: nextSubs,
@@ -3194,12 +3123,12 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
           return {
             kind: 'max',
             presence: 1,
-            max: Math.max(0, Math.min(4, Number(singleBounds.max))),
-            ...(hasMin ? { min: Math.max(0, Math.min(5, Number(singleBounds.min))) } : {}),
+            max: clampRollMax(singleBounds.max),
+            ...(hasMin ? { min: clampRollMin(singleBounds.min) } : {}),
           } as RollMode
         }
         if (hasMin) {
-          return { kind: 'min', presence: 1, min: Math.max(0, Math.min(5, Number(singleBounds.min))) } as RollMode
+          return { kind: 'min', presence: 1, min: clampRollMin(singleBounds.min) } as RollMode
         }
         return { kind: 'any', presence: isSelected(variant) ? 1 : 0 } as RollMode
       })()
@@ -3251,9 +3180,9 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
         }
         const isNotSub = displayBounds?.not === true
         const hasMin = !isNotSub && typeof displayBounds?.min === 'number'
-        const minVal = hasMin ? Math.max(0, Math.min(5, Number(displayBounds?.min))) : undefined
+        const minVal = hasMin ? clampRollMin(displayBounds?.min) : undefined
         const hasMax = !isNotSub && typeof displayBounds?.max === 'number' && isFinite(displayBounds.max ?? NaN)
-        const maxVal = hasMax ? Math.max(0, Math.min(4, Number(displayBounds?.max))) : undefined
+        const maxVal = hasMax ? clampRollMax(displayBounds?.max) : undefined
         const wildcard = !isNotSub && (Boolean(displayBounds?.any) || (!hasMin && !hasMax))
         return displaySelected
           ? {
@@ -3642,7 +3571,7 @@ const resolveSubstatTargetEntry = React.useCallback((variant: StatVariant): Subs
         fallbackLabelColor: statHighlightColor ?? theme.palette.text.primary,
         isLight: colorScheme === 'light',
       })
-      const glyph = mixed ? '' : isNotActive ? '¬' : (mode === 'min' ? '≥' : '≤')
+      const glyph = mixed ? '' : isNotActive ? GLYPH_NOT : (mode === 'min' ? '≥' : '≤')
       const glyphColor = (mode === 'max') ? (theme.vars?.palette.error.main ?? theme.palette.error.main) : (theme.vars?.palette.success.main ?? theme.palette.success.main)
       const rowWidth = mode === 'min' ? substatMenuChipWidths.min : substatMenuChipWidths.max
       const enforcedWidth = (() => {
@@ -4309,7 +4238,7 @@ const renderMenuHeading = (label: string, tooltipText: string | null) => (
                       aria-label={t('builderSubstatMenuNot')}
                       data-mixed={maxMixed ? 'true' : undefined}
                     >
-                      <Box component="span" className="menu-roll-label">{'¬'}</Box>
+                      <Box component="span" className="menu-roll-label">{GLYPH_NOT}</Box>
                     </ToggleButton>
                   </MarkdownTooltip>
                   {['0', '1', '2', '3', '4'].map((valueOption) => (
@@ -4542,21 +4471,8 @@ const renderMenuHeading = (label: string, tooltipText: string | null) => (
   // Show clear button for slots when any are selected; placeholder otherwise.
   const slotsClearButton = (() => {
     if (multiEditActive && multiSummary) {
-      if (slotsPatch?.clear) {
-        return (<Box sx={CLEAR_BUTTON_STRUT_SX} />)
-      }
-      const projectedHas = (() => {
-        if (slotsPatch?.replace) return slotsPatch.replace.length > 0
-        const slotIds = new Set<number>()
-        for (const key of multiSummary.slotCounts.keys()) slotIds.add(Number(key))
-        if (slotsPatch?.add) slotsPatch.add.forEach((v) => slotIds.add(Number(v)))
-        if (slotsPatch?.remove) slotsPatch.remove.forEach((v) => slotIds.add(Number(v)))
-        for (const slotId of slotIds) {
-          if (getSlotState(slotId) !== 'none') return true
-        }
-        return false
-      })()
-      return projectedHas
+      const { slotCounts } = multiSummary
+      return selectionHoldsAnyValue(slotCounts.keys(), (id) => slotCounts.get(id) ?? 0, multiSummary.total, slotsPatch)
         ? (
           <ClearIconButton
             size="small"
@@ -4621,13 +4537,12 @@ const renderMenuHeading = (label: string, tooltipText: string | null) => (
     const allFixedV = ((recipe as unknown as { fixedSubstatsV?: number[] }).fixedSubstatsV) ?? []
     // "Not" substats carry a ¬ condition and are orthogonal to min-rolls warnings;
     // exclude them so positive-substat-only counts feed all warning thresholds.
-    const boundsV = (recipe.substatRollBoundsV ?? {}) as Record<number, { not?: boolean }>
-    const subsV = allSubsV.filter(v => boundsV[v]?.not !== true)
-    const fixedV = allFixedV.filter(v => boundsV[v]?.not !== true)
+    const subsV = allSubsV.filter((v) => !isForbiddenSubstat(recipe.substatRollBoundsV, v))
+    const fixedV = allFixedV.filter((v) => !isForbiddenSubstat(recipe.substatRollBoundsV, v))
     const chosenCount = subsV.length
     const fixedCount = fixedV.length
     const warnMin = (chosenCount < recipe.minCount) && !(chosenCount === 0 && (recipe.autoMinRequiredRolls !== false))
-    const warnFixed = fixedCount > 4
+    const warnFixed = fixedCount > SUBSTAT_SLOT_COUNT
     // Locked substats that fill all Required slots make any additional selections dead weight
     // (unless Flex is active, which rotates them into separate rules instead).
     const hasUnlockedSelected = chosenCount > fixedCount
@@ -5029,8 +4944,7 @@ const renderMenuHeading = (label: string, tooltipText: string | null) => (
               return
             }
             if (v === 'auto') {
-              const subsV = ((recipe as unknown as { substatsV?: number[] }).substatsV) ?? []
-              const nextMin = Math.min(4, subsV.length) as 0 | 1 | 2 | 3 | 4
+              const nextMin = resolveAutoMinCount(recipe.substatsV, recipe.substatRollBoundsV)
               userDisabledFlexRef.current = true
               onChange(normalizeKeepWithAuto({
                 ...recipe,
@@ -7720,7 +7634,8 @@ const renderMenuHeading = (label: string, tooltipText: string | null) => (
                 artifactSets: (recipe.artifactSets ?? []),
                 artifactMetaSets: (recipe.artifactMetaSets ?? []),
               }
-              const same = JSON.stringify(current) === JSON.stringify(factory)
+              // Field by field: the saved subset lists its fields in another order than the factory recipe.
+              const same = matchesBuilderDefaults(current, factory)
               try {
                 if (same) {
                   localStorage.removeItem(BUILDER_USER_DEFAULTS_KEY)

@@ -12,10 +12,19 @@ import {
   applyNumberArrayPatch,
   applyStringArrayPatch,
   applyTagListPatch,
+  areArtifactSetPatchesEqual,
+  isArrayPatchEmpty,
 } from '../../src/lib/multiEditArrayPatch'
+import {
+  commitSafeguardField,
+  createSafeguardMultiEditDraft,
+  resetSafeguardField,
+} from '../../src/lib/safeguardMultiEditDraft'
+import { createFactorySafeguardBuilderDefaults } from '../../src/lib/safeguards'
 import { applyMultiEditFieldToRecipe, type MultiEditFieldState } from '../../src/lib/recipeMultiEditDraft'
 import { createHistoryBuilderBaseline } from '../../src/history/builderUpdateDescriptor'
 import type { ArtifactSetId } from '../../src/lib/types'
+import { selectionHoldsAnyValue } from '../../src/components/builderPanel/recipeMultiEditHelpers'
 
 test('number patches use set semantics and sort the result', () => {
   assert.deepEqual(applyNumberArrayPatch([3, 1], { add: [2, 1], remove: [3] }), [1, 2])
@@ -58,4 +67,48 @@ test('recipe multi-edit adds a tag without re-sorting the existing ones', () => 
     patch: { add: ['crit'] },
   }
   assert.deepEqual(applyMultiEditFieldToRecipe(recipe, 'tags', field).tags, ['speed', 'acc', 'crit'])
+})
+
+test('an empty replace counts as a change, an empty add or remove does not', () => {
+  // Replacing with nothing empties the field, so the patch must survive normalization.
+  assert.equal(isArrayPatchEmpty({ replace: [] }), false)
+  assert.equal(isArrayPatchEmpty({ clear: true }), false)
+  assert.equal(isArrayPatchEmpty({ add: [], remove: [] }), true)
+  assert.equal(isArrayPatchEmpty(null), true)
+})
+
+test('set patches compare by id and exclusion, not by object identity', () => {
+  const speed = 4 as ArtifactSetId
+  // Two clicks build separate entry objects; the staged change is still the same one.
+  assert.equal(areArtifactSetPatchesEqual({ add: [{ id: speed }] }, { add: [{ id: speed }] }), true)
+  assert.equal(areArtifactSetPatchesEqual({ add: [{ id: speed }] }, { add: [{ id: speed, excluded: true }] }), false)
+  // An empty replace clears the field while an absent one leaves it alone.
+  assert.equal(areArtifactSetPatchesEqual({ replace: [] }, {}), false)
+})
+
+test('re-staging the same safeguard set edit keeps the field object', () => {
+  const rule = createFactorySafeguardBuilderDefaults()
+  const speed = 4 as ArtifactSetId
+  const clean = createSafeguardMultiEditDraft([rule, rule], ['0', '1']).fields.sets
+  const stage = (): Parameters<typeof commitSafeguardField<'sets'>>[2] => ({ value: [], patch: { add: [{ id: speed }] } })
+  const staged = commitSafeguardField('sets', clean, stage())
+  assert.equal(staged.dirty, true)
+  // The same object tells React that nothing changed.
+  assert.equal(commitSafeguardField('sets', staged, stage()), staged)
+  // Dropping the edit restores the clean state.
+  assert.deepEqual(resetSafeguardField('sets', staged), clean)
+})
+
+test('a section counts as filled until the staged patch empties every selected entry', () => {
+  // Value 1 is held by one of two entries.
+  const counts = new Map([[1, 1]])
+  const holds = (patch: Parameters<typeof selectionHoldsAnyValue<number>>[3]) => (
+    selectionHoldsAnyValue(counts.keys(), (value) => counts.get(value) ?? 0, 2, patch)
+  )
+  assert.equal(holds(null), true, 'one entry holding a value is enough')
+  assert.equal(holds({ clear: true }), false)
+  assert.equal(holds({ remove: [1] }), false)
+  // A value that only the staged edit brings in counts too.
+  assert.equal(holds({ remove: [1], add: [2] }), true)
+  assert.equal(holds({ replace: [3] }), true)
 })

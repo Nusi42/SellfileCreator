@@ -10,11 +10,12 @@
  * applyArtifactSetPatchPreview) from recipeMultiEditHelpers are re-exported here so
  * safeguard UI components import from one place.
  */
-import type { MultiEditArrayPatch } from '../../lib/recipeMultiEditDraft'
+import type { MultiEditArrayPatch } from '../../lib/multiEditArrayPatch'
 import {
   deriveBaseTriState,
   toTriStateBase,
   applyArrayPatchCount,
+  selectionHoldsAnyValue,
   computeNumberPatchToggle,
   computeStringPatchToggle,
   computeArtifactSetPatchToggle,
@@ -35,6 +36,7 @@ export {
   deriveBaseTriState,
   toTriStateBase,
   applyArrayPatchCount,
+  selectionHoldsAnyValue,
   computeStringPatchToggle,
   computeArtifactSetPatchToggle,
   computeArtifactSetExclusionToggle,

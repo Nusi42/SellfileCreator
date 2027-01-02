@@ -39,6 +39,7 @@ import {
   RarityCode,
   RankCode,
   LevelMilestone,
+  isLevelMilestone,
   PREFERRED_STAT_ORDER,
 } from './types'
 import {
@@ -51,7 +52,7 @@ import { resolveAllowedSubstatsForSlotsAndMains } from './statCompatibility'
 // Rank-5 factory target seed for the mode-damage substats.
 import { anomalousRollValueForRank, ANOMALOUS_SUBSTAT_VARIANTS } from './anomalousAccessories'
 import { splitArtifactSetSelections } from './gearSets/selection'
-import { canEnableSubstatFlex, deriveRollBaselineMode, isLockedAggregateScopeActive, isMilestoneThresholdsActive } from './recipeNormalization'
+import { canEnableSubstatFlex, deriveRollBaselineMode, isForbiddenSubstat, isLockedAggregateScopeActive, isMilestoneThresholdsActive } from './recipeNormalization'
 import { variantToMain } from './hsfTypes'
 import {
   buildHsfRulesRuntimeWithLoadedWasm,
@@ -421,8 +422,7 @@ export function buildHsfRules(
   // Split "not" substats from the combination pool: they must not participate in positive
   // combos. The wasm runtime owns how they reach the rules — as Condition "¬" while they fit
   // into the four HSF slots, or as an equivalent split into several rows when they do not.
-  const boundsForNotSplit = (recipe.substatRollBoundsV ?? {}) as Record<number, { not?: boolean }>
-  const isNotVariant = (v: number): boolean => boundsForNotSplit[v]?.not === true
+  const isNotVariant = (v: number): boolean => isForbiddenSubstat(recipe.substatRollBoundsV, v)
   const selectedPoolV = prep.selectedPoolV.filter(v => !isNotVariant(v))
   const notSubstatsV = prep.selectedPoolV.filter(v => isNotVariant(v))
   // If the user explicitly selected substats but all are invalid for the slot/main,
@@ -467,12 +467,9 @@ export function buildHsfRules(
   // Level window: rely on normalized min/max window.
   const deriveLevelWindow = (): { min: LevelMilestone; max: LevelMilestone } => {
     // User sliders only allow milestone values, so silently clamp anything else.
-    const toLevel = (v: unknown): LevelMilestone | null => {
-      if (v === 0 || v === 4 || v === 8 || v === 12 || v === 16) return v as LevelMilestone
-      return null
-    }
-    const minCandidate = toLevel(recipe.minLevel) ?? 0
-    const maxCandidate = toLevel(recipe.maxLevel) ?? 16
+    // Anything that is not a milestone falls back to the open end of the window.
+    const minCandidate: LevelMilestone = isLevelMilestone(recipe.minLevel) ? recipe.minLevel : 0
+    const maxCandidate: LevelMilestone = isLevelMilestone(recipe.maxLevel) ? recipe.maxLevel : 16
     if (minCandidate <= maxCandidate) return { min: minCandidate, max: maxCandidate }
     return { min: maxCandidate, max: minCandidate }
   }

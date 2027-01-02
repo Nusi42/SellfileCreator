@@ -21,18 +21,14 @@ import { moveSafeguardEntriesForDrop, resolveSafeguardDirectionalMove, resolveSa
 import {
   createSafeguardMultiEditDraft,
   syncSafeguardMultiEditDraft,
-  cloneSafeguardFieldValue,
-  cloneSafeguardFieldPatch,
-  normalizeSafeguardFieldPatch,
-  areSafeguardFieldPatchesEqual,
-  areSafeguardFieldValuesEqual,
+  commitSafeguardField,
+  resetSafeguardField,
   applyMultiEditFieldsToSafeguardRule,
   getDirtySafeguardFieldKeys,
   SAFEGUARD_FIELD_KEYS,
   type SafeguardMultiEditDraftState,
   type SafeguardMultiEditDraftHandle,
   type SafeguardMultiEditFields,
-  type SafeguardMultiEditFieldPatch,
   type SafeguardFieldKey,
   type SafeguardMultiEditFieldCommit,
 } from '../lib/safeguardMultiEditDraft'
@@ -177,129 +173,36 @@ export function useSafeguardSelection({
     commit: SafeguardMultiEditFieldCommit<unknown, K>,
   ) => {
     setMultiEditDraftState((prev) => {
-      if (!prev) return prev
-      const currentField = prev.fields[key]
-      if (!currentField) return prev
-      const nextStatus = commit.status ?? 'common'
-      const nextValue = cloneSafeguardFieldValue(key, commit.value as unknown)
-      const nextPatch = normalizeSafeguardFieldPatch(
-        key,
-        cloneSafeguardFieldPatch(key, commit.patch as SafeguardMultiEditFieldPatch<typeof key>),
-      )
-      const cloneMixed = (vals: unknown[] | null | undefined): unknown[] | null => {
-        if (!vals || vals.length === 0) return null
-        return vals.map((v) => cloneSafeguardFieldValue(key, v))
-      }
-      const mixedEqual = (l: unknown[] | null, r: unknown[] | null): boolean => {
-        if (!l && !r) return true
-        if (!l || !r) return false
-        if (l.length !== r.length) return false
-        for (let i = 0; i < l.length; i += 1) {
-          if (!areSafeguardFieldValuesEqual(key, l[i], r[i])) return false
-        }
-        return true
-      }
-      // Revert to clean state when the value matches the initial snapshot.
-      const matchesInitial = nextStatus === currentField.initialStatus
-        && areSafeguardFieldValuesEqual(key, nextValue, currentField.initialValue)
-        && nextPatch === null
-      const resolvedMixed = nextStatus === 'mixed'
-        ? (() => {
-            if (Array.isArray(commit.mixedValues) && commit.mixedValues.length > 0) {
-              return cloneMixed(commit.mixedValues as unknown[])
-            }
-            return cloneMixed([commit.value] as unknown[])
-          })()
-        : null
-      const nextField = matchesInitial
-        ? {
-            ...currentField,
-            status: currentField.initialStatus,
-            value: cloneSafeguardFieldValue(key, currentField.initialValue),
-            mixedValues: cloneMixed(currentField.initialMixedValues),
-            patch: null,
-            dirty: false,
-          }
-        : {
-            ...currentField,
-            status: nextStatus,
-            value: nextValue,
-            mixedValues: resolvedMixed,
-            patch: nextPatch,
-            dirty: true,
-          }
-      // Bail early when nothing actually changed.
-      if (
-        currentField.status === nextField.status
-        && areSafeguardFieldValuesEqual(key, currentField.value, nextField.value)
-        && mixedEqual(currentField.mixedValues, nextField.mixedValues)
-        && areSafeguardFieldPatchesEqual(
-            key,
-            currentField.patch as SafeguardMultiEditFieldPatch<typeof key> | null,
-            nextField.patch as SafeguardMultiEditFieldPatch<typeof key> | null,
-          )
-        && currentField.dirty === nextField.dirty
-      ) {
-        return prev
-      }
-      const nextFields: SafeguardMultiEditFields = { ...prev.fields }
-      nextFields[key] = nextField
-      return { ...prev, fields: nextFields }
+      const currentField = prev?.fields[key]
+      if (!prev || !currentField) return prev
+      // An unchanged field keeps the draft object, so React skips the render.
+      const nextField = commitSafeguardField(key, currentField, commit)
+      if (nextField === currentField) return prev
+      return { ...prev, fields: { ...prev.fields, [key]: nextField } }
     })
   }, [setMultiEditDraftState])
 
   const resetMultiEditField = useCallback((key: SafeguardFieldKey) => {
     setMultiEditDraftState((prev) => {
-      if (!prev) return prev
-      const f = prev.fields[key]
-      if (!f) return prev
-      const cloneMixed = (vals: unknown[] | null): unknown[] | null => {
-        if (!vals || vals.length === 0) return null
-        return vals.map((v) => cloneSafeguardFieldValue(key, v))
-      }
-      const alreadyInitial = !f.dirty
-        && f.status === f.initialStatus
-        && areSafeguardFieldValuesEqual(key, f.value, f.initialValue)
-        && f.patch == null
-      if (alreadyInitial) return prev
-      const nextFields: SafeguardMultiEditFields = { ...prev.fields }
-      nextFields[key] = {
-        ...f,
-        status: f.initialStatus,
-        value: cloneSafeguardFieldValue(key, f.initialValue),
-        mixedValues: cloneMixed(f.initialMixedValues),
-        patch: null,
-        dirty: false,
-      }
-      return { ...prev, fields: nextFields }
+      const currentField = prev?.fields[key]
+      if (!prev || !currentField) return prev
+      const nextField = resetSafeguardField(key, currentField)
+      if (nextField === currentField) return prev
+      return { ...prev, fields: { ...prev.fields, [key]: nextField } }
     })
   }, [setMultiEditDraftState])
 
   const resetAllMultiEditFields = useCallback(() => {
     setMultiEditDraftState((prev) => {
       if (!prev) return prev
-      let changed = false
       const nextFields: SafeguardMultiEditFields = { ...prev.fields }
+      let changed = false
       for (const key of SAFEGUARD_FIELD_KEYS) {
-        const f = prev.fields[key]
-        if (!f) continue
-        const cloneMixed = (vals: unknown[] | null): unknown[] | null => {
-          if (!vals || vals.length === 0) return null
-          return vals.map((v) => cloneSafeguardFieldValue(key, v))
-        }
-        if (!f.dirty && f.status === f.initialStatus && areSafeguardFieldValuesEqual(key, f.value, f.initialValue) && f.patch == null) {
-          nextFields[key] = f
-          continue
-        }
-        changed = true
-        nextFields[key] = {
-          ...f,
-          status: f.initialStatus,
-          value: cloneSafeguardFieldValue(key, f.initialValue),
-          mixedValues: cloneMixed(f.initialMixedValues),
-          patch: null,
-          dirty: false,
-        }
+        const currentField = prev.fields[key]
+        if (!currentField) continue
+        nextFields[key] = resetSafeguardField(key, currentField)
+        // Clean fields come back as the same object, so only real resets count.
+        if (nextFields[key] !== currentField) changed = true
       }
       return changed ? { ...prev, fields: nextFields } : prev
     })

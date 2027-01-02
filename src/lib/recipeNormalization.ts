@@ -9,6 +9,8 @@
 import type { BuilderRecipe } from './hsfBuilder'
 import { LEVEL_MILESTONES, type LevelMilestone, isLevelMilestone, type ArtifactTypeId } from './types'
 import { isAccessorySlot, ACCESSORY_SLOT_IDS } from './gearInspectorDomain'
+import { arraysEqual } from './array'
+import { SUBSTAT_MAX_ROLLS_PER_SLOT, SUBSTAT_SLOT_COUNT } from './generated/domainConstants'
 
 export type AutoRaritySupplementsThreshold = 'uncommon' | 'rare' | 'epic'
 
@@ -45,7 +47,7 @@ export function canEnableSubstatFlex(recipe: FlexRecipeShape): boolean {
     const bounds = (recipe.substatRollBoundsV ?? {}) as Record<number, { min?: number; max?: number; any?: boolean; not?: boolean }>
     // "Not" substats are excluded from the flexible pool — they carry a ¬ condition,
     // not a roll count, and don't participate in combination rotation.
-    const optional = selected.filter(v => !fixedSet.has(v) && bounds[Number(v)]?.not !== true)
+    const optional = selected.filter(v => !fixedSet.has(v) && !isForbiddenSubstat(bounds, Number(v)))
 
     const hasPureWildcardOptional = optional.some(v => {
       const b = bounds[Number(v)]
@@ -82,18 +84,39 @@ export function normalizeAutoSubstatFlex<T extends FlexRecipeShape & Pick<Builde
   return recipe
 }
 
-// Count substats that are positive (not marked ¬). Used by autoMinCount logic so
-// "not" substats don't inflate the automatic minimum beyond the slot budget.
-export function countPositiveSubstats(
-  substatsV: ReadonlyArray<number> | undefined,
-  substatRollBoundsV: Record<number, { not?: boolean }> | undefined,
-): number {
-  if (!Array.isArray(substatsV) || substatsV.length === 0) return 0
-  const bounds = substatRollBoundsV ?? {}
-  return substatsV.filter(v => bounds[v]?.not !== true).length
+type SubstatBoundsEntry = { min?: number; max?: number; any?: boolean; not?: boolean }
+
+type SubstatBoundsMap = Readonly<Record<number, { not?: boolean } | undefined>>
+
+/**
+ * Is this substat one the recipe forbids? A recipe keeps its "must not have" stats in the same
+ * list as the wanted ones and marks them through their roll bounds; this is the one reading of
+ * that mark, so every count, warning and export agrees on which stats are wanted.
+ */
+export const isForbiddenSubstat = (bounds: SubstatBoundsMap | null | undefined, variant: number): boolean => (
+  bounds?.[variant]?.not === true
+)
+
+/**
+ * The required count "Auto" stands for: every wanted substat, as far as a piece has room.
+ * Forbidden substats never count, or they would inflate the minimum.
+ */
+export function resolveAutoMinCount(
+  substatsV: ReadonlyArray<number> | null | undefined,
+  bounds: SubstatBoundsMap | null | undefined,
+): BuilderRecipe['minCount'] {
+  const wanted = (substatsV ?? []).filter((variant) => !isForbiddenSubstat(bounds, variant))
+  return Math.min(SUBSTAT_SLOT_COUNT, wanted.length) as BuilderRecipe['minCount']
 }
 
-type SubstatBoundsEntry = { min?: number; max?: number; any?: boolean; not?: boolean }
+// Legal range of a per-substat roll bound. A cap stops one below the roll limit, because
+// "at most every roll" would not limit anything. An absent bound stays NaN for the caller to spot.
+export const clampRollMin = (value: number | undefined): number => (
+  Math.max(0, Math.min(SUBSTAT_MAX_ROLLS_PER_SLOT, Math.round(Number(value))))
+)
+export const clampRollMax = (value: number | undefined): number => (
+  Math.max(0, Math.min(SUBSTAT_MAX_ROLLS_PER_SLOT - 1, Math.round(Number(value))))
+)
 
 /**
  * Cascade-prune per-substat fields after substatsV has been narrowed.
@@ -119,7 +142,7 @@ export function pruneSubstatDependents(
   }
   const maxCount = nextSubstatsV.length
   const minCount = (recipe.autoMinCount
-    ? Math.min(4, countPositiveSubstats(nextSubstatsV, substatRollBoundsV))
+    ? resolveAutoMinCount(nextSubstatsV, substatRollBoundsV)
     : ((recipe.minCount ?? 0) > maxCount ? maxCount : (recipe.minCount ?? 0))
   ) as 0 | 1 | 2 | 3 | 4
   return { fixedSubstatsV, substatRollBoundsV, minCount }
@@ -322,8 +345,7 @@ export function normalizeFactionSlotScope<T extends Pick<BuilderRecipe, 'faction
   const accessoryOnly = (recipe.artifactTypes ?? []).filter((s) => isAccessorySlot(s))
   const next = accessoryOnly.length > 0 ? accessoryOnly : (ACCESSORY_SLOT_IDS as ArtifactTypeId[])
   // Return the same object when nothing changed to preserve reference equality.
-  const current = recipe.artifactTypes ?? []
-  if (current.length === next.length && current.every((s, i) => s === next[i])) return recipe
+  if (arraysEqual(recipe.artifactTypes ?? [], next)) return recipe
   return { ...recipe, artifactTypes: next }
 }
 

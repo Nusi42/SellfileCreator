@@ -1,3 +1,4 @@
+import { arraysEqual } from './array'
 import type { BuilderRecipe } from './hsfBuilder'
 import { fingerprintRecipeForRules } from './ruleCache'
 
@@ -33,10 +34,7 @@ export function hasRecipeMeaningfulDifferences(
   // Tags are part of editable metadata and should mark the builder dirty.
   const builderTags = Array.isArray(builder?.tags) ? builder.tags.map(String) : []
   const targetTags = Array.isArray(target?.tags) ? target.tags.map(String) : []
-  if (builderTags.length !== targetTags.length) return true
-  for (let i = 0; i < builderTags.length; i += 1) {
-    if (builderTags[i] !== targetTags[i]) return true
-  }
+  if (!arraysEqual(builderTags, targetTags)) return true
 
   try {
     const builderFp = fingerprintRecipeForRules(builder, STRUCTURAL_FINGERPRINT_KEY)

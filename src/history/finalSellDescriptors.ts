@@ -8,6 +8,7 @@ import {
   type FinalSellRemainderConfig,
   type FinalSellSetsMode,
 } from '../lib/logicHub'
+import { arraysEqual } from '../lib/array'
 import type { TranslateFn } from './builderUpdateDescriptor'
 import type { FinalSellDescriptorMode } from './historyDescriptorTypes'
 import { snapshotFinalSellRemainder } from './historySnapshotUtils'
@@ -55,13 +56,7 @@ export function areFinalSellSettingsEqual(
   if (a.artifacts !== b.artifacts) return false
   if (a.accessories !== b.accessories) return false
   if (a.setsMode !== b.setsMode) return false
-  const normA = normalizeLevels(a.levels)
-  const normB = normalizeLevels(b.levels)
-  if (normA.length !== normB.length) return false
-  for (let i = 0; i < normA.length; i += 1) {
-    if (normA[i] !== normB[i]) return false
-  }
-  return true
+  return levelsEqual(a.levels, b.levels)
 }
 
 // describeFinalSellChange localizes a final-sell change at render time.
@@ -156,13 +151,8 @@ function levelsEqual(
   a: readonly FinalSellLevel[] | undefined,
   b: readonly FinalSellLevel[] | undefined,
 ): boolean {
-  const normA = normalizeLevels(a)
-  const normB = normalizeLevels(b)
-  if (normA.length !== normB.length) return false
-  for (let i = 0; i < normA.length; i += 1) {
-    if (normA[i] !== normB[i]) return false
-  }
-  return true
+  // Normalizing both sides first makes order and duplicates irrelevant.
+  return arraysEqual(normalizeLevels(a), normalizeLevels(b))
 }
 
 function formatTypes(recipe: FinalSellRemainderConfig, t: TranslateFn): string {

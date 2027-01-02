@@ -119,6 +119,7 @@ import {
   applySafeguardOptionWrites,
   applyQuestionSgSelectionRules,
   buildSafeguardAnswerParts,
+  getSliderRestingValue,
   safeguardAnswerMatchesDefault,
   NOTE_SAFEGUARD_OVERRIDES_MARKER_KEYWORD,
   SAFEGUARD_OVERRIDES_OP_FIELD,
@@ -2463,7 +2464,7 @@ function buildOptionSliderInfo(
   option: { sliderMin?: number; sliderMax?: number; sliderDefault?: number },
 ): { min: number; max: number; default: number } | null {
   if (option.sliderMin == null || option.sliderMax == null) return null
-  return { min: option.sliderMin, max: option.sliderMax, default: option.sliderDefault ?? option.sliderMin }
+  return { min: option.sliderMin, max: option.sliderMax, default: getSliderRestingValue(option) }
 }
 
 // Strip chip backticks and **bold** emphasis from a label and collapse whitespace,
@@ -3567,7 +3568,7 @@ function NoteSafeguardOverridesBlock({ node }: NoteSafeguardOverridesBlockProps)
               const numericValue = Number.parseFloat(rawAnswer ?? '')
               const sliderValue = Number.isFinite(numericValue)
                 ? numericValue
-                : (sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1)
+                : getSliderRestingValue(sliderOpt)
               const min = sliderOpt.sliderMin ?? 1
               const max = sliderOpt.sliderMax ?? 5
               const step = sliderOpt.sliderStep ?? 1
@@ -4986,7 +4987,7 @@ export default function NoteDialog({
         // answer stays present); append it after the option ids.
         const sliderOpt = resolved.groups.find((g) => g.type === 'slider')?.options[0]
         if (sliderOpt) {
-          const def = sliderOpt.sliderDefault ?? sliderOpt.sliderMin ?? 1
+          const def = getSliderRestingValue(sliderOpt)
           normalized[resolved.id] = [...orderedIds, resolvedSlider ?? String(def)]
         } else {
           normalized[resolved.id] = orderedIds

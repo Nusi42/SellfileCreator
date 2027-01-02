@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import type { BuilderRecipe } from '../../lib/hsfBuilder'
 import { splitArtifactSetSelections } from '../../lib/gearSets/selection'
+import { clampRollMax, clampRollMin, isForbiddenSubstat } from '../../lib/recipeNormalization'
 
 interface MultiEditSummary {
   total: number
@@ -54,15 +55,15 @@ export const useMultiEditSummary = (
       const b = bounds[variant]
       const hasMin = typeof b?.min === 'number'
       const hasMax = typeof b?.max === 'number'
-      const isNot = b?.not === true
+      const isNot = isForbiddenSubstat(bounds, variant)
       const isWildcard = !b || b.any || (!hasMin && !hasMax && !isNot)
       if (isNot) {
         roll.notCount += 1
       } else if (isWildcard) {
         roll.any += 1
       }
-      if (hasMin) roll.minValues.add(Math.max(0, Math.min(5, Number(b!.min))))
-      if (hasMax) roll.maxValues.add(Math.max(0, Math.min(4, Number(b!.max))))
+      if (hasMin) roll.minValues.add(clampRollMin(b!.min))
+      if (hasMax) roll.maxValues.add(clampRollMax(b!.max))
       rollSummary.set(variant, roll)
     }
     for (const variant of fixed) {

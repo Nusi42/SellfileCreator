@@ -209,6 +209,16 @@ const emitList = (field: string, entries: Array<{ prefix: '' | '+' | '-' | '+-';
   return `${field}=${entries.map((e) => emitListValue(e.prefix, e.name)).join(',')}`
 }
 
+// Emit an add/remove list field: every added name first, then every removed one.
+const emitMutateList = <T,>(
+  field: string,
+  op: { add: readonly T[]; remove: readonly T[] },
+  nameOf: (value: T) => string,
+): string => emitList(field, [
+  ...op.add.map((value) => ({ prefix: '+' as const, name: nameOf(value) })),
+  ...op.remove.map((value) => ({ prefix: '-' as const, name: nameOf(value) })),
+])
+
 /** Same as emitList for the gear-set / metaset fields, where an empty REPLACE is a
  *  legal state ("any gear set") rather than an authoring error: it round-trips as the
  *  clear keyword instead of throwing. Mutate lists stay non-empty by construction. */
@@ -354,17 +364,11 @@ export function serializeRecipeOperation(op: RecipeOverridesOperation): string {
     case 'rollTarget': return `${field}.${statVariantToKey(op.variant)}=${op.base}${op.increments.map((n) => `,${n == null ? '' : n}`).join('')}`
     case 'artifactTypes': return op.mode === 'replace'
       ? emitList(field, op.values.map((id) => ({ prefix: '' as const, name: artifactTypeNames[id] ?? String(id) })))
-      : emitList(field, [
-        ...op.add.map((id) => ({ prefix: '+' as const, name: artifactTypeNames[id] ?? String(id) })),
-        ...op.remove.map((id) => ({ prefix: '-' as const, name: artifactTypeNames[id] ?? String(id) })),
-      ])
+      : emitMutateList(field, op, (id) => artifactTypeNames[id] ?? String(id))
     case 'substats':
     case 'mainStats': return op.mode === 'replace'
       ? emitList(field, op.variants.map((v) => ({ prefix: '' as const, name: statVariantToKey(v) })))
-      : emitList(field, [
-        ...op.add.map((v) => ({ prefix: '+' as const, name: statVariantToKey(v) })),
-        ...op.remove.map((v) => ({ prefix: '-' as const, name: statVariantToKey(v) })),
-      ])
+      : emitMutateList(field, op, statVariantToKey)
     case 'artifactSets': return op.mode === 'replace'
       ? emitClearableList(field, op.ids.map((id) => ({ prefix: '' as const, name: artifactSetNames[id] ?? String(id) })))
       : emitList(field, [
@@ -374,10 +378,7 @@ export function serializeRecipeOperation(op: RecipeOverridesOperation): string {
       ])
     case 'artifactMetaSets': return op.mode === 'replace'
       ? emitClearableList(field, op.names.map((name) => ({ prefix: '' as const, name })))
-      : emitList(field, [
-        ...op.add.map((name) => ({ prefix: '+' as const, name })),
-        ...op.remove.map((name) => ({ prefix: '-' as const, name })),
-      ])
+      : emitMutateList(field, op, (name) => name)
   }
 }
 
@@ -402,17 +403,11 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
     case 'perRule': return `${field}=${op.value ? 'on' : 'off'}`
     case 'substats': return op.mode === 'replace'
       ? emitList(field, op.stats.map((v) => ({ prefix: '' as const, name: statVariantToKey(v) })))
-      : emitList(field, [
-        ...op.add.map((v) => ({ prefix: '+' as const, name: statVariantToKey(v) })),
-        ...op.remove.map((v) => ({ prefix: '-' as const, name: statVariantToKey(v) })),
-      ])
+      : emitMutateList(field, op, statVariantToKey)
     // An empty replace is legal here: it lifts every ban and reads back as `any`.
     case 'excludedSubstats': return op.mode === 'replace'
       ? emitClearableList(field, op.stats.map((v) => ({ prefix: '' as const, name: statVariantToKey(v) })))
-      : emitList(field, [
-        ...op.add.map((v) => ({ prefix: '+' as const, name: statVariantToKey(v) })),
-        ...op.remove.map((v) => ({ prefix: '-' as const, name: statVariantToKey(v) })),
-      ])
+      : emitMutateList(field, op, statVariantToKey)
     // Value strings ('1'…'4' / 'perSubstat') lowercase into the accepted keyword set.
     case 'substatMatch': return `${field}=${String(op.value).toLowerCase()}`
     case 'substatWeight': return `${field}.${statVariantToKey(op.stat)}=${op.value}`
@@ -431,22 +426,13 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
     }
     case 'ranks': return op.mode === 'replace'
       ? emitList(field, op.values.map((v) => ({ prefix: '' as const, name: String(v) })))
-      : emitList(field, [
-        ...op.add.map((v) => ({ prefix: '+' as const, name: String(v) })),
-        ...op.remove.map((v) => ({ prefix: '-' as const, name: String(v) })),
-      ])
+      : emitMutateList(field, op, String)
     case 'rarities': return op.mode === 'replace'
       ? emitList(field, op.values.map((v) => ({ prefix: '' as const, name: rankValueRarityDsl(v) })))
-      : emitList(field, [
-        ...op.add.map((v) => ({ prefix: '+' as const, name: rankValueRarityDsl(v) })),
-        ...op.remove.map((v) => ({ prefix: '-' as const, name: rankValueRarityDsl(v) })),
-      ])
+      : emitMutateList(field, op, rankValueRarityDsl)
     case 'factions': return op.mode === 'replace'
       ? emitList(field, op.values.map((f) => ({ prefix: '' as const, name: factionCodeToName(f) })))
-      : emitList(field, [
-        ...op.add.map((f) => ({ prefix: '+' as const, name: factionCodeToName(f) })),
-        ...op.remove.map((f) => ({ prefix: '-' as const, name: factionCodeToName(f) })),
-      ])
+      : emitMutateList(field, op, factionCodeToName)
     // Gear-set / metaset lists mirror the recipe emitters exactly (same +/-/+- prefixes).
     case 'sets': return op.mode === 'replace'
       ? emitClearableList(field, op.values.map((e) => ({ prefix: '' as const, name: artifactSetNames[e.id] ?? String(e.id) })))
@@ -457,10 +443,7 @@ export function serializeSafeguardOperation(op: SafeguardOverridesOperation): st
       ])
     case 'metaSetNames': return op.mode === 'replace'
       ? emitClearableList(field, op.values.map((name) => ({ prefix: '' as const, name })))
-      : emitList(field, [
-        ...op.add.map((name) => ({ prefix: '+' as const, name })),
-        ...op.remove.map((name) => ({ prefix: '-' as const, name })),
-      ])
+      : emitMutateList(field, op, (name) => name)
     // group.* mirrors the emitters of its ungrouped twin — the dotted field carries the
     // distinction, so the value spelling stays identical and re-parses to the same op.
     case 'groupCount': return emitNumericOrExpr(field, op.value, op.ast)

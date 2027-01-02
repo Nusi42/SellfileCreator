@@ -12,6 +12,7 @@
  * State lives here rather than in runtimeConfig because it is a property of the CONNECTION,
  * not of the launch: it arrives after startup and is dropped when the socket goes away.
  */
+import { arraysEqual } from './array'
 import { adoptClientName } from './runtimeConfig'
 import { createListenerSet } from './listenerSet'
 
@@ -58,11 +59,6 @@ export const isClientCapability = (token: string): token is ClientCapability =>
 // keep seeing the plain multi/single-select control.
 export const DEFAULT_CLIENT_CAPABILITIES: readonly ClientCapability[] = []
 
-// True when two capability lists hold the same tokens in the same order. One definition, so
-// adopt and reset cannot disagree about what "the effective set changed" means.
-const sameCapabilities = (a: readonly ClientCapability[], b: readonly ClientCapability[]): boolean =>
-  a.length === b.length && a.every((cap, i) => b[i] === cap)
-
 // Null until a `capabilities` packet is received; the announced set afterwards. Null and an
 // empty array are deliberately different: null means "nothing announced" (apply the default),
 // [] means "announced, and none of the tokens are ours".
@@ -97,7 +93,7 @@ export function adoptClientCapabilities(tokens: readonly string[]): boolean {
   announced = next
   // Compare against what was in force BEFORE, so the first packet announcing exactly the
   // default set is correctly reported as "no change".
-  const changed = !sameCapabilities(before, next)
+  const changed = !arraysEqual(before, next)
   // Only a real change repaints; a client re-announcing the same set must not churn the UI.
   if (changed) capabilityListeners.notify()
   return changed
@@ -108,7 +104,7 @@ export function adoptClientCapabilities(tokens: readonly string[]): boolean {
 export function resetClientCapabilities(): void {
   // Compare what was in force against what the reset restores, so a client that announced
   // exactly the default set (or announced nothing at all) repaints nobody.
-  const changed = !sameCapabilities(getClientCapabilities(), DEFAULT_CLIENT_CAPABILITIES)
+  const changed = !arraysEqual(getClientCapabilities(), DEFAULT_CLIENT_CAPABILITIES)
   announced = null
   if (changed) capabilityListeners.notify()
 }

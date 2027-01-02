@@ -7,22 +7,33 @@
  * keys via a SafeguardEditableFields projection so each field gets its own
  * mixed/dirty state.
  *
- * Generic types shared with the recipe side (MultiEditStatus, MultiEditArrayPatch)
- * are imported from recipeMultiEditDraft until a common extraction point is established.
- * MultiEditFieldCommit is NOT imported — safeguards use SafeguardMultiEditFieldCommit
- * to ensure patch generics resolve against SafeguardFieldKey instead of BuilderFieldKey.
+ * Field state, array patches and their handling are shared with the recipe side
+ * (multiEditFieldState, multiEditArrayPatch). The commit type is safeguard-specific so patch
+ * generics resolve against SafeguardFieldKey instead of BuilderFieldKey.
  */
-import type {
-  MultiEditStatus,
-  MultiEditArrayPatch,
-} from './recipeMultiEditDraft'
-import { arraysEqual, optionalArraysEqual } from './array'
+import { arraysEqual } from './array'
 import {
   applyArtifactSetSelectionPatch,
   applyNumberArrayPatch,
   applyStringArrayPatch,
   applyTagListPatch,
+  areArrayPatchesEqual,
+  areArtifactSetPatchesEqual,
+  cloneArrayPatch,
+  cloneArtifactSetPatch,
+  isArrayPatchEmpty,
+  type MultiEditArrayPatch,
 } from './multiEditArrayPatch'
+import {
+  cloneMixedValues,
+  commitMultiEditFieldState,
+  createMultiEditFieldState,
+  resetMultiEditFieldState,
+  type MultiEditFieldCommitOf,
+  type MultiEditFieldOps,
+  type MultiEditFieldStateOf,
+  type MultiEditStatus,
+} from './multiEditFieldState'
 import type { NameAppearance } from './nameAppearance'
 import type {
   ArtifactTypeId,
@@ -35,6 +46,7 @@ import {
   type SafeguardRuleActivation,
   type SafeguardRuleCountMode,
   type SafeguardCombination,
+  type SafeguardSubstatList,
   type SafeguardSubstatMatch,
   type SafeguardImprovementChanceLevelThresholds,
   normalizeSafeguardSubstatDependents,
@@ -144,26 +156,12 @@ type SafeguardFieldPatchByKey = {
   excludedSubstats: MultiEditArrayPatch<StatVariant>
 }
 
-export type SafeguardMultiEditFieldPatch<K extends SafeguardFieldKey> =
+type SafeguardMultiEditFieldPatch<K extends SafeguardFieldKey> =
   K extends keyof SafeguardFieldPatchByKey ? SafeguardFieldPatchByKey[K] : never
 
 // ── field state and draft state ───────────────────────────────────────────────
 
-interface SafeguardMultiEditFieldState {
-  // Current value shown in the UI (first rule's value if mixed, or staged value if dirty).
-  value: unknown
-  // 'common' = all rules share the same value; 'mixed' = rules differ.
-  status: MultiEditStatus
-  // True once the user has staged a change not yet applied to the rule list.
-  dirty: boolean
-  initialStatus: MultiEditStatus
-  initialValue: unknown
-  // Non-null when status === 'mixed'; holds the distinct values across the selection.
-  mixedValues: unknown[] | null
-  initialMixedValues: unknown[] | null
-  // Non-null for array fields with a staged additive patch (add/remove/replace).
-  patch: SafeguardMultiEditFieldPatch<SafeguardFieldKey> | null
-}
+type SafeguardMultiEditFieldState = MultiEditFieldStateOf<SafeguardMultiEditFieldPatch<SafeguardFieldKey>>
 
 export type SafeguardMultiEditFields = Record<SafeguardFieldKey, SafeguardMultiEditFieldState>
 
@@ -312,7 +310,7 @@ function applyEditableFieldKeyToRule(
  * Structural equality check per field key. Array fields use element-by-element
  * comparison; set selections normalize before comparing; scalars use ===.
  */
-export function areSafeguardFieldValuesEqual(
+function areSafeguardFieldValuesEqual(
   key: SafeguardFieldKey,
   left: unknown,
   right: unknown,
@@ -362,7 +360,7 @@ export function areSafeguardFieldValuesEqual(
  * Produces a detached clone of a field value so draft state never shares
  * references with the live rule list.
  */
-export function cloneSafeguardFieldValue(key: SafeguardFieldKey, value: unknown): unknown {
+function cloneSafeguardFieldValue(key: SafeguardFieldKey, value: unknown): unknown {
   if (value == null) return value
   switch (key) {
     case 'slots':
@@ -376,9 +374,8 @@ export function cloneSafeguardFieldValue(key: SafeguardFieldKey, value: unknown)
     case 'metaSetNames':
       return Array.isArray(value) ? [...value] : value
     case 'sets':
-      return normalizeArtifactSetSelections(Array.isArray(value) ? value : []).map((e) =>
-        e.excluded ? { id: e.id, excluded: true } : { id: e.id },
-      )
+      // The normalizer rebuilds every entry, so its result never shares references.
+      return normalizeArtifactSetSelections(value)
     case 'appearanceName':
     case 'appearanceFgColor':
       return value  // primitives — no cloning needed
@@ -394,40 +391,14 @@ export function cloneSafeguardFieldValue(key: SafeguardFieldKey, value: unknown)
 
 // ── patch clone and normalize ─────────────────────────────────────────────────
 
-function cloneArrayPatchOf<T>(patch: MultiEditArrayPatch<T>): MultiEditArrayPatch<T> {
-  return {
-    add: patch.add ? [...patch.add] as readonly T[] : undefined,
-    remove: patch.remove ? [...patch.remove] as readonly T[] : undefined,
-    replace: patch.replace ? [...patch.replace] as readonly T[] : undefined,
-    clear: patch.clear === true ? true : undefined,
-  }
-}
-
-function cloneSetSelectionPatch(
-  patch: MultiEditArrayPatch<ArtifactSetSelectionEntry>,
-): MultiEditArrayPatch<ArtifactSetSelectionEntry> {
-  const cloneEntries = (arr: readonly ArtifactSetSelectionEntry[] | undefined) =>
-    arr
-      ? normalizeArtifactSetSelections(arr).map((e) =>
-          e.excluded ? { id: e.id, excluded: true } : { id: e.id },
-        )
-      : undefined
-  return {
-    add: cloneEntries(patch.add),
-    remove: cloneEntries(patch.remove),
-    replace: cloneEntries(patch.replace),
-    clear: patch.clear === true ? true : undefined,
-  }
-}
-
-export function cloneSafeguardFieldPatch<K extends SafeguardFieldKey>(
+function cloneSafeguardFieldPatch<K extends SafeguardFieldKey>(
   key: K,
   patch: SafeguardMultiEditFieldPatch<K> | null | undefined,
 ): SafeguardMultiEditFieldPatch<K> | null {
   if (!patch) return null
   switch (key) {
     case 'sets':
-      return cloneSetSelectionPatch(
+      return cloneArtifactSetPatch(
         patch as MultiEditArrayPatch<ArtifactSetSelectionEntry>,
       ) as SafeguardMultiEditFieldPatch<K>
     case 'slots':
@@ -437,25 +408,16 @@ export function cloneSafeguardFieldPatch<K extends SafeguardFieldKey>(
     case 'factions':
     case 'substats':
     case 'excludedSubstats':
-      return cloneArrayPatchOf(patch as MultiEditArrayPatch<number>) as SafeguardMultiEditFieldPatch<K>
+      return cloneArrayPatch(patch as MultiEditArrayPatch<number>) as SafeguardMultiEditFieldPatch<K>
     case 'tags':
     case 'metaSetNames':
-      return cloneArrayPatchOf(patch as MultiEditArrayPatch<string>) as SafeguardMultiEditFieldPatch<K>
+      return cloneArrayPatch(patch as MultiEditArrayPatch<string>) as SafeguardMultiEditFieldPatch<K>
     default:
       return patch
   }
 }
 
-function isArrayPatchEmpty<T>(patch: MultiEditArrayPatch<T> | null | undefined): boolean {
-  if (!patch) return true
-  if (patch.clear) return false
-  if (patch.replace !== undefined) return false
-  if (patch.add && patch.add.length > 0) return false
-  if (patch.remove && patch.remove.length > 0) return false
-  return true
-}
-
-export function normalizeSafeguardFieldPatch<K extends SafeguardFieldKey>(
+function normalizeSafeguardFieldPatch<K extends SafeguardFieldKey>(
   key: K,
   patch: SafeguardMultiEditFieldPatch<K> | null | undefined,
 ): SafeguardMultiEditFieldPatch<K> | null {
@@ -477,21 +439,22 @@ export function normalizeSafeguardFieldPatch<K extends SafeguardFieldKey>(
   }
 }
 
-export function areSafeguardFieldPatchesEqual<K extends SafeguardFieldKey>(
-  _key: K,
+function areSafeguardFieldPatchesEqual<K extends SafeguardFieldKey>(
+  key: K,
   left: SafeguardMultiEditFieldPatch<K> | null,
   right: SafeguardMultiEditFieldPatch<K> | null,
 ): boolean {
   if (left === right) return true
   if (!left || !right) return false
-  // All patch types are MultiEditArrayPatch variants; compare structurally.
-  const l = left as MultiEditArrayPatch<unknown>
-  const r = right as MultiEditArrayPatch<unknown>
-  if (l.clear !== r.clear) return false
-  if (!optionalArraysEqual(l.replace, r.replace)) return false
-  if (!optionalArraysEqual(l.add, r.add)) return false
-  if (!optionalArraysEqual(l.remove, r.remove)) return false
-  return true
+  // Set entries are objects, so they compare by id and exclusion instead of identity.
+  if (key === 'sets') {
+    return areArtifactSetPatchesEqual(
+      left as MultiEditArrayPatch<ArtifactSetSelectionEntry>,
+      right as MultiEditArrayPatch<ArtifactSetSelectionEntry>,
+    )
+  }
+  // Every other patch lists plain values.
+  return areArrayPatchesEqual(left as MultiEditArrayPatch<unknown>, right as MultiEditArrayPatch<unknown>)
 }
 
 // ── dirty key enumeration ─────────────────────────────────────────────────────
@@ -523,55 +486,44 @@ export function createSafeguardMultiEditDraft(
   if (rules.length === 0) {
     throw new Error('createSafeguardMultiEditDraft: expected at least one rule')
   }
+  const projected = rules.map((rule) => extractSafeguardEditableFields(rule))
   const fields = {} as SafeguardMultiEditFields
   for (const key of SAFEGUARD_FIELD_KEYS) {
-    fields[key] = createFieldStateForKey(rules, key)
+    fields[key] = createMultiEditFieldState(projected.map((entry) => entry[key]), safeguardFieldOps(key))
   }
   return { selection: selection.slice(), fields }
 }
 
-function createFieldStateForKey(
-  rules: SafeguardRule[],
+// Value copy/compare plus patch handling for one field, as the shared field-state steps need them.
+const safeguardFieldOps = (
   key: SafeguardFieldKey,
+): MultiEditFieldOps<SafeguardMultiEditFieldPatch<SafeguardFieldKey>> => ({
+  cloneValue: (value) => cloneSafeguardFieldValue(key, value),
+  valuesEqual: (left, right) => areSafeguardFieldValuesEqual(key, left, right),
+  clonePatch: (patch) => normalizeSafeguardFieldPatch(key, cloneSafeguardFieldPatch(key, patch)),
+  patchesEqual: (left, right) => areSafeguardFieldPatchesEqual(key, left, right),
+})
+
+/** Stage an edit on one safeguard field; the same object comes back when nothing changed. */
+export function commitSafeguardField<K extends SafeguardFieldKey>(
+  key: K,
+  field: SafeguardMultiEditFieldState,
+  commit: SafeguardMultiEditFieldCommit<unknown, K>,
 ): SafeguardMultiEditFieldState {
-  const projected = rules.map((r) => extractSafeguardEditableFields(r))
-  const first = projected[0]!
-  const firstValue = first[key]
-  const unique = collectUniqueValues(projected, key)
-  const status: MultiEditStatus = unique.length > 1 ? 'mixed' : 'common'
-  const clonedValue = cloneSafeguardFieldValue(key, firstValue)
-  const initialValue = cloneSafeguardFieldValue(key, firstValue)
-  const mixedValues = status === 'mixed'
-    ? unique.map((v) => cloneSafeguardFieldValue(key, v))
-    : null
-  const initialMixedValues = mixedValues
-    ? mixedValues.map((v) => cloneSafeguardFieldValue(key, v))
-    : null
-  return {
-    value: clonedValue,
-    status,
-    dirty: false,
-    initialStatus: status,
-    initialValue,
-    mixedValues,
-    initialMixedValues,
-    patch: null,
-  }
+  // The key already ties the commit's patch to its field; the shared step is key-agnostic.
+  return commitMultiEditFieldState(
+    field,
+    commit as MultiEditFieldCommitOf<SafeguardMultiEditFieldPatch<SafeguardFieldKey>>,
+    safeguardFieldOps(key),
+  )
 }
 
-function collectUniqueValues(
-  projected: SafeguardEditableFields[],
+/** Drop the staged edit of one safeguard field; the same object comes back when it was clean. */
+export function resetSafeguardField(
   key: SafeguardFieldKey,
-): unknown[] {
-  const unique: unknown[] = []
-  outer: for (const fields of projected) {
-    const candidate = fields[key]
-    for (const existing of unique) {
-      if (areSafeguardFieldValuesEqual(key, existing, candidate)) continue outer
-    }
-    unique.push(candidate)
-  }
-  return unique
+  field: SafeguardMultiEditFieldState,
+): SafeguardMultiEditFieldState {
+  return resetMultiEditFieldState(field, safeguardFieldOps(key))
 }
 
 // ── draft sync ────────────────────────────────────────────────────────────────
@@ -608,9 +560,10 @@ export function syncSafeguardMultiEditDraft(
           ...prevField,
           initialStatus: baseField.initialStatus,
           initialValue: baseField.initialValue,
-          initialMixedValues: baseField.initialMixedValues
-            ? baseField.initialMixedValues.map((v) => cloneSafeguardFieldValue(key, v))
-            : null,
+          initialMixedValues: cloneMixedValues(
+            baseField.initialMixedValues,
+            (entry) => cloneSafeguardFieldValue(key, entry),
+          ),
         }
   }
   return { selection: base.selection, fields }
@@ -767,7 +720,7 @@ function applyFactionsPatch(rule: SafeguardRule, patch: MultiEditArrayPatch<Fact
 // One patch routine for both substat lists (wanted and "must not have").
 function applySubstatsPatch(
   rule: SafeguardRule,
-  key: 'substats' | 'excludedSubstats',
+  key: SafeguardSubstatList,
   patch: MultiEditArrayPatch<StatVariant>,
 ): SafeguardRule {
   const current = (rule[key] ?? []).map(Number)

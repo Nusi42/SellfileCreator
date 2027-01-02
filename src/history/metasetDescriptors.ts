@@ -1,6 +1,6 @@
 // metasetDescriptors keeps metaset history data-only until render.
 import type { ResolvedHistoryEntryDescriptor } from './historyDescriptorTypes'
-import type { Metaset } from '../lib/metasets'
+import { areMetasetSetsEqual, normalizeMetasetSetIds, type Metaset } from '../lib/metasets'
 import { GLYPH_ARROW_RIGHT, NBSP } from '../lib/constants'
 import { DEFAULT_METASET_ICON_ID, metasetIconOptionById, normalizeMetasetIconId, type MetasetIconId } from '../lib/metasetIcons'
 import type { ArtifactSetId } from '../lib/types'
@@ -25,22 +25,6 @@ function isVisible(meta: Metaset): boolean {
 
 function formatVisibility(value: boolean, t: TranslateFn): string {
   return value ? t('historyMetasetVisibilityVisible') : t('historyMetasetVisibilityHidden')
-}
-
-function normalizeSets(values: readonly ArtifactSetId[]): number[] {
-  const deduped = new Set<number>()
-  for (const id of values) deduped.add(Number(id))
-  return Array.from(deduped).sort((a, b) => a - b)
-}
-
-function haveSameSets(a: readonly ArtifactSetId[], b: readonly ArtifactSetId[]): boolean {
-  const normA = normalizeSets(a)
-  const normB = normalizeSets(b)
-  if (normA.length !== normB.length) return false
-  for (let i = 0; i < normA.length; i += 1) {
-    if (normA[i] !== normB[i]) return false
-  }
-  return true
 }
 
 function formatSetsList(ids: readonly ArtifactSetId[], t: TranslateFn, lang: string): string {
@@ -69,7 +53,7 @@ export function describeMetasetAdded(params: { metaset: Metaset; t: TranslateFn;
   const title = t('historyMetasetAddedTitle', { name: sanitizeName(metaset.name, t) })
   const detailLines: string[] = []
   if (metaset.sets.length > 0) {
-    detailLines.push(t('historyMetasetSetsSummaryLine', { sets: formatSetsList(normalizeSets(metaset.sets), t, lang) }))
+    detailLines.push(t('historyMetasetSetsSummaryLine', { sets: formatSetsList(normalizeMetasetSetIds(metaset.sets), t, lang) }))
   }
   return detailLines.length > 0 ? { title, detailLines } : { title }
 }
@@ -108,9 +92,9 @@ export function describeMetasetVisibilityChanged(params: { previous: Metaset; ne
 // describeMetasetSetsChanged localizes set list updates.
 export function describeMetasetSetsChanged(params: { previous: Metaset; next: Metaset; t: TranslateFn; lang: string }): ResolvedHistoryEntryDescriptor | null {
   const { previous, next, t, lang } = params
-  if (haveSameSets(previous.sets, next.sets)) return null
-  const prevSets = normalizeSets(previous.sets)
-  const nextSets = normalizeSets(next.sets)
+  if (areMetasetSetsEqual(previous.sets, next.sets)) return null
+  const prevSets = normalizeMetasetSetIds(previous.sets)
+  const nextSets = normalizeMetasetSetIds(next.sets)
   const prevIcon = normalizeMetasetIconId(previous.iconId ?? DEFAULT_METASET_ICON_ID)
   const nextIcon = normalizeMetasetIconId(next.iconId ?? DEFAULT_METASET_ICON_ID)
   const iconChanged = prevIcon !== nextIcon
@@ -162,7 +146,7 @@ export function describeMetasetDeleted(params: {
     detailLines.push(t('historyMetasetDeletedReferencesClearedLine'))
   }
   if (metaset.sets.length > 0) {
-    detailLines.push(t('historyMetasetSetsSummaryLine', { sets: formatSetsList(normalizeSets(metaset.sets), t, lang) }))
+    detailLines.push(t('historyMetasetSetsSummaryLine', { sets: formatSetsList(normalizeMetasetSetIds(metaset.sets), t, lang) }))
   }
   return detailLines.length > 0 ? { title, detailLines } : { title }
 }

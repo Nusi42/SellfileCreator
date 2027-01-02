@@ -7,13 +7,13 @@
 // safeguardsDescriptors keeps safeguard history data-only until render.
 import type { HistoryEntryDescriptor, ResolvedHistoryEntryDescriptor } from './historyDescriptorTypes'
 import type { SafeguardRule, SafeguardRuleActivation, SafeguardRuleCountMode, SafeguardImprovementChanceLevelThresholds } from '../lib/safeguards'
-import { SafeguardSubstatMatch, normalizeSafeguardSubstatMatch, resolveImprovementChanceThresholds, detectImprovementChancePresetId, IMPROVEMENT_CHANCE_PRESETS, safeguardActivationLabelKey, parseMainStatRankWeightFactor, safeguardGroupSettingsEqual, type SafeguardGroupSettings } from '../lib/safeguards'
+import { SafeguardSubstatMatch, normalizeSafeguardSubstatMatch, formatImprovementChanceThresholds, safeguardActivationLabelKey, parseMainStatRankWeightFactor, safeguardGroupSettingsEqual, areSafeguardCountModesEqual, type SafeguardGroupSettings } from '../lib/safeguards'
 import type { Metaset } from '../lib/metasets'
 import { arraysEqual } from '../lib/array'
 import { compareArtifactSets, compareArtifactTypes, compareVariants, factionI18nKey, statVariantI18nKey, StatVariant, STAT_VARIANTS_PRIORITY } from '../lib/types'
 import type { TranslateFn } from './builderUpdateDescriptor'
 import { collectMetasetSnapshotEntries, normalizeNumberArray } from './historyDescriptorUtils'
-import { normalizeArtifactSetSelections, splitArtifactSetSelections } from '../lib/gearSets/selection'
+import { areArtifactSetSelectionsEqual, normalizeArtifactSetSelections, splitArtifactSetSelections } from '../lib/gearSets/selection'
 import type { SafeguardsRulesDescriptorMode } from './historyDescriptorTypes'
 import { snapshotSafeguardRules, snapshotMetasets } from './historySnapshotUtils'
 import { normalizeGearInspectorSortWeight, GEAR_INSPECTOR_SORT_WEIGHT_DEFAULT } from '../lib/gearInspectorSort'
@@ -327,31 +327,16 @@ function safeguardRuleSignaturesEqual(left: SafeguardRuleSignature, right: Safeg
   ) {
     return false
   }
-  if (left.countMode.perRule !== right.countMode.perRule) return false
-  if (left.countMode.perSet !== right.countMode.perSet) return false
-  if (left.countMode.perFaction !== right.countMode.perFaction) return false
-  if (left.countMode.perMainStat !== right.countMode.perMainStat) return false
-  if (left.countMode.perSlot !== right.countMode.perSlot) return false
-  if (left.slots.length !== right.slots.length) return false
-  for (let idx = 0; idx < left.slots.length; idx += 1) if (left.slots[idx] !== right.slots[idx]) return false
-  if (left.sets.length !== right.sets.length) return false
-  for (let idx = 0; idx < left.sets.length; idx += 1) {
-    const ls = left.sets[idx]!
-    const rs = right.sets[idx]!
-    if (ls.id !== rs.id || ls.excluded !== rs.excluded) return false
-  }
-  if (left.meta.length !== right.meta.length) return false
-  for (let idx = 0; idx < left.meta.length; idx += 1) if (left.meta[idx] !== right.meta[idx]) return false
-  if (left.ranks.length !== right.ranks.length) return false
-  for (let idx = 0; idx < left.ranks.length; idx += 1) if (left.ranks[idx] !== right.ranks[idx]) return false
-  if (left.rarities.length !== right.rarities.length) return false
-  for (let idx = 0; idx < left.rarities.length; idx += 1) if (left.rarities[idx] !== right.rarities[idx]) return false
-  if (left.mains.length !== right.mains.length) return false
-  for (let idx = 0; idx < left.mains.length; idx += 1) if (left.mains[idx] !== right.mains[idx]) return false
-  if (left.factions.length !== right.factions.length) return false
-  for (let idx = 0; idx < left.factions.length; idx += 1) if (left.factions[idx] !== right.factions[idx]) return false
-  if (left.substats.length !== right.substats.length) return false
-  for (let idx = 0; idx < left.substats.length; idx += 1) if (left.substats[idx] !== right.substats[idx]) return false
+  if (!areSafeguardCountModesEqual(left.countMode, right.countMode)) return false
+  // The signature already sorted and normalized every list, so element-wise equality is enough.
+  if (!arraysEqual(left.slots, right.slots)) return false
+  if (!areArtifactSetSelectionsEqual(left.sets, right.sets)) return false
+  if (!arraysEqual(left.meta, right.meta)) return false
+  if (!arraysEqual(left.ranks, right.ranks)) return false
+  if (!arraysEqual(left.rarities, right.rarities)) return false
+  if (!arraysEqual(left.mains, right.mains)) return false
+  if (!arraysEqual(left.factions, right.factions)) return false
+  if (!arraysEqual(left.substats, right.substats)) return false
   if (!arraysEqual(left.excludedSubstats, right.excludedSubstats)) return false
   if (left.substatWeights.length !== right.substatWeights.length) return false
   for (let idx = 0; idx < left.substatWeights.length; idx += 1) {
@@ -361,9 +346,7 @@ function safeguardRuleSignaturesEqual(left: SafeguardRuleSignature, right: Safeg
   }
   // Compare improvement-chance threshold (object or null — use JSON for deep equality).
   if (JSON.stringify(left.improvementChanceThreshold) !== JSON.stringify(right.improvementChanceThreshold)) return false
-  if (left.tags.length !== right.tags.length) return false
-  for (let idx = 0; idx < left.tags.length; idx += 1) if (left.tags[idx] !== right.tags[idx]) return false
-  return true
+  return arraysEqual(left.tags, right.tags)
 }
 
 function normalizeCountMode(mode: SafeguardRuleCountMode): SafeguardRuleCountMode {
@@ -600,26 +583,11 @@ function buildSafeguardRuleDiffLines(
       detailLines,
       t,
       t('safeguardsImprovementChanceThreshold'),
-      prevFloor === null ? t('historyValueEmpty') : formatThresholdForHistory(prevFloor),
-      nextFloor === null ? t('historyValueEmpty') : formatThresholdForHistory(nextFloor),
+      prevFloor === null ? t('historyValueEmpty') : formatImprovementChanceThresholds(prevFloor),
+      nextFloor === null ? t('historyValueEmpty') : formatImprovementChanceThresholds(nextFloor),
     )
   }
   return detailLines
-}
-
-// Format a per-level threshold as a compact string for history diffs.
-function formatThresholdForHistory(thr: SafeguardImprovementChanceLevelThresholds): string {
-  const presetId = detectImprovementChancePresetId(thr)
-  if (presetId) {
-    const preset = IMPROVEMENT_CHANCE_PRESETS.find((p) => p.id === presetId)!
-    const [l0] = resolveImprovementChanceThresholds(preset.thresholds)
-    if (presetId === 'graduated') return '25→65%'
-    return `≥${l0}%`
-  }
-  const [l0, l4, l8, l12] = resolveImprovementChanceThresholds(thr)
-  const allSame = l0 === l4 && l4 === l8 && l8 === l12
-  if (allSame) return `≥${l0}%`
-  return `${Math.min(l0, l4, l8, l12)}–${Math.max(l0, l4, l8, l12)}%`
 }
 
 function pushDiffLine(target: string[], t: TranslateFn, label: string, previous: string, next: string): void {

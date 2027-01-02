@@ -9,7 +9,7 @@
  * This module deliberately contains only SFC read/write concerns to keep UI code tidy.
  */
 import { normalizeExportModeFields, resolveExportModeField, coerceSellfileExportModeToken, normalizeRollTargetEntry, quantizeTargetValueForVariant, defaultSubstatTargets, isFactoryDefaultTargetValue, type BuilderRecipe, type SubstatTargetTable, type SellfileExportMode, type Star, type SubstatRollTargetEntry, type SubstatRollTargets } from './hsfBuilder'
-import { normalizeRecipeKeepState, isMilestoneThresholdsActive, canEnableSubstatFlex, countPositiveSubstats } from './recipeNormalization'
+import { normalizeRecipeKeepState, isMilestoneThresholdsActive, canEnableSubstatFlex, clampRollMax, clampRollMin, resolveAutoMinCount } from './recipeNormalization'
 import { FINAL_SELL_DEFAULT_LEVELS, RARITY_AUTO_LABEL } from './constants'
 import { DEFAULT_METASET_ICON_ID, normalizeMetasetIconId } from './metasetIcons'
 import { orderMetasets, type Metaset } from './metasets'
@@ -330,8 +330,8 @@ function parseReadableSubstatBounds(value: unknown): ReadableSubstatBounds | und
   const minRaw = rec.min
   const maxRaw = rec.max
   const anyRaw = rec.any
-  if (typeof minRaw === 'number' && Number.isFinite(minRaw)) bounds.min = Math.max(0, Math.min(5, Math.floor(minRaw)))
-  if (typeof maxRaw === 'number' && Number.isFinite(maxRaw)) bounds.max = Math.max(0, Math.min(4, Math.floor(maxRaw)))
+  if (typeof minRaw === 'number' && Number.isFinite(minRaw)) bounds.min = clampRollMin(Math.floor(minRaw))
+  if (typeof maxRaw === 'number' && Number.isFinite(maxRaw)) bounds.max = clampRollMax(Math.floor(maxRaw))
   if (anyRaw) bounds.any = true
   return (bounds.min !== undefined || bounds.max !== undefined || bounds.any) ? bounds : undefined
 }
@@ -708,8 +708,8 @@ export function normalizeRecipe(
         bV[v] = out
         continue
       }
-      if (typeof m.min === 'number' && Number.isFinite(m.min)) out.min = Math.max(0, Math.min(5, Math.floor(m.min)))
-      if (typeof m.max === 'number' && Number.isFinite(m.max)) out.max = Math.max(0, Math.min(4, Math.floor(m.max)))
+      if (typeof m.min === 'number' && Number.isFinite(m.min)) out.min = clampRollMin(Math.floor(m.min))
+      if (typeof m.max === 'number' && Number.isFinite(m.max)) out.max = clampRollMax(Math.floor(m.max))
       // Drop 'any' when min/max present; keep only one form to avoid ambiguous states.
       const hasNumeric = (out.min !== undefined) || (out.max !== undefined)
       if (!hasNumeric && (m.any === true)) out.any = true
@@ -753,8 +753,7 @@ export function normalizeRecipe(
   // Re-compute minCount when autoMinCount is true so stale stored values (written
   // before "not" substats were excluded from the count) don't survive a reload.
   if (normalized.autoMinCount) {
-    const positiveCount = countPositiveSubstats(normalized.substatsV, normalized.substatRollBoundsV as Record<number, { not?: boolean }>)
-    normalized.minCount = Math.min(4, Math.max(0, positiveCount)) as 0 | 1 | 2 | 3 | 4
+    normalized.minCount = resolveAutoMinCount(normalized.substatsV, normalized.substatRollBoundsV)
   }
 
   if (!canEnableSubstatFlex(normalized)) {

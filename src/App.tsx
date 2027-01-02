@@ -58,7 +58,8 @@ import type {
 } from './lib/externalCommands'
 import type { HsfFile, HsfRule } from './lib/hsfTypes'
 import { type BuilderRecipe, type SubstatTargetTable, type SellfileExportMode } from './lib/hsfBuilder'
-import { normalizeFactionSlotScope } from './lib/recipeNormalization'
+import { isForbiddenSubstat, normalizeFactionSlotScope } from './lib/recipeNormalization'
+import { loadSafeguardBuilderDefaults } from './lib/safeguardBuilderDefaults'
 import { applyClientCapabilitiesPacket } from './lib/clientCapabilities'
 import { parseRecipesFromText, buildReadableRecipe, readSfcFile, buildSfcPayload, sfcToText, sfcPayloadFingerprint, sfcTextToBlob, sfcTextToFile, CUSTOM_SFC_FILENAME, SFC_EXPORT_CONTENT_TYPE, parseSfcText, firstSelectableRecipeIndex, type ParsedSfcResult } from './lib/sfcIO'
 import { loadAutosave, saveAutosave } from './lib/autosave'
@@ -145,17 +146,10 @@ import {
   resolveSafeguardRuleLabel,
   buildSafeguardCombinationFromRecipe,
   cloneSafeguardRule,
-  SAFEGUARD_DEFAULT_COUNT_MODE,
-  SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_DEFAULT,
-  SAFEGUARD_DEFAULT_IMPROVEMENT_CHANCE_THRESHOLD,
-  SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_COLLECTION,
-  SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_VAULT,
-  SAFEGUARD_DEFAULT_IGNORE_PREVIOUS_SAFEGUARDS,
   SafeguardRuleActivation,
   SafeguardSubstatMatch,
   createFactorySafeguardBuilderDefaults,
-  createSafeguardRuleContentSnapshot,
-  normalizeSafeguardRule,
+  areSafeguardRuleContentsEqual,
   normalizeSafeguardFactionSlotScope,
   computeArtifactSetContentHash,
   safeguardEffectiveCountModeForDisplay,
@@ -365,10 +359,10 @@ import {
   importReportHeadline,
 } from './components/NoteDynamicOverridesPresets'
 import { getDynamicOverridesPresetsSnapshot, setDynamicOverridesPresetsSnapshot } from './state/dynamicOverridesPresetsPreference'
-import { README_SEEN_VERSION_KEY, RULE_COUNT_LIMIT, SAFEGUARD_BUILDER_USER_DEFAULTS_KEY, SIMPLE_MODE_TRANSITION_MS } from './lib/constants'
+import { README_SEEN_VERSION_KEY, RULE_COUNT_LIMIT, SIMPLE_MODE_TRANSITION_MS } from './lib/constants'
 import { DEFAULT_METASET_ICON_ID, type MetasetIconId } from './lib/metasetIcons'
 import { cloneMetaset, defaultMetasets, type Metaset } from './lib/metasets'
-import { normalizeArtifactSetSelections, splitArtifactSetSelections, type ArtifactSetSelectionEntry } from './lib/gearSets/selection'
+import { areArtifactSetSelectionsEqual, normalizeArtifactSetSelections, splitArtifactSetSelections, type ArtifactSetSelectionEntry } from './lib/gearSets/selection'
 import { useDisplayPreferences, useDisplayPreferenceActions } from './state/preferencesState'
 import { useAutoApplyBuilderPreference } from './state/builderPreferences'
 import { usePreviewModePreference, useBuilderModePreference } from './state/previewBuilderModePreferences'
@@ -1325,24 +1319,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
 
   // Safeguard builder draft — separate from safeguardRules list so edits stay local until
   // the user explicitly inserts or applies, mirroring the recipe builder's draft model.
-  const [safeguardBuilderState, setSafeguardBuilderState] = useState<SafeguardRule>(() => ({
-    combination: { slots: [], sets: [], metaSetNames: [], ranks: [], rarities: [], mainStats: [], factions: [] },
-    name: '',
-    requiredCount: 1,
-    activation: SafeguardRuleActivation.ProtectExisting,
-    countMode: { ...SAFEGUARD_DEFAULT_COUNT_MODE },
-    // New builder draft opts into rank-aware main-stat scoring by default (UI default ON).
-    weightMainStatByRank: true,
-    // Neutral factor by default so the toggle behaves as before until the user tunes it.
-    mainStatRankWeightFactor: SAFEGUARD_MAIN_STAT_RANK_WEIGHT_FACTOR_DEFAULT,
-    ignorePreviousSafeguards: SAFEGUARD_DEFAULT_IGNORE_PREVIOUS_SAFEGUARDS,
-    ignoreEquippedInCollection: SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_COLLECTION,
-    ignoreEquippedInVault: SAFEGUARD_DEFAULT_IGNORE_EQUIPPED_IN_VAULT,
-    improvementChanceThreshold: SAFEGUARD_DEFAULT_IMPROVEMENT_CHANCE_THRESHOLD,
-    substats: [],
-    substatMatch: SafeguardSubstatMatch.Min1,
-    substatWeights: {},
-  }))
+  const [safeguardBuilderState, setSafeguardBuilderState] = useState<SafeguardRule>(createFactorySafeguardBuilderDefaults)
   const safeguardBuilder = safeguardBuilderState
   const safeguardBuilderRef = React.useRef<SafeguardRule>(safeguardBuilderState)
   const setSafeguardBuilder = React.useCallback((next: React.SetStateAction<SafeguardRule>) => {
@@ -2816,16 +2793,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
 
   // Reset the builder draft to effective defaults: user-saved defaults if present, factory otherwise.
   const handleResetSafeguardBuilder = useCallback(() => {
-    const factory = createFactorySafeguardBuilderDefaults()
-    let effectiveDefaults = factory
-    try {
-      const raw = localStorage.getItem(SAFEGUARD_BUILDER_USER_DEFAULTS_KEY)
-      if (raw) {
-        // Validate via normalizeSafeguardRule (id field no longer exists on SafeguardRule).
-        const normalized = normalizeSafeguardRule(JSON.parse(raw))
-        if (normalized) effectiveDefaults = { ...factory, ...normalized }
-      }
-    } catch {}
+    const effectiveDefaults = loadSafeguardBuilderDefaults()
     // Reset clears the rule's SETTINGS, not its place in the list: a member stays a member of its
     // group (membership is structure, edited through the chip list, not a field of the form).
     setSafeguardBuilder((prev) => ({ ...effectiveDefaults, ...(prev.group ? { group: prev.group } : {}) }))
@@ -2866,8 +2834,8 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
       requiredCount: 2,
       activation: SafeguardRuleActivation.AnticipateGaps,
       // A recipe keeps its "must not have" stats in the same list, marked by their roll bounds.
-      substats: (recipe.substatsV ?? []).filter((variant) => recipe.substatRollBoundsV?.[variant]?.not !== true),
-      excludedSubstats: (recipe.substatsV ?? []).filter((variant) => recipe.substatRollBoundsV?.[variant]?.not === true),
+      substats: (recipe.substatsV ?? []).filter((variant) => !isForbiddenSubstat(recipe.substatRollBoundsV, variant)),
+      excludedSubstats: (recipe.substatsV ?? []).filter((variant) => isForbiddenSubstat(recipe.substatRollBoundsV, variant)),
       substatMatch: SafeguardSubstatMatch.Min1,
       substatWeights: {},
     }
@@ -7354,20 +7322,6 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
   // Dirty flag: builder differs from currently selected recipe
   const duplicateOfIndices = useMemo(() => computeDuplicateIndices(customRecipes), [customRecipes])
 
-  // Compare two selection arrays by id + excluded flag.
-  const areSetEntriesEqual = useCallback((left: BuilderRecipe['artifactSets'], right: BuilderRecipe['artifactSets']): boolean => {
-    const leftNorm = normalizeArtifactSetSelections(left ?? [])
-    const rightNorm = normalizeArtifactSetSelections(right ?? [])
-    if (leftNorm.length !== rightNorm.length) return false
-    for (let i = 0; i < leftNorm.length; i += 1) {
-      const l = leftNorm[i]!
-      const r = rightNorm[i]!
-      if (Number(l.id) !== Number(r.id)) return false
-      if (Boolean(l.excluded) !== Boolean(r.excluded)) return false
-    }
-    return true
-  }, [])
-
   // Merge metaset-derived ids into explicit selections while preserving exclusions.
   const mergeSelectionsWithMetasets = useCallback((
     selections: BuilderRecipe['artifactSets'],
@@ -7411,7 +7365,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
         const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(prev.artifactSets, metasToMerge)
         const nextMeta: string[] = []
         const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
-        const setsChanged = !areSetEntriesEqual(prev.artifactSets, nextSets)
+        const setsChanged = !areArtifactSetSelectionsEqual(prev.artifactSets, nextSets)
         if (!metaChanged && !setsChanged) return prev
         return {
           ...prev,
@@ -7440,7 +7394,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
           const metasToMerge = metaIds.map((metaId) => metasById.get(metaId)).filter((meta): meta is Metaset => Boolean(meta))
           const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(rule.combination.sets, metasToMerge)
           const metaChanged = !arraysEqual(metaIds, nextMeta)
-          const setsChanged = !areSetEntriesEqual(rule.combination.sets, nextSets)
+          const setsChanged = !areArtifactSetSelectionsEqual(rule.combination.sets, nextSets)
           if (!metaChanged && !setsChanged) return rule
           mutated = true
           return {
@@ -7477,7 +7431,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
           const metasToMerge = currentMetaIds.map((metaId) => metasById.get(metaId)).filter((meta): meta is Metaset => Boolean(meta))
           const nextSets: ArtifactSetSelectionEntry[] = mergeSelectionsWithMetasets(recipe.artifactSets, metasToMerge)
           const metaChanged = !arraysEqual(currentMetaIds, nextMeta)
-          const setsChanged = !areSetEntriesEqual(recipe.artifactSets, nextSets)
+          const setsChanged = !areArtifactSetSelectionsEqual(recipe.artifactSets, nextSets)
           if (!metaChanged && !setsChanged) return recipe
           anyChanged = true
           return { ...recipe, artifactMetaSets: nextMeta, artifactSets: nextSets }
@@ -7491,7 +7445,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
     })
     // Replace the metaset catalog via the same centralized transition dispatcher.
     setMetasetsTransition(defaults)
-  }, [areSetEntriesEqual, describeNextChange, mergeSelectionsWithMetasets, metasets, setBuilder, setCustomRecipesTransition, setMetasetsTransition, setSafeguardRulesTransition])
+  }, [describeNextChange, mergeSelectionsWithMetasets, metasets, setBuilder, setCustomRecipesTransition, setMetasetsTransition, setSafeguardRulesTransition])
 
   // SafeguardBuilderPanel — shown in place of BuilderPanel when builderMode === 'safeguard'.
   // selectedSafeguardRuleIdx is already the index; validate it's in bounds.
@@ -7510,8 +7464,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
     // rule, so a group edit made from the chip menu while this draft sat open is not a pending
     // change. Without the rebase the draft's stale `group` reads as dirty and the button offers an
     // Apply that (correctly) writes nothing — and stays lit until the rule is reloaded.
-    return JSON.stringify(createSafeguardRuleContentSnapshot(withStoredSafeguardMembership(safeguardBuilder, selectedRule)))
-      !== JSON.stringify(createSafeguardRuleContentSnapshot(selectedRule))
+    return !areSafeguardRuleContentsEqual(withStoredSafeguardMembership(safeguardBuilder, selectedRule), selectedRule)
   }, [safeguardBuilder, selectedSafeguardRuleIdx, safeguardRules])
   const safeguardBuilderPanelElement = (
     <SafeguardBuilderPanel
@@ -7747,7 +7700,7 @@ export default function App({ colorBlindMode, setColorBlindMode }: { colorBlindM
               }
               const metaChanged = metaIds.length !== nextMetaIds.length || metaIds.some((metaId, idx) => metaId !== nextMetaIds[idx])
               const currentSets = rule.combination.sets ?? []
-              const setsChanged = replaceWithSets ? !areSetEntriesEqual(currentSets, nextSets) : false
+              const setsChanged = replaceWithSets ? !areArtifactSetSelectionsEqual(currentSets, nextSets) : false
               if (!metaChanged && !setsChanged) return rule
               mutated = true
               return {

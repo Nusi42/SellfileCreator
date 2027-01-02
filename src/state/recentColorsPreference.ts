@@ -4,6 +4,7 @@
  * Tracks the last N colors committed via any ColorField so the picker can show
  * them as quick-pick swatches instead of a static preset list.
  */
+import { arraysEqual } from '../lib/array'
 import { createLocalStorageStore } from './localStorageStore'
 
 /** Maximum number of recent colors retained. */
@@ -39,7 +40,7 @@ const recentColorsStore = createLocalStorageStore<string[]>({
   },
   serialize: (value) => JSON.stringify(value),
   // Shallow array equality — avoids re-renders when content is unchanged.
-  equals: (a, b) => a.length === b.length && a.every((c, i) => c === b[i]),
+  equals: arraysEqual,
 })
 
 /** React hook: returns the list of recently-committed colors (most-recent first). */

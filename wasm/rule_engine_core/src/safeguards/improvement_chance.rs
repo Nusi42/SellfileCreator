@@ -10,6 +10,7 @@ use super::{
     safeguard_compute_score,
     safeguard_count_key_from_parts,
     safeguard_is_activation_off,
+    safeguard_is_real_stat_variant,
     safeguard_matches_selection,
     // Already-pub functions.
     safeguard_normalize_substat_match,
@@ -44,7 +45,6 @@ use crate::{
     SAFEGUARD_SUBSTAT_PER_SUBSTAT,
     // Stat variant constants from generated_domain_constants.
     STAT_VARIANT_ACC,
-    STAT_VARIANT_ANY,
     STAT_VARIANT_ATK_FLAT,
     STAT_VARIANT_ATK_PERCENT,
     STAT_VARIANT_CDMG,
@@ -54,7 +54,6 @@ use crate::{
     STAT_VARIANT_HP_FLAT,
     STAT_VARIANT_HP_PERCENT,
     STAT_VARIANT_RES,
-    STAT_VARIANT_ROLL_COUNT,
     STAT_VARIANT_SPD,
     // Per-star substat roll ranges for two-value branching.
     SUBSTAT_ROLL_RANGES_BY_STAR,
@@ -1747,16 +1746,9 @@ fn normalize_selected_substats(substats: &[i64]) -> Vec<i64> {
     let mut seen = HashSet::<i64>::new();
     let mut out = Vec::<i64>::new();
     for &variant in substats {
-        if variant <= 0 {
-            continue;
+        if safeguard_is_real_stat_variant(variant) && seen.insert(variant) {
+            out.push(variant);
         }
-        if variant == STAT_VARIANT_ANY || variant == STAT_VARIANT_ROLL_COUNT {
-            continue;
-        }
-        if !seen.insert(variant) {
-            continue;
-        }
-        out.push(variant);
     }
     out
 }

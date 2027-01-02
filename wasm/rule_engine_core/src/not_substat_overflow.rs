@@ -68,6 +68,11 @@ fn substat_entry(variant: i64, condition: &str, value: f64) -> RuleSubRaw {
     }
 }
 
+/// The entry that only asks for a variant's presence, whatever its value.
+pub(crate) fn presence_substat_entry(variant: i64) -> RuleSubRaw {
+    substat_entry(variant, ">=", PRESENCE_THRESHOLD)
+}
+
 /// The ¬ entry for a variant.
 pub(crate) fn not_substat_entry(variant: i64) -> RuleSubRaw {
     substat_entry(variant, CONDITION_NOT, 0.0)
@@ -217,10 +222,7 @@ pub(crate) fn expand_rule_for_not_substats(rule: &RuleRaw, not_variants: &[i64])
                 let mut row = base.clone();
                 row.LVLForCheck = Some(level);
                 row.Rarity = Some(rarity);
-                let entries: Vec<RuleSubRaw> = fillers
-                    .iter()
-                    .map(|&v| substat_entry(v, ">=", PRESENCE_THRESHOLD))
-                    .collect();
+                let entries: Vec<RuleSubRaw> = fillers.iter().map(|&v| presence_substat_entry(v)).collect();
                 fill_wildcard_slots(&mut row, &entries);
                 out.push(row);
             }

@@ -9,6 +9,7 @@ import {
   type MergedRulesComponents,
 } from '../lib/merge'
 import { isRecipeOwnedRuleId } from '../lib/ruleRecipeIndex'
+import { arraysEqual } from '../lib/array'
 import { recipesForRuleBuild, recipeNamesForExport } from '../lib/ruleCacheHelpers'
 import { composeRuleCacheKey } from './ruleCacheKey'
 import { computeExportedHsfFingerprint } from '../lib/hsfIO'
@@ -110,7 +111,7 @@ const mergedOutputSignatureEquals = (a: MergedOutputSignature | null, b: MergedO
   && a.mergedCount === b.mergedCount
   && a.recipeKey === b.recipeKey
   && a.detectionKey === b.detectionKey
-  && keysEqual(a.keys, b.keys)
+  && arraysEqual(a.keys, b.keys)
 
 // Signature of the most recently SENT full rule payload (null until the first send).
 let lastSentSignature: MergedOutputSignature | null = null
@@ -161,16 +162,6 @@ let lastConfiguredBaselineCount: number | null = null
 // Reset the configured-key sentinel so the next detection-phase configure runs unconditionally.
 // Called by buildPipelineMatches after it loads the FINAL ruleset into the engine.
 const invalidateConfiguredKey = (): void => { lastConfiguredKey = null }
-
-// O(N) element-wise comparison; no allocation.
-// V8 terminates at pointer equality for identical strings (common case for large fingerprints).
-const keysEqual = (a: string[], b: string[]): boolean => {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false
-  }
-  return true
-}
 
 // Fingerprint of the safeguard detection snapshot that drives placeholder-rule injection.
 // Two snapshots with the same key produce identical injected rules in mergedRulesFinal.
