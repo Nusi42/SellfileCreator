@@ -52,6 +52,7 @@ mod hsf_full_selected_fallback;
 mod hsf_intro_execution;
 mod hsf_intro_mode_plan;
 mod hsf_level_combo_execution;
+mod not_substat_overflow;
 // Gear ingest: the single definition of the raw-gear -> rule-engine normalisation
 // rules (fixed-point rounding, level snapping, setless-accessory sentinel).
 pub mod gear_ingest;

@@ -3,11 +3,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { buildHsfRules, type BuilderRecipe } from '../../src/lib/hsfBuilder.js'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { buildHsfRules, defaultSubstatTargets, type BuilderRecipe } from '../../src/lib/hsfBuilder.js'
+import { parseSfcText } from '../../src/lib/sfcIO.js'
+import { resolveAllowedSubstatsForSlotsAndMains } from '../../src/lib/statCompatibility.js'
 import { normalizeRollBoundsEntry, rollBoundsEqual } from '../../src/components/builderPanel/substatMenuHelpers.js'
 import { RankCode, RarityCode, StatVariant, ArtifactSet, ArtifactType, type RankValue, type LevelMilestone } from '../../src/lib/types.js'
 import { isMilestoneThresholdsActive } from '../../src/lib/recipeNormalization.js'
-import { warmupWasmRuleEngine } from '../../src/lib/wasm/wasmRuleEngine.js'
+import {
+  configureWasmRuleEngineWithLoadedWasm,
+  evaluateWasmRuleEngineItemsWithLoadedWasm,
+  warmupWasmRuleEngine,
+} from '../../src/lib/wasm/wasmRuleEngine.js'
 import { evaluateMatchesByRecipe, type TestItem } from '../../src/lib/ruleEval.js'
 import type { HsfRuleWithRecipe } from '../../src/lib/merge.js'
 
@@ -246,49 +254,106 @@ test('¬ recipe: item WITHOUT the forbidden stat matches a rule', async () => {
 
 // ─── slot-budget enforcement ──────────────────────────────────────────────────
 
-test('5 not substats produce 0 rules — overflow impossible in 4-slot HSF rule', async () => {
-  await warmupWasmRuleEngine()
-  const recipe = base({
-    substatsV: [StatVariant.SPD, StatVariant.CR, StatVariant.HP, StatVariant.DEF, StatVariant.ATK],
-    substatRollBoundsV: {
-      [StatVariant.SPD]: { not: true },
-      [StatVariant.CR]: { not: true },
-      [StatVariant.HP]: { not: true },
-      [StatVariant.DEF]: { not: true },
-      [StatVariant.ATK]: { not: true },
-    },
-    minCount: 1,
+// A recipe can ask for more than the four substat slots an HSF rule has. The builder then
+// rewrites it into several plain rows. Each case is checked against its own definition: the
+// same recipe WITHOUT the "not" stats keeps the piece, and the piece has none of them.
+
+const subsets = (pool: readonly number[], size: number): number[][] =>
+  size === 0 ? [[]] : pool.flatMap((v, i) => subsets(pool.slice(i + 1), size - 1).map((rest) => [v, ...rest]))
+
+// Substats a piece shows: its rarity's starting count, raised by level steps (Epic: 3, then 4 at +16).
+const substatCount = (rarity: number, level: number): number => Math.max(Math.min(rarity - 1, 4), level / 4)
+
+// Rolls per substat position; enough spread to sit on both sides of every roll floor.
+const ROLL_SPREADS = [[0, 0, 0, 0], [1, 0, 0, 0], [0, 0, 1, 1], [1, 1, 1, 0], [0, 1, 1, 1], [3, 0, 0, 0], [0, 2, 2, 0], [2, 1, 0, 1]]
+
+const everyPiece = (slot: number, main: number, rank: number): TestItem[] => {
+  const minima = defaultSubstatTargets()
+  const values = (rank === 5 ? minima.five : minima.six) as Record<number, number>
+  const pool = resolveAllowedSubstatsForSlotsAndMains({ slots: [slot as never], mainStats: [main as never] })
+  return [1, 2, 3, 4, 5, 6].flatMap((rarity) => [0, 4, 8, 12, 16].flatMap((level) =>
+    subsets(pool, substatCount(rarity, level)).flatMap((subs) =>
+      ROLL_SPREADS.slice(0, level === 0 ? 2 : undefined).map((rolls) => ({
+        slot, set: ArtifactSet.Merciless, rank, rarity, level, main,
+        subValues: Object.fromEntries(subs.map((v, i) => [v, (values[v] ?? 1) * (1 + (rolls[i] ?? 0))])),
+      } as unknown as TestItem)))))
+}
+
+// Compares the recipe with its definition over every piece; returns how many it kept and refused.
+const assertMatchesDefinition = (recipe: BuilderRecipe, pieces: TestItem[]): { kept: number; refused: number } => {
+  const bounds = recipe.substatRollBoundsV ?? {}
+  const isNot = (v: number): boolean => bounds[v]?.not === true
+  const forbidden = (recipe.substatsV ?? []).filter(isNot)
+  const positive: BuilderRecipe = {
+    ...recipe,
+    substatsV: (recipe.substatsV ?? []).filter((v) => !isNot(v)),
+    substatRollBoundsV: Object.fromEntries(Object.entries(bounds).filter(([v]) => !isNot(Number(v)))),
+  }
+  const rules = buildHsfRules(recipe)
+  for (const rule of rules) assert.equal(rule.Substats?.length, 4, 'an HSF rule has exactly four substat slots')
+  const evaluate = (list: ReturnType<typeof buildHsfRules>) => {
+    configureWasmRuleEngineWithLoadedWasm({
+      rules: list.map((rule) => ({ ...rule, RecipeID: 1 })) as HsfRuleWithRecipe[],
+      recipeModes: ['active'],
+    })
+    return evaluateWasmRuleEngineItemsWithLoadedWasm({ items: pieces.map((item, itemId) => ({ itemId, item })) as never })
+      .map((row) => row.firstMatch != null)
+  }
+  const wanted = evaluate(buildHsfRules(positive))
+  const actual = evaluate(rules)
+  let kept = 0
+  let refused = 0
+  pieces.forEach((piece, i) => {
+    const has = forbidden.some((v) => (piece.subValues?.[v as never] ?? 0) > 0)
+    assert.equal(actual[i], Boolean(wanted[i]) && !has, JSON.stringify(piece))
+    if (actual[i]) kept += 1
+    else if (wanted[i]) refused += 1
   })
-  assert.equal(buildHsfRules(recipe).length, 0, 'expected 0 rules — 5 "not" substats overflow 4 slots')
+  return { kept, refused }
+}
+
+const nots = (...variants: number[]): Record<number, { not: true }> =>
+  Object.fromEntries(variants.map((v) => [v, { not: true as const }]))
+
+test('recipes that need more than four slots still follow their definition', async () => {
+  await warmupWasmRuleEngine()
+  const { SPD, CR, HP, HP_FLAT, DEF, ATK, CDMG, RES } = StatVariant
+  const cases: Array<[string, Partial<BuilderRecipe>, number, number]> = [
+    ['5 not, no positive', { substatsV: [SPD, CR, HP, DEF, ATK], substatRollBoundsV: nots(SPD, CR, HP, DEF, ATK), rarityMode: 'manual' as never }, ArtifactType.Chestplate, StatVariant.ATK_FLAT],
+    ['4 not + 1 positive', { substatsV: [SPD, CR, HP, DEF, ATK], substatRollBoundsV: nots(CR, HP, DEF, ATK) }, ArtifactType.Boots, StatVariant.ATK_FLAT],
+    ['3 not + 2 positives', { substatsV: [SPD, ATK, CR, HP, DEF], substatRollBoundsV: nots(CR, HP, DEF), minCount: 2 }, ArtifactType.Gauntlets, StatVariant.ATK_FLAT],
+    ['2 not + 3 auto-counted positives', { substatsV: [CDMG, DEF, SPD, HP, HP_FLAT], substatRollBoundsV: nots(HP, HP_FLAT), minCount: 3, autoMinCount: true }, ArtifactType.Shield, StatVariant.DEF_FLAT],
+    ['2 not + 4 positives', { substatsV: [CDMG, DEF, SPD, RES, HP, HP_FLAT], substatRollBoundsV: nots(HP, HP_FLAT), minCount: 4 }, ArtifactType.Shield, StatVariant.DEF_FLAT],
+  ]
+  for (const [name, overrides, slot, main] of cases) {
+    const recipe = base({ ...overrides, artifactTypes: [slot as never] })
+    const { kept } = assertMatchesDefinition(recipe, everyPiece(slot, main, 6))
+    assert.ok(kept > 0, `${name}: keeps something`)
+  }
 })
 
-test('4 not + 1 positive with minCount=1 produce 0 rules — no room for the positive', async () => {
+test('every Titus recipe of the lategame preset refuses HP and HP%', async () => {
   await warmupWasmRuleEngine()
-  const recipe = base({
-    substatsV: [StatVariant.SPD, StatVariant.CR, StatVariant.HP, StatVariant.DEF, StatVariant.ATK],
-    substatRollBoundsV: {
-      [StatVariant.CR]: { not: true },
-      [StatVariant.HP]: { not: true },
-      [StatVariant.DEF]: { not: true },
-      [StatVariant.ATK]: { not: true },
-    },
-    minCount: 1,
-  })
-  assert.equal(buildHsfRules(recipe).length, 0, 'expected 0 rules — 4 "not" leave no slot for positive')
-})
-
-test('3 not + 2 positives with minCount=2 produce 0 rules — 2+3=5 exceeds 4 slots', async () => {
-  await warmupWasmRuleEngine()
-  const recipe = base({
-    substatsV: [StatVariant.SPD, StatVariant.ATK, StatVariant.CR, StatVariant.HP, StatVariant.DEF],
-    substatRollBoundsV: {
-      [StatVariant.CR]: { not: true },
-      [StatVariant.HP]: { not: true },
-      [StatVariant.DEF]: { not: true },
-    },
-    minCount: 2,
-  })
-  assert.equal(buildHsfRules(recipe).length, 0, 'expected 0 rules — minCount=2 + 3 not = 5 > 4')
+  const text = readFileSync(resolve(process.cwd(), 'presets/lategame.sfc'), 'utf-8')
+  const titus = parseSfcText(text, { metasets: [], substatTargets: defaultSubstatTargets() }).recipes.filter((r) => r.appearance?.name === 'Damage - Limited Sets (Titus)' && r.exportMode !== 'separator')
+  assert.ok(titus.length > 0, 'the preset ships Titus recipes')
+  // The main stat each slot is checked with; the recipes name one only where it can vary.
+  const fixedMain: Record<number, number> = {
+    [ArtifactType.Helmet]: StatVariant.HP_FLAT,
+    [ArtifactType.Shield]: StatVariant.DEF_FLAT,
+    [ArtifactType.Weapon]: StatVariant.ATK_FLAT,
+  }
+  for (const recipe of titus) {
+    for (const v of [StatVariant.HP, StatVariant.HP_FLAT]) {
+      assert.equal(recipe.substatRollBoundsV?.[v]?.not, true, 'the recipe forbids both HP stats')
+    }
+    for (const slot of recipe.artifactTypes ?? []) {
+      const main = recipe.mainStatsV?.[0] ?? fixedMain[slot]
+      assert.ok(main != null, 'a main stat to check with')
+      const { kept, refused } = assertMatchesDefinition(recipe, everyPiece(slot, main, recipe.rankCode))
+      assert.ok(kept > 0 && refused > 0, `slot ${slot}: keeps and refuses something`)
+    }
+  }
 })
 
 test('3 not + 2 positives with minCount=1 generate valid rules (1 positive + 3 not each)', async () => {

@@ -4048,6 +4048,18 @@
           "rollBounds": {
             "any": true
           }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
+          }
         }
       ],
       "autoRarityThreshold": "epic",
@@ -4099,6 +4111,18 @@
           "fixed": true,
           "rollBounds": {
             "any": true
+          }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
           }
         }
       ],
@@ -4157,6 +4181,18 @@
           "rollBounds": {
             "any": true
           }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
+          }
         }
       ],
       "autoRarityThreshold": "epic",
@@ -4203,6 +4239,18 @@
           "rollBounds": {
             "any": true
           }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
+          }
         }
       ],
       "autoRarityThreshold": "epic",
@@ -4248,6 +4296,18 @@
           "fixed": true,
           "rollBounds": {
             "any": true
+          }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
           }
         }
       ],
@@ -4313,6 +4373,18 @@
           "rollBounds": {
             "any": true
           }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
+          }
         }
       ],
       "autoRarityThreshold": "epic",
@@ -4369,6 +4441,18 @@
           "stat": "RES",
           "rollBounds": {
             "any": true
+          }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
           }
         }
       ],
@@ -4428,6 +4512,18 @@
           "rollBounds": {
             "any": true
           }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
+          }
         }
       ],
       "autoRarityThreshold": "epic",
@@ -4485,6 +4581,18 @@
           "stat": "RES",
           "rollBounds": {
             "any": true
+          }
+        },
+        {
+          "stat": "HP",
+          "rollBounds": {
+            "not": true
+          }
+        },
+        {
+          "stat": "HP%",
+          "rollBounds": {
+            "not": true
           }
         }
       ],

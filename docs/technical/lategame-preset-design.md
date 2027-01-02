@@ -231,11 +231,15 @@ CR%, which sold that gear. Two additions cover it, for **Merciless and Zeal only
   (CDMG% main, DEF% rolls) and chest/boots (DEF% main, CDMG% rolls) need 2. Helmets and shields
   have two 6★ rows because the roll floor counts only the `minCount` substats of a row: one counts
   a third stat (SPD/RES), the other CDMG% + DEF% alone. All carry the `limited` tag, so the
-  "Keep 5★ limited sets" toggle moves the 5★ rows to 6★ with the rest.
+  "Keep 5★ limited sets" toggle moves the 5★ rows to 6★ with the rest. Every row also forbids HP
+  and HP%, which are wasted on a DEF-based attacker. On shields the three-stat rows then need five
+  substat slots, so the builder writes them as several rows (see
+  [Roll Semantics](rules-and-data.md#roll-semantics-builder)).
 - **Safeguards `Protect: Damage - No Speed (Titus)`**: one each for helmet/shield, weapon and
   chest/boots. They rank without CR%, so a CR% piece cannot take the place. Gloves need none: the
   plain `Protect: Damage - No Speed` CDMG% gloves rule already ranks DEF% first. They carry the
   `damage` tag and no factor tag, so activation and the 6★ clamp apply and the count stays 1.
+  They cannot forbid HP: when nothing better exists, the one piece they keep may carry it.
 
 `(Titus)` is a deliberate exception to the stat-only parens above: the build is known by the
 champion, as with `(Bomber)`.

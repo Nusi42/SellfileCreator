@@ -19,7 +19,7 @@ use crate::hsf_branch_execution::execute_hsf_branch_runtime_core;
 use crate::hsf_branch_execution::ExecuteHsfBranchRuntimeIn;
 use crate::hsf_builder_core::{scale_to_wire_units, to_hsf_wire_value};
 use crate::level_order_value;
-use crate::safeguards::safeguard_variant_to_sub;
+use crate::not_substat_overflow::{expand_rules_for_not_substats, fill_wildcard_slots, not_substat_entry};
 use crate::sort_artifact_types_in_place;
 use crate::BuildHsfComboBoundsIn;
 use crate::BuildHsfComboTargetEntryIn;
@@ -33,40 +33,6 @@ use crate::RuleSubRaw;
 use crate::HSF_SUBSTAT_SLOT_COUNT;
 use crate::LEVEL_ANY_SENTINEL;
 use crate::STAT_ID_ANY;
-
-// Build the RuleSubRaw entries for "not" substats once per runtime call.
-fn build_not_substat_entries(not_substats_v: &[i32]) -> Vec<RuleSubRaw> {
-    not_substats_v
-        .iter()
-        .map(|&variant| {
-            let (sub_id, sub_is_flat) = safeguard_variant_to_sub(variant as i64);
-            RuleSubRaw {
-                ID: Some(sub_id),
-                Value: Some(0.0),
-                IsFlat: Some(sub_is_flat),
-                NotAvailable: Some(false),
-                Condition: Some(std::sync::Arc::from("¬")),
-            }
-        })
-        .collect()
-}
-
-// Place "not" substat entries into a rule by replacing wildcard slots (ID == -1).
-// HSF rules have exactly 4 substat slots; appending beyond that produces invalid
-// rules that RSL Helper ignores. Each ¬ entry consumes one wildcard slot in-order.
-fn append_not_substats(rule: &mut RuleRaw, entries: &[RuleSubRaw]) {
-    if entries.is_empty() {
-        return;
-    }
-    let substats = rule.Substats.get_or_insert_with(Vec::new);
-    for entry in entries {
-        // Replace the first remaining wildcard slot so the total stays at ≤ 4.
-        if let Some(pos) = substats.iter().position(|s| s.ID.unwrap_or(-1) == -1) {
-            substats[pos] = entry.clone();
-        }
-        // No wildcard available — the rule is already at capacity; skip silently.
-    }
-}
 
 // Builder prep payload moves selected/fixed pool normalization and base-target map
 // preparation out of hsfBuilder.ts so TS no longer loops large variant sets.
@@ -452,7 +418,8 @@ pub struct BuildHsfRulesRuntimeIn {
     pub required_v: Vec<i32>,
     pub optional_pool_v: Vec<i32>,
     pub selected_pool_v: Vec<i32>,
-    // Substats that must be absent from the item (Condition "¬"). Always appended to every rule.
+    // Substats that must be absent from the item: Condition "¬", or an equivalent split into
+    // several rows when a rule has no slot left for it (not_substat_overflow.rs).
     #[serde(default)]
     pub not_substats_v: Vec<i32>,
     pub flex_active: bool,
@@ -719,32 +686,58 @@ fn execute_hsf_builder_runtime_core(input: &ExecuteHsfBuilderRuntimeIn) -> Resul
 }
 
 // Full builder runtime core (post-prep) keeps one-call orchestration in Rust.
+//
+// "Not" substats share the four HSF slots with the positive ones. When both fit, every rule
+// gets its ¬ entries; when they do not, the positive rules are built on their own and then
+// rewritten into rows that exclude the same gear without needing a fifth slot.
 fn build_hsf_rules_runtime_core(input: &BuildHsfRulesRuntimeIn) -> Result<ExecuteHsfBuilderRuntimeOut, String> {
+    let positives_needed = if input.selected_pool_v.is_empty() {
+        0
+    } else {
+        input.min_target_count.max(0) as usize
+    };
+    if positives_needed + input.not_substats_v.len() <= HSF_SUBSTAT_SLOT_COUNT {
+        return build_hsf_rules_with_not_slots(input, &input.not_substats_v);
+    }
+    let positive = build_hsf_rules_with_not_slots(input, &[])?;
+    let not_variants: Vec<i64> = input.not_substats_v.iter().map(|&v| i64::from(v)).collect();
+    let limit = input.emission_limit.filter(|value| *value > 0);
+    let (expanded, limit_hit) = expand_rules_for_not_substats(&positive.rules, &not_variants, limit);
+    // Splitting by rarity can leave a row next to a looser one; the shared finalizer drops it.
+    let emission_meta = expanded
+        .iter()
+        .enumerate()
+        .map(|(seq, rule)| BuilderFinalizeEmissionMetaIn {
+            level_idx: level_order_value(rule.LVLForCheck),
+            branch_idx: 0,
+            seq: seq as i64,
+        })
+        .collect();
+    let rules = finalize_builder_rules_core(expanded, emission_meta)
+        .map_err(|error| format!("Failed to finalize rows for excluded substats: {error}"))?;
+    Ok(ExecuteHsfBuilderRuntimeOut {
+        rules,
+        limit_hit: limit_hit || positive.limit_hit,
+    })
+}
+
+// Build the rules with `not_substats_v` as ¬ entries. The caller guarantees they fit.
+fn build_hsf_rules_with_not_slots(
+    input: &BuildHsfRulesRuntimeIn,
+    not_substats_v: &[i32],
+) -> Result<ExecuteHsfBuilderRuntimeOut, String> {
     // Build selector-only base rule once for both presence and branch runtime.
     let base_rule = build_hsf_rules_base_rule(input);
     // Normalize positive limits once; non-positive values mean "no limit".
     let emission_limit = input.emission_limit.filter(|value| *value > 0);
 
     // Pre-build "not" substat entries once so every rule can clone them cheaply.
-    let not_substat_entries: Vec<RuleSubRaw> = build_not_substat_entries(&input.not_substats_v);
-
-    // Enforce the 4-slot budget: "not" substats occupy wildcard slots.
-    // If "not" entries alone overflow 4 slots, no rule can be expressed.
-    let not_count = not_substat_entries.len();
-    if not_count > HSF_SUBSTAT_SLOT_COUNT {
-        return Ok(ExecuteHsfBuilderRuntimeOut {
-            rules: vec![],
-            limit_hit: false,
-        });
-    }
-    let available_positive_slots = (HSF_SUBSTAT_SLOT_COUNT - not_count) as i32;
-    // If the minimum required positives can't fit alongside "not" substats, emit 0 rules.
-    if !input.selected_pool_v.is_empty() && input.min_target_count > available_positive_slots {
-        return Ok(ExecuteHsfBuilderRuntimeOut {
-            rules: vec![],
-            limit_hit: false,
-        });
-    }
+    let not_substat_entries: Vec<RuleSubRaw> = not_substats_v
+        .iter()
+        .map(|&variant| not_substat_entry(i64::from(variant)))
+        .collect();
+    // ¬ entries occupy wildcard slots, so they reduce what the positives may use.
+    let available_positive_slots = HSF_SUBSTAT_SLOT_COUNT.saturating_sub(not_substat_entries.len()) as i32;
     // Cap max_target_count to prevent flex combos from consuming "not" substat slots.
     let effective_max_target_count = input.max_target_count.min(available_positive_slots);
 
@@ -761,7 +754,7 @@ fn build_hsf_rules_runtime_core(input: &BuildHsfRulesRuntimeIn) -> Result<Execut
         let mut emission_meta = Vec::<BuilderFinalizeEmissionMetaIn>::new();
         let mut next_seq = 0i64;
         for mut rule in emitted {
-            append_not_substats(&mut rule, &not_substat_entries);
+            fill_wildcard_slots(&mut rule, &not_substat_entries);
             let limit_hit = push_builder_runtime_rule(
                 rule,
                 0,
@@ -856,7 +849,7 @@ fn build_hsf_rules_runtime_core(input: &BuildHsfRulesRuntimeIn) -> Result<Execut
     // Append "not" substats (Condition "¬") to every generated rule.
     if !not_substat_entries.is_empty() {
         for rule in &mut result.rules {
-            append_not_substats(rule, &not_substat_entries);
+            fill_wildcard_slots(rule, &not_substat_entries);
         }
     }
     Ok(result)

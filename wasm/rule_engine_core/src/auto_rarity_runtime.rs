@@ -123,7 +123,7 @@ pub(crate) fn auto_rarity_count_levels_up_to_mask(mask: i64, ceiling: i64) -> i6
 }
 
 // Presence helper mirrors hsfBuilder.ts early-level base+addition model.
-fn auto_rarity_present_at_level(rarity_code: i64, level: i64) -> i64 {
+pub(crate) fn auto_rarity_present_at_level(rarity_code: i64, level: i64) -> i64 {
     // Resolve the rarity-specific addition schedule from shared constants.
     let additions_mask = auto_rarity_addition_mask_for_code(rarity_code);
     // Count total additions to derive the +0 baseline substat count.
