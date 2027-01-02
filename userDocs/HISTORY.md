@@ -1,6 +1,33 @@
 ﻿Sellfile Creator Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.0.51 — 2027-01-02
+English:
+- **New: The Midgame to Endgame preset now keeps Merciless and Zeal gear with CDMG% and DEF% for Titus**, which it used to sell. There are new recipes for all six artifact slots and three matching safeguards, and none of them wants HP or HP%. Your account level and 5★ answers apply to them too.
+- **New: Safeguards can now forbid substats.** Left-click a substat to want it, right-click to forbid it. A piece with a forbidden substat is never kept by that safeguard, and a possible later roll into it does not count toward the improvement chance.
+- **Changed: A safeguard created from a recipe now forbids the substats the recipe forbids**, instead of asking for them.
+- **Fixed: Recipes with more than four substats, counting the forbidden ones, produced no rules at all.** They now work, both in the app and in the exported file.
+- **Fixed: With Flex on, recipes with forbidden substats could miss good pieces** whose rolls were spread over several wanted substats. Some of these recipes now export more rows.
+- **Fixed: In the Midgame to Endgame preset, an account level stayed ticked after you changed one of the answers it sets.** It now unticks, and your other answers stay as they are.
+- **Changed: Each account level in that preset now sets every question**, so a ticked level always means the same setup. Your saved answers are kept.
+- **Fixed: With several safeguards selected, the clear buttons for substats, main stats and slots did not clear them all.** The markers on those sections now show the state of the whole selection too.
+- **Fixed: Clearing the set list while editing several recipes at once now really clears the sets.**
+- **Fixed: Resetting a safeguard stayed available even when it already matched your defaults**, and saved safeguard defaults could lose "Ignore previous safeguards".
+- **Fixed: For tools using the decision library**, the "safeguarded" result and the named rule now match what the app shows when a recipe is set to be ignored by safeguards. Keep and sell results were already correct.
+
+Deutsch:
+- **Neu: Das Midgame-bis-Endgame-Preset behält jetzt Gnadenlos- und Elan-Ausrüstung mit CDMG% und DEF% für Titus**, die es bisher verkauft hat. Dazu gibt es neue Rezepte für alle sechs Artefaktplätze und drei passende Schutzregeln, und keine davon will HP oder HP%. Deine Account-Stufe und deine Antworten zu 5★ gelten auch für sie.
+- **Neu: Schutzregeln können jetzt Unterwerte verbieten.** Linksklick auf einen Unterwert verlangt ihn, Rechtsklick verbietet ihn. Ein Teil mit verbotenem Unterwert wird von dieser Schutzregel nie behalten, und ein möglicher späterer Wurf darauf zählt nicht zur Verbesserungschance.
+- **Geändert: Eine aus einem Rezept erstellte Schutzregel verbietet jetzt die Unterwerte, die das Rezept verbietet**, statt sie zu verlangen.
+- **Behoben: Rezepte mit mehr als vier Unterwerten, die verbotenen mitgezählt, erzeugten gar keine Regeln.** Sie funktionieren jetzt, in der App und in der exportierten Datei.
+- **Behoben: Mit „Flex: An“ konnten Rezepte mit verbotenen Unterwerten gute Teile übersehen**, deren Würfe auf mehrere gewünschte Unterwerte verteilt waren. Manche dieser Rezepte exportieren jetzt mehr Zeilen.
+- **Behoben: Im Midgame-bis-Endgame-Preset blieb eine Account-Stufe angehakt, obwohl du eine ihrer Antworten geändert hattest.** Der Haken verschwindet jetzt, deine übrigen Antworten bleiben.
+- **Geändert: Jede Account-Stufe dieses Presets beantwortet jetzt alle Fragen**, sodass eine angehakte Stufe immer dieselbe Einstellung bedeutet. Deine gespeicherten Antworten bleiben erhalten.
+- **Behoben: Bei mehreren ausgewählten Schutzregeln leerten die Löschen-Knöpfe für Unterwerte, Hauptwerte und Plätze nicht alle.** Auch die Markierungen dieser Abschnitte zeigen jetzt den Stand der ganzen Auswahl.
+- **Behoben: Leerst du beim gleichzeitigen Bearbeiten mehrerer Rezepte die Set-Liste, werden die Sets jetzt wirklich entfernt.**
+- **Behoben: Das Zurücksetzen einer Schutzregel blieb möglich, obwohl sie schon deinen Standardwerten entsprach**, und gespeicherte Standardwerte konnten „Vorherige Schutzregeln ignorieren“ verlieren.
+- **Behoben: Für Tools, die die Entscheidungsbibliothek nutzen**, passen das Ergebnis „safeguarded“ und die genannte Regel jetzt zur Anzeige der App, wenn ein Rezept von Schutzregeln ignoriert werden soll. Behalten und Verkaufen war schon richtig.
+
 ## v1.0.50 — 2026-12-13
 English:
 - **New: A slider in the Midgame to Endgame preset's accessories section sets how many unique rings, amulets and banners you keep per set and faction.** Rings use the slider value, amulets one more and banners two more. Switching it off also stops keeping one unique accessory per main stat.
