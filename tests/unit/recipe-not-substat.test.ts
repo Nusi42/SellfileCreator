@@ -377,23 +377,41 @@ test('3 not + 2 positives with minCount=1 generate valid rules (1 positive + 3 n
   }
 })
 
-test('flex + 3 not caps maxTargetCount so no "not" entries are dropped', async () => {
+// Flex also builds combinations wider than minCount. Those can overflow the four slots while the
+// narrowest ones fit, so each rule is rewritten on its own and no combination may get lost.
+test('flex combinations wider than the free slots still follow the definition', async () => {
   await warmupWasmRuleEngine()
+  const { SPD, CR, HP, HP_FLAT, DEF, ATK, CDMG, RES } = StatVariant
+  // The roll floor is what makes wide combinations matter: three stats with one extra roll
+  // each reach it although no two of them do.
+  const flex: Partial<BuilderRecipe> = { autoSubstatFlex: true, autoMinRequiredRolls: false, minRequiredRolls: 3 }
+  const cases: Array<[string, Partial<BuilderRecipe>, number, number]> = [
+    ['2 not + at least 2 of 4', { substatsV: [CDMG, DEF, SPD, RES, HP, HP_FLAT], substatRollBoundsV: nots(HP, HP_FLAT), minCount: 2 }, ArtifactType.Shield, StatVariant.DEF_FLAT],
+    ['3 not + at least 1 of 2', { substatsV: [SPD, ATK, CR, HP, DEF], substatRollBoundsV: nots(CR, HP, DEF), minCount: 1 }, ArtifactType.Gauntlets, StatVariant.ATK_FLAT],
+    ['1 not + at least 2 of 4, one locked', { substatsV: [SPD, CR, CDMG, ATK, HP], fixedSubstatsV: [SPD], substatRollBoundsV: nots(HP), minCount: 2 }, ArtifactType.Boots, StatVariant.ATK_FLAT],
+  ]
+  for (const [name, overrides, slot, main] of cases) {
+    const recipe = base({ ...flex, ...overrides, artifactTypes: [slot as never] })
+    const { kept, refused } = assertMatchesDefinition(recipe, everyPiece(slot, main, 6))
+    assert.ok(kept > 0 && refused > 0, `${name}: keeps and refuses something`)
+  }
+})
+
+test('flex keeps the compact "not" form for every combination that fits', async () => {
+  await warmupWasmRuleEngine()
+  const { SPD, ATK, CR, HP, DEF } = StatVariant
+  // Without a roll floor one wanted stat decides alone, so wider rows would only repeat it.
   const recipe = base({
-    substatsV: [StatVariant.SPD, StatVariant.ATK, StatVariant.CR, StatVariant.HP, StatVariant.DEF],
-    substatRollBoundsV: {
-      [StatVariant.CR]: { not: true },
-      [StatVariant.HP]: { not: true },
-      [StatVariant.DEF]: { not: true },
-    },
+    substatsV: [SPD, ATK, CR, HP, DEF],
+    substatRollBoundsV: nots(CR, HP, DEF),
     minCount: 1,
     autoSubstatFlex: true,
   })
   const rules = buildHsfRules(recipe)
   assert(rules.length > 0, 'expected rules to be generated with flex enabled')
   for (const rule of rules) {
-    const nots = rule.Substats?.filter(s => s.Condition === '¬') ?? []
-    assert.equal(nots.length, 3, `all 3 "not" substats must appear in every flex rule: ${JSON.stringify(rule.Substats)}`)
+    const notEntries = rule.Substats?.filter(s => s.Condition === '¬') ?? []
+    assert.equal(notEntries.length, 3, `all 3 "not" substats must appear: ${JSON.stringify(rule.Substats)}`)
   }
 })
 

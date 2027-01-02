@@ -687,16 +687,12 @@ fn execute_hsf_builder_runtime_core(input: &ExecuteHsfBuilderRuntimeIn) -> Resul
 
 // Full builder runtime core (post-prep) keeps one-call orchestration in Rust.
 //
-// "Not" substats share the four HSF slots with the positive ones. When both fit, every rule
-// gets its ¬ entries; when they do not, the positive rules are built on their own and then
-// rewritten into rows that exclude the same gear without needing a fifth slot.
+// "Not" substats share the four HSF slots with the positive ones. When even the widest
+// combination leaves room, every rule gets its ¬ entries. Otherwise the positive rules are
+// built on their own, and each one that has no room is rewritten into rows that exclude the
+// same gear without needing a fifth slot.
 fn build_hsf_rules_runtime_core(input: &BuildHsfRulesRuntimeIn) -> Result<ExecuteHsfBuilderRuntimeOut, String> {
-    let positives_needed = if input.selected_pool_v.is_empty() {
-        0
-    } else {
-        input.min_target_count.max(0) as usize
-    };
-    if positives_needed + input.not_substats_v.len() <= HSF_SUBSTAT_SLOT_COUNT {
+    if widest_positive_combo(input) + input.not_substats_v.len() <= HSF_SUBSTAT_SLOT_COUNT {
         return build_hsf_rules_with_not_slots(input, &input.not_substats_v);
     }
     let positive = build_hsf_rules_with_not_slots(input, &[])?;
@@ -721,7 +717,22 @@ fn build_hsf_rules_runtime_core(input: &BuildHsfRulesRuntimeIn) -> Result<Execut
     })
 }
 
-// Build the rules with `not_substats_v` as ¬ entries. The caller guarantees they fit.
+// The most positive substats one rule of this recipe can name.
+fn widest_positive_combo(input: &BuildHsfRulesRuntimeIn) -> usize {
+    if input.selected_pool_v.is_empty() {
+        return 0;
+    }
+    let min_count = input.min_target_count.max(0) as usize;
+    if !input.flex_active {
+        return min_count;
+    }
+    // Flex goes up to the maximum, which may still count the "not" stats; the pool does not.
+    let max_count = input.max_target_count.max(0) as usize;
+    min_count.max(max_count.min(input.selected_pool_v.len()))
+}
+
+// Build the rules with `not_substats_v` as ¬ entries. The caller guarantees they fit beside
+// the widest combination, so no combination has to be left out.
 fn build_hsf_rules_with_not_slots(
     input: &BuildHsfRulesRuntimeIn,
     not_substats_v: &[i32],
@@ -736,10 +747,6 @@ fn build_hsf_rules_with_not_slots(
         .iter()
         .map(|&variant| not_substat_entry(i64::from(variant)))
         .collect();
-    // ¬ entries occupy wildcard slots, so they reduce what the positives may use.
-    let available_positive_slots = HSF_SUBSTAT_SLOT_COUNT.saturating_sub(not_substat_entries.len()) as i32;
-    // Cap max_target_count to prevent flex combos from consuming "not" substat slots.
-    let effective_max_target_count = input.max_target_count.min(available_positive_slots);
 
     // Presence-only path still dedupes + finalizes so TS behavior remains stable.
     if input.selected_pool_v.is_empty() {
@@ -781,7 +788,7 @@ fn build_hsf_rules_with_not_slots(
         selected_pool_v: input.selected_pool_v.clone(),
         required_v: input.required_v.clone(),
         optional_pool_v: input.optional_pool_v.clone(),
-        max_target_count: effective_max_target_count,
+        max_target_count: input.max_target_count,
         aggregate_min_active: input.aggregate_min_active,
         aggregate_min_value: input.aggregate_min_value,
         aggregate_targets_locked: input.aggregate_targets_locked,
@@ -829,7 +836,7 @@ fn build_hsf_rules_with_not_slots(
         flex_active: input.flex_active,
         aggregate_min_active: input.aggregate_min_active,
         min_target_count: input.min_target_count,
-        max_target_count: effective_max_target_count,
+        max_target_count: input.max_target_count,
         aggregate_targets_locked: input.aggregate_targets_locked,
         aggregate_min_value: input.aggregate_min_value,
         locked_min_active: input.locked_min_active,

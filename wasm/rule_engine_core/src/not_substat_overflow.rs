@@ -195,6 +195,20 @@ pub(crate) fn expand_rule_for_not_substats(rule: &RuleRaw, not_variants: &[i64])
         }
     }
 
+    // With room for every ¬ that matters on any of the slots, the rule stays one row: splitting
+    // it by slot would only add rows.
+    let needed: Vec<i64> = not_variants
+        .iter()
+        .copied()
+        .filter(|v| groups.iter().any(|(nots, _)| nots.contains(v)))
+        .collect();
+    if !groups.is_empty() && positives.len() + needed.len() <= HSF_SUBSTAT_SLOT_COUNT {
+        let mut row = rule.clone();
+        let entries: Vec<RuleSubRaw> = needed.iter().map(|&v| not_substat_entry(v)).collect();
+        fill_wildcard_slots(&mut row, &entries);
+        return vec![row];
+    }
+
     let mut out = Vec::new();
     for (relevant, members) in groups {
         let mut base = rule.clone();
